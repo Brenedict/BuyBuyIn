@@ -1,5 +1,5 @@
 // General Imports
-import { Outlet } from "react-router";
+import { Outlet, useLoaderData } from "react-router";
 
 // Components
 import { Card } from "../../components/Card";
@@ -9,18 +9,25 @@ import { PageHeader } from "../../components/PageHeader";
 import Table from "../../components/Table";
 import { EditDeleteButtons } from "../../components/partials/TablePartials";
 
-// Test Data
-import { SAMPLE_BUSINESS_SUBSCRIPTIONS } from "../../TESTINGDATA/subscriptionsData";
-
 // Routes
 import { ROUTES } from "../../routes/Routes";
 
 // Hooks
 import useNavigatePage from "../../hooks/useNavigatePage";
 
+// API Services
+import type { BusinessSubscriptionListEntry } from "@buybuyin/shared/schema/subscription";
+
+const subscriptionStatus = (entry: BusinessSubscriptionListEntry): string => {
+    if (!entry.subscription) return "No Subscription";
+    return entry.isActive ? "Active" : "Expired";
+};
+
 export function SuperAdmin_Subscriptions() {
     // Used for redirecting
     const navigate = useNavigatePage();
+
+    const subscriptions = useLoaderData<BusinessSubscriptionListEntry[]>();
 
     const handleAdd = () => navigate(ROUTES.SUPER_ADMIN.subscriptionsAdd, true);
 
@@ -64,20 +71,22 @@ export function SuperAdmin_Subscriptions() {
                             }}
                         >
                             <Table.Row borderedBottom>
-                                <Table.Header text="Business Subscription ID" />
                                 <Table.Header text="Business" />
+                                <Table.Header text="Location" />
+                                <Table.Header text="Plan" />
                                 <Table.Header text="Subscription Status" />
                                 <Table.Header text="Actions" />
                             </Table.Row>
 
-                            {SAMPLE_BUSINESS_SUBSCRIPTIONS.map((row) => (
-                                <Table.Row key={row.id}>
-                                    <Table.Data size="normal" text={row.businessSubscriptionLabel} />
-                                    <Table.Data size="normal" text={row.businessLabel} />
-                                    <Table.Data size="normal" text={row.statusLabel} />
+                            {subscriptions.map((entry) => (
+                                <Table.Row key={entry.business.id}>
+                                    <Table.Data size="normal" text={entry.business.name} />
+                                    <Table.Data size="normal" text={entry.business.location} />
+                                    <Table.Data size="normal" text={entry.subscription?.packageName ?? "—"} />
+                                    <Table.Data size="normal" text={subscriptionStatus(entry)} />
                                     <Table.Data>
                                         <EditDeleteButtons
-                                            id={row.id}
+                                            id={entry.business.id}
                                             handleEdit={handleEdit}
                                             handleDelete={handleDelete}
                                         />

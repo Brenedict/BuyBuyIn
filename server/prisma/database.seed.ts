@@ -33,6 +33,60 @@ type UserSeed = {
     accountStatus: AccountStatusType;
 };
 
+// The permanent base subscription plans seeded on a fresh database.
+// These are marked isBase so they can be edited but never deleted by SUPER ADMINs.
+type BasePlanSeed = {
+    packageType: string;
+    packageName: string;
+    description: string;
+    numberBranches: number;
+    baseCost: number;
+    additionalBranchCost: number;
+    duration: number;
+    hqAdminAccountLimit: number;
+    branchManagerAccountLimit: number;
+    cashierAccountLimit: number;
+};
+
+const BASE_PLAN_SEEDS: BasePlanSeed[] = [
+    {
+        packageType: "BASIC",
+        packageName: "Basic",
+        description: "For small businesses getting started",
+        numberBranches: 1,
+        baseCost: 500,
+        additionalBranchCost: 200,
+        duration: 1,
+        hqAdminAccountLimit: 10,
+        branchManagerAccountLimit: 10,
+        cashierAccountLimit: 10,
+    },
+    {
+        packageType: "PRO",
+        packageName: "Pro",
+        description: "For growing businesses with more branches",
+        numberBranches: 3,
+        baseCost: 1000,
+        additionalBranchCost: 200,
+        duration: 1,
+        hqAdminAccountLimit: 25,
+        branchManagerAccountLimit: 25,
+        cashierAccountLimit: 25,
+    },
+    {
+        packageType: "ENTERPRISE",
+        packageName: "Enterprise",
+        description: "For large businesses needing maximum capacity",
+        numberBranches: 10,
+        baseCost: 2500,
+        additionalBranchCost: 200,
+        duration: 1,
+        hqAdminAccountLimit: 100,
+        branchManagerAccountLimit: 100,
+        cashierAccountLimit: 100,
+    },
+];
+
 // Supplier Data
 const supplierSeeds: SupplierSeed[] = [
     {
@@ -230,6 +284,28 @@ async function main() {
         data: {
             location: "Main Branch - Quezon City",
             accountLimit: 20,
+            businessId: business.id,
+        },
+    });
+
+    // Predetermined subscription plans + an active subscription for the seeded business.
+    await prisma.subscription.createMany({
+        data: BASE_PLAN_SEEDS.map((plan) => ({
+            ...plan,
+            isBase: true,
+        })),
+    });
+
+    const basicPlan = await prisma.subscription.findFirstOrThrow({ where: { packageType: "BASIC" } });
+    await prisma.businessSubscription.create({
+        data: {
+            dateApplied: new Date(),
+            additionalBranches: 0,
+            totalCost: basicPlan.baseCost,
+            hqAdminLimit: basicPlan.hqAdminAccountLimit,
+            branchManagerLimit: basicPlan.branchManagerAccountLimit,
+            cashierLimit: basicPlan.cashierAccountLimit,
+            subscriptionId: basicPlan.id,
             businessId: business.id,
         },
     });

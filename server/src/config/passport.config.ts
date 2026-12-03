@@ -6,6 +6,7 @@ import { Strategy as LocalStrategy, type VerifyFunction } from "passport-local";
 import env from "./env.config";
 import UserModel from "../models/user.model";
 import HashUtil from "../utils/hash.util";
+import SubscriptionService from "../service/subscription.service";
 
 const verifyLocal: VerifyFunction = async (email, password, done) => {
     try {
@@ -21,6 +22,15 @@ const verifyLocal: VerifyFunction = async (email, password, done) => {
 
         const passwordMatches = await HashUtil.comparePassword(password, user.password);
         if (!passwordMatches) return done(null, false, { message: "Invalid email or password" });
+
+        // SUPER ADMINs (the platform owner) hold no business, so they are exempt. Every other
+        // account belongs to a business, which must hold an active (non-expired) subscription to operate.
+        if (user.businessId) {
+            const activeSubscription = await SubscriptionService.getActiveSubscriptionForBusiness(user.businessId);
+            if (!activeSubscription) {
+                return done(null, false, { message: "Business subscription is expired or inactive" });
+            }
+        }
 
         return done(null, user);
     } catch (error) {

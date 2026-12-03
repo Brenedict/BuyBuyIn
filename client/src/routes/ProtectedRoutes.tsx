@@ -79,6 +79,19 @@ import {
     updateSubscriber,
 } from "../api/registrationService";
 
+import {
+    createPlan,
+    deletePlan,
+    getBusinessSubscription,
+    getPlan,
+    getPlansPage,
+    getSubscriptionAddPage,
+    getSubscriptionBusinesses,
+    renewBusiness,
+    subscribeBusiness,
+    updatePlan,
+} from "../api/subscriptionService";
+
 // Global Pages and Popups
 import { globalPopups } from "./GlobalPopupRoutes";
 
@@ -471,18 +484,24 @@ export const protectedRoutes: RouteObject[] = [
                             {
                                 path: ROUTES.SUPER_ADMIN.plans,
                                 element: <SuperAdmin_Plans />,
+                                loader: getPlansPage,
                                 children: [
                                     {
                                         path: "add",
                                         element: <PlansAddEditPopup mode="add" />,
+                                        action: createPlan,
                                     },
                                     {
                                         path: ":id/edit",
                                         element: <PlansAddEditPopup mode="edit" />,
+                                        loader: getPlan,
+                                        action: updatePlan,
                                     },
                                     {
                                         path: ":id/delete",
                                         element: <PlansDeletePopup />,
+                                        loader: getPlan,
+                                        action: deletePlan,
                                     },
                                     ...globalPopups,
                                 ],
@@ -515,14 +534,19 @@ export const protectedRoutes: RouteObject[] = [
                             {
                                 path: ROUTES.SUPER_ADMIN.subscriptions,
                                 element: <SuperAdmin_Subscriptions />,
+                                loader: getSubscriptionBusinesses,
                                 children: [
                                     {
                                         path: "add",
                                         element: <SubscriptionFormPopup mode="add" />,
+                                        loader: getSubscriptionAddPage,
+                                        action: subscribeBusiness,
                                     },
                                     {
                                         path: ":id/edit",
                                         element: <SubscriptionFormPopup mode="edit" />,
+                                        loader: getBusinessSubscription,
+                                        action: renewBusiness,
                                     },
                                     {
                                         path: ":id/delete",

@@ -22,12 +22,6 @@ datasource db {
     provider = "postgresql"
 }
 
-enum PackageType {
-    BASIC
-    PRO
-    ENTERPRISE
-}
-
 enum RoleType {
     SUPERADMIN
     HQADMIN
@@ -110,13 +104,23 @@ model User {
 }
 
 model Subscription {
-    id               Int         @id @default(autoincrement())
-    packageType      PackageType
-    packageName      String
-    numberBranches   Int
-    baseCost         Float
-    baseAccountLimit Int
-    duration         Int
+    id          Int    @id @default(autoincrement())
+    packageType String @unique
+
+    /// @zod.string.min(1, { message: "Package name cannot be empty" }).max(256)
+    packageName String @db.VarChar(256)
+
+    /// @zod.string.max(256, { message: "Description cannot exceed 256 characters" })
+    description String? @db.VarChar(256)
+
+    numberBranches       Int
+    baseCost             Float
+    additionalBranchCost Float
+    duration             Int
+    hqAdminAccountLimit  Int
+    branchManagerAccountLimit Int
+    cashierAccountLimit  Int
+    isBase               Boolean @default(false)
 
     // One-to-many connections
     businessSubscriptions BusinessSubscription[]
@@ -127,7 +131,9 @@ model BusinessSubscription {
     dateApplied        DateTime
     additionalBranches Int
     totalCost          Float
-    totalAccountLimit  Int
+    hqAdminLimit       Int
+    branchManagerLimit Int
+    cashierLimit       Int
 
     // Many-to-one connections
     subscription   Subscription? @relation(fields: [subscriptionId], references: [id])

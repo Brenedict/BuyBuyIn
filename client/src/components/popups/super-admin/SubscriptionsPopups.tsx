@@ -3,98 +3,129 @@ import { PopUp } from "../../PopUp";
 import { Text } from "../../Text";
 import { Button } from "../../Button";
 import GeneralInput from "../../inputs/GeneralInput";
-import PasswordInput from "../../inputs/PasswordInput";
-
-// Test Data
-import { SAMPLE_BUSINESS_SUBSCRIPTIONS } from "../../../TESTINGDATA/subscriptionsData";
+import SelectInput from "../../inputs/SelectInput";
 
 // Hooks
 import useNavigatePage from "../../../hooks/useNavigatePage";
 
 // General Imports
-import { useState, type SubmitEvent } from "react";
-import { useParams } from "react-router";
+import { Form, useLoaderData } from "react-router";
 import { ROUTES } from "../../../routes/Routes";
 
-// TODO(#42): Fields follow the Figma popup (Business Subscription ID, Username, Password).
-// Confirm with the team, since Username/Password look copied from Subscriber Accounts.
-interface SubscriptionForm {
-    subscriptionId: string;
-    username: string;
-    password: string;
-}
+// API Services
+import type { BusinessSubscriptionEntry } from "@buybuyin/shared/schema/subscription";
+import type { SubscriptionAddPageData } from "../../../api/subscriptionService";
 
 export function SubscriptionFormPopup({ mode }: { mode: "add" | "edit" }) {
-    const { id } = useParams();
     const navigate = useNavigatePage();
     const handleClose = () => navigate(ROUTES.SUPER_ADMIN.subscriptions, true);
 
-    const existing = SAMPLE_BUSINESS_SUBSCRIPTIONS.find((row) => String(row.id) === String(id));
+    const loadData = useLoaderData();
+    const isEdit = mode === "edit";
 
-    const [form, setForm] = useState<SubscriptionForm>({
-        subscriptionId: existing?.businessSubscriptionLabel ?? "",
-        username: existing?.businessLabel ?? "",
-        password: "",
-    });
+    const addData = !isEdit ? (loadData as SubscriptionAddPageData) : null;
+    const subscription = isEdit ? (loadData as BusinessSubscriptionEntry | null) : null;
 
-    const setField = (key: keyof SubscriptionForm) => (e: React.ChangeEvent<HTMLInputElement>) =>
-        setForm((prev) => ({ ...prev, [key]: e.target.value }));
+    if (isEdit && !subscription) {
+        return (
+            <PopUp title="Subscription Not Found" handleCloseProp={handleClose}>
+                <Text>The business has no subscription to renew.</Text>
+                <div className="flex w-full gap-2 pt-4">
+                    <Button type="button" variant="secondary" size="normal" className="flex-1" onClick={handleClose}>
+                        Close
+                    </Button>
+                </div>
+            </PopUp>
+        );
+    }
 
-    const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        handleClose();
-    };
+    const businessOptions = Object.fromEntries(
+        (addData?.businesses ?? []).map((business) => [business.name, String(business.id)])
+    );
+    const planOptions = Object.fromEntries(
+        (addData?.plans ?? []).map((plan) => [`${plan.packageName} (₱${plan.baseCost})`, String(plan.id)])
+    );
+
+    const defaultBusinessId = businessOptions[0] ? Object.values(businessOptions)[0] : "";
+    const defaultPlan = planOptions[0] ? Object.values(planOptions)[0] : "";
+    const currentAdditionalBranches = subscription ? String(subscription.additionalBranches) : "0";
 
     return (
         <PopUp
-            title={mode === "add" ? "Add Business Subscription" : "Edit Business Subscription"}
+            title={mode === "add" ? "Add Business Subscription" : "Renew Business Subscription"}
+            subtitle={
+                mode === "add"
+                    ? "Choose a business and a plan to grant it POS access"
+                    : "Renew this business's subscription for another period"
+            }
             handleCloseProp={handleClose}
         >
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <Form method="post" className="flex flex-col gap-4">
+                {isEdit ? (
+                    <div className="flex flex-col gap-1 rounded-2xl bg-off-white p-3">
+                        <Text size="description" weight="medium" variant="brown">
+                            Current Plan
+                        </Text>
+                        <Text size="normal" weight="bold" variant="crimson">
+                            {subscription?.packageName} — {subscription?.packageType}
+                        </Text>
+                    </div>
+                ) : (
+                    <div
+                        className="flex flex-col gap-1 cursor-pointer [&_*]:cursor-pointer [&_*]:font-normal"
+                        onMouseDown={(e) => e.stopPropagation()}
+                        onPointerDown={(e) => e.stopPropagation()}
+                    >
+                        <SelectInput
+                            id="business"
+                            name="businessId"
+                            label="Business"
+                            labelVariant="small"
+                            options={businessOptions}
+                            defaultValue={defaultBusinessId}
+                            className="rounded-2xl border border-black-400 overflow-hidden"
+                        />
+                    </div>
+                )}
+
+                {!isEdit && (
+                    <div
+                        className="flex flex-col gap-1 cursor-pointer [&_*]:cursor-pointer [&_*]:font-normal"
+                        onMouseDown={(e) => e.stopPropagation()}
+                        onPointerDown={(e) => e.stopPropagation()}
+                    >
+                        <SelectInput
+                            id="package"
+                            name="subscriptionId"
+                            label="Subscription Plan"
+                            labelVariant="small"
+                            options={planOptions}
+                            defaultValue={defaultPlan}
+                            className="rounded-2xl border border-black-400 overflow-hidden"
+                        />
+                    </div>
+                )}
+
                 <GeneralInput
-                    id="subscriptionId"
-                    name="subscriptionId"
-                    type="text"
-                    label="Business Subscription ID"
+                    name="additionalBranches"
+                    type="number"
+                    label="Additional Branches"
                     labelVariant="small"
-                    placeholder="ABCD-EFGH-123"
-                    className="rounded-lg!"
-                    value={form.subscriptionId}
-                    onChange={setField("subscriptionId")}
-                />
-                <GeneralInput
-                    id="username"
-                    name="username"
-                    type="text"
-                    label="Username"
-                    labelVariant="small"
-                    placeholder="Maria Santos"
-                    className="rounded-lg!"
+                    placeholder="0"
+                    min={0}
+                    defaultValue={isEdit ? currentAdditionalBranches : "0"}
                     required
-                    value={form.username}
-                    onChange={setField("username")}
-                />
-                <PasswordInput
-                    id="password"
-                    name="password"
-                    label="Password"
-                    labelVariant="small"
-                    placeholder="Enter password"
-                    className="rounded-lg!"
-                    required
-                    value={form.password}
-                    onChange={setField("password")}
                 />
 
-                <div className="flex gap-2 pt-4">
+                <div className="flex gap-2 pt-2">
                     <Button type="button" variant="secondary" size="normal" className="flex-1" onClick={handleClose}>
                         Cancel
                     </Button>
                     <Button type="submit" variant="main" size="normal" className="flex-1">
-                        {mode === "add" ? "Add" : "Save"}
+                        {mode === "add" ? "Subscribe" : "Renew"}
                     </Button>
                 </div>
-            </form>
+            </Form>
         </PopUp>
     );
 }
@@ -107,14 +138,17 @@ export function DeleteSubscriptionPopup() {
         <PopUp title="Delete Business Subscription" handleCloseProp={handleClose}>
             <section className="flex min-h-75 flex-col justify-between gap-8">
                 <div className="flex flex-1 items-center justify-center">
-                    <Text align="center">Are you sure you want to delete this subscription?</Text>
+                    <Text align="center">
+                        Subscriptions are tracked per period. Use "Renew" to start the next billing period for this
+                        business.
+                    </Text>
                 </div>
                 <div className="flex gap-2">
                     <Button variant="secondary" size="normal" className="flex-1" onClick={handleClose}>
                         Cancel
                     </Button>
                     <Button variant="main" size="normal" className="flex-1" onClick={handleClose}>
-                        Delete
+                        Close
                     </Button>
                 </div>
             </section>

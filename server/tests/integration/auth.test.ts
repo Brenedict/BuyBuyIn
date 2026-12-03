@@ -2,6 +2,7 @@ import request from "supertest";
 import bcrypt from "bcryptjs";
 import { jest, beforeEach, expect, describe, it } from "@jest/globals";
 
+import { RoleType } from "@buybuyin/shared/prisma/enums";
 import authRouter from "../../src/routes/auth.route";
 import prisma from "../../src/config/prisma.config";
 import { app } from "../../jest.integration";
@@ -46,6 +47,94 @@ describe("Auth routes", () => {
                 .post("/auth/login")
                 .send({ email: "johndoe@gmail.com", password: "passworddddd" })
                 .expect(401, done);
+        });
+    });
+
+    describe("POST /auth/login subscription gating", () => {
+        const loginBody = (email: string) => ({ email, password: "password123" });
+
+        const seedBusinessUser = async (email: string, withSubscription: "active" | "expired" | "none") => {
+            const business = await prisma.business.create({ data: { name: `Biz ${email}`, location: "Manila" } });
+
+            if (withSubscription !== "none") {
+                const plan =
+                    (await prisma.subscription.findFirst({ where: { packageType: "BASIC" } })) ??
+                    (await prisma.subscription.create({
+                        data: {
+                            packageType: "BASIC",
+                            packageName: "Basic",
+                            numberBranches: 1,
+                            baseCost: 500,
+                            additionalBranchCost: 200,
+                            duration: 1,
+                            hqAdminAccountLimit: 10,
+                            branchManagerAccountLimit: 10,
+                            cashierAccountLimit: 10,
+                            isBase: true,
+                        },
+                    }));
+                const dateApplied =
+                    withSubscription === "expired"
+                        ? new Date(Date.now() - 1000 * 60 * 60 * 24 * 60) // ~2 months ago, exceeds 1-month duration
+                        : new Date();
+                await prisma.businessSubscription.create({
+                    data: {
+                        dateApplied,
+                        additionalBranches: 0,
+                        totalCost: 500,
+                        hqAdminLimit: 10,
+                        branchManagerLimit: 10,
+                        cashierLimit: 10,
+                        subscriptionId: plan.id,
+                        businessId: business.id,
+                    },
+                });
+            }
+
+            await prisma.user.create({
+                data: {
+                    email,
+                    password: await bcrypt.hash("password123", 10),
+                    firstName: "Gate",
+                    lastName: "User",
+                    role: RoleType.HQADMIN,
+                    businessId: business.id,
+                    accountStatus: "ACTIVE",
+                },
+            });
+        };
+
+        it("allows login for an account whose business has an active subscription", async () => {
+            await seedBusinessUser("active.sub@gmail.com", "active");
+
+            const res = await request(app)
+                .post("/auth/login")
+                .send(loginBody("active.sub@gmail.com"))
+                .expect(200);
+
+            expect(res.body).toHaveProperty("accessToken");
+        });
+
+        it("blocks login when the business subscription has expired", async () => {
+            await seedBusinessUser("expired.sub@gmail.com", "expired");
+
+            const res = await request(app)
+                .post("/auth/login")
+                .send(loginBody("expired.sub@gmail.com"))
+                .expect(401);
+
+            expect(res.body.message).toBe("Business subscription is expired or inactive");
+        });
+
+        it("blocks login when the business has no subscription", async () => {
+            await seedBusinessUser("nosub.sub@gmail.com", "none");
+
+            const res = await request(app)
+                .post("/auth/login")
+                .send(loginBody("nosub.sub@gmail.com"))
+                .expect(401);
+
+            expect(res.body.message).toBe("Business subscription is expired or inactive");
         });
     });
 

@@ -1,9 +1,5 @@
 // General Imports
-import type {
-    TransactionUncheckedUpdateInput,
-    TransactionUpdateInput,
-    TransactionWhereInput,
-} from "@buybuyin/shared/prisma/models";
+import type { TransactionUpdateInput, TransactionWhereInput } from "@buybuyin/shared/prisma/models";
 import type { User } from "@buybuyin/shared/prisma/browser";
 import type {
     TransactionFormCreateType,
@@ -16,6 +12,9 @@ import TransactionModel, { TRANSACTION_SELECT } from "../models/transaction.mode
 
 // Prisma config
 import prisma from "../config/prisma.config";
+
+// Services
+import TransactionPricingService, { type PricingItem } from "./transactionPricing.service";
 
 // Utils
 import { HttpError } from "../utils/error.util";
@@ -35,7 +34,7 @@ const resolveBranchId = (requestor: Requestor): number => {
     return requestor.branchId;
 };
 
-const normalizeTransactionItems = (items: TransactionFormCreateType["items"]) => {
+const normalizeTransactionItems = (items: TransactionFormCreateType["items"]): PricingItem[] => {
     return items.map((item) => {
         const hasProduct = item.productId !== undefined;
         const hasOffer = item.branchWideOfferId !== undefined;
@@ -48,7 +47,6 @@ const normalizeTransactionItems = (items: TransactionFormCreateType["items"]) =>
             productId: item.productId ?? null,
             branchWideOfferId: item.branchWideOfferId ?? null,
             quantity: item.quantity,
-            currentPrice: item.currentPrice,
             isBundle: item.isBundle,
         };
     });
@@ -105,21 +103,21 @@ export default {
         return transaction;
     },
 
+    // Deprecated: input.currentPrice (on items) and input.discount are still accepted but ignored.
+    // Unit prices, the discount, and the total are all derived server-side by TransactionPricingService.
     async createTransaction(requestor: Requestor, input: TransactionFormCreateType): Promise<TransactionRow> {
         const branchId = resolveBranchId(requestor);
         const normalizedItems = normalizeTransactionItems(input.items);
-
-        const subtotal = normalizedItems.reduce((sum, item) => sum + item.currentPrice * item.quantity, 0);
-        const totalPrice = Math.max(0, subtotal - (input.discount ?? 0));
+        const priced = await TransactionPricingService.priceItems(normalizedItems, requestor);
 
         const transaction = await prisma.$transaction(async (tx) => {
             const created = await tx.transaction.create({
                 data: {
-                    totalPrice,
+                    totalPrice: priced.totalPrice,
                     dateofTransaction: new Date(),
                     paymentMethod: input.paymentMethod,
                     status: "COMPLETE",
-                    discount: input.discount ?? 0,
+                    discount: priced.discount,
                     branchId,
                     userId: requestor.id,
                 },
@@ -127,13 +125,9 @@ export default {
             });
 
             await tx.transactionItem.createMany({
-                data: normalizedItems.map((item) => ({
+                data: priced.rows.map((item) => ({
+                    ...item,
                     transactionId: created.id,
-                    productId: item.productId,
-                    branchWideOfferId: item.branchWideOfferId,
-                    quantity: item.quantity,
-                    currentPrice: item.currentPrice,
-                    isBundle: item.isBundle,
                 })),
             });
 
@@ -166,7 +160,8 @@ export default {
             throw new HttpError(404, "Transaction not found");
         }
 
-        const { items, ...fields } = input;
+        // Deprecated: input.discount (like item currentPrice) is accepted but ignored; see createTransaction.
+        const { items, discount: _ignoredDiscount, ...fields } = input;
         const data: TransactionUpdateInput = { ...fields };
 
         const updated = await prisma.$transaction(async (tx) => {
@@ -182,29 +177,22 @@ export default {
 
             if (items && items.length > 0) {
                 const normalizedItems = normalizeTransactionItems(items);
+                const priced = await TransactionPricingService.priceItems(normalizedItems, requestor, tx);
 
                 await tx.transactionItem.deleteMany({ where: { transactionId } });
 
                 await tx.transactionItem.createMany({
-                    data: normalizedItems.map((item) => ({
+                    data: priced.rows.map((item) => ({
+                        ...item,
                         transactionId,
-                        productId: item.productId,
-                        branchWideOfferId: item.branchWideOfferId,
-                        quantity: item.quantity,
-                        currentPrice: item.currentPrice,
-                        isBundle: item.isBundle,
                     })),
                 });
-
-                const subtotal = normalizedItems.reduce((sum, item) => sum + item.currentPrice * item.quantity, 0);
-                const discountValue = typeof data.discount === "number" ? data.discount : existing.discount ?? 0;
-                const totalPrice = Math.max(0, subtotal - discountValue);
 
                 nextTransaction = await tx.transaction.update({
                     where: { id: transactionId },
                     data: {
-                        totalPrice,
-                        discount: discountValue,
+                        totalPrice: priced.totalPrice,
+                        discount: priced.discount,
                     },
                     select: TRANSACTION_SELECT,
                 });
@@ -233,4 +221,4 @@ export default {
             prisma.transaction.delete({ where: { id: transactionId } }),
         ]);
     },
-}
+};

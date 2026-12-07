@@ -190,7 +190,7 @@ export function ViewOfferPopup() {
                 {/* Global Status: editable only for offers exclusive to the manager's own branch */}
                 <div>
                     <Text size="big" weight="bold" variant="brown">
-                        Offer Status (global)
+                        Offer Status (Global)
                     </Text>
                     {canChangeGlobalStatus ? <Form method="post">{statusChoices}</Form> : statusChoices}
                 </div>

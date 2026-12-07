@@ -44,7 +44,8 @@ function OfferCard({ offer }: { offer: BranchWideOfferEntry }) {
     const navigate = useNavigatePage();
 
     const viewPath = ROUTES.BRANCH_MANAGER.branchOffersView(String(offer.id));
-    const status = getStatusVariant(offer.offerStatus);
+    const branchStatus = offer.myBranchStatus ?? "ENABLED";
+    const status = getStatusVariant(branchStatus);
 
     // Opens the View Offer popup for the chosen offer
     const handleView = (event: MouseEvent<HTMLButtonElement>) => {
@@ -73,7 +74,7 @@ function OfferCard({ offer }: { offer: BranchWideOfferEntry }) {
 
                 <div className="flex flex-row justify-between items-center mt-auto pt-2">
                     <div className={`w-fit px-3 py-1 rounded-xl text-normal ${STATUS_CLASSES[status]}`}>
-                        {offer.offerStatus.toLowerCase()}
+                        {branchStatus.toLowerCase()}
                     </div>
 
                     <Button

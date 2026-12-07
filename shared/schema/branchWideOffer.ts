@@ -1,15 +1,7 @@
 // General Imports
 import { z } from "zod";
 
-// ----------------------------- QUERY SCHEMAS --------------------------------------------
-
-export const BranchWideOfferQuerySchema = z.object({
-    search: z.preprocess((value) => (value === "" || value === null ? undefined : value), z.string().trim().optional()),
-    status: z.enum(["ENABLED", "DISABLED", "DRAFT"]).optional(),
-    page: z.coerce.number().int().min(1).default(1),
-    limit: z.coerce.number().int().min(1).max(100).default(10),
 import { zfd } from "zod-form-data";
-
 // BuyBuyin Shared Imports
 import type { CatalogueProduct } from "./product";
 import { queryNumberWithFallback } from "./preprocess";
@@ -168,7 +160,6 @@ export type BranchWideOfferStatusUpdateType = z.infer<typeof BranchWideOfferStat
 
 // ----------------------------- TYPES -----------------------------------------------------
 
-export type BranchWideOfferQueryType = z.infer<typeof BranchWideOfferQuerySchema>;
 export type BranchWideOfferFormType = z.infer<typeof BranchWideOfferFormSchema>;
 
 // ----------------------------- RESPONSE TYPES --------------------------------------------

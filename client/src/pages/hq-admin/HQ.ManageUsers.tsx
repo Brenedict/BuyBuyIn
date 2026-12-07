@@ -81,53 +81,48 @@ export default function HQAdmin_ManageUsers() {
         navigate(ROUTES.HQ_ADMIN.manageUsersManagerResend(String(id)), true);
 
     return (
-        <main className="flex flex-col w-full gap-6 pb-10">
-            <PageHeaderSection />
-
-            <StatCardsSection branches={branches} managers={managers} />
-            <BranchesSection
-                search={branchSearch}
-                onSearchChange={setBranchSearch}
-                locationFilter={branchLocationFilter}
-                onLocationChange={setBranchLocationFilter}
-                onLimitChange={setBranchLimitFilter}
-                uniqueLocations={uniqueLocations}
-                uniqueLimits={uniqueLimits}
-                filteredBranches={filteredBranches}
-                handleAdd={handleAddBranch}
-                handleEdit={handleEditBranch}
-                handleDelete={handleDeleteBranch}
-            />
-            <BranchManagersSection
-                search={managerSearch}
-                onSearchChange={setManagerSearch}
-                locationFilter={managerLocationFilter}
-                onLocationChange={setManagerLocationFilter}
-                uniqueLocations={uniqueLocations}
-                filteredManagers={filteredManagers}
-                handleAdd={handleAddManager}
-                handleEdit={handleEditManager}
-                handleManage={handleManageManager}
-                handleResendVerification={handleResendManager}
-            />
-            <Outlet />
-        </main>
-    );
-}
-
-/* SUB-COMPONENTS */
-function PageHeaderSection() {
-    return (
-        <Card>
-            <Card.Body className="py-6 px-10">
+        <Card className="w-full">
+            <Card.Body className="flex flex-col gap-6 py-6 px-10">
                 <PageHeader
-                    headerText="MANAGE BRANCHES & ACCOUNTS"
+                    headerText="Manage Branches & Accounts"
                     descriptionText="Oversee branch details and Branch Manager accounts."
                 />
+
+                <StatCardsSection branches={branches} managers={managers} />
+
+                <BranchesSection
+                    search={branchSearch}
+                    onSearchChange={setBranchSearch}
+                    locationFilter={branchLocationFilter}
+                    onLocationChange={setBranchLocationFilter}
+                    onLimitChange={setBranchLimitFilter}
+                    uniqueLocations={uniqueLocations}
+                    uniqueLimits={uniqueLimits}
+                    filteredBranches={filteredBranches}
+                    handleAdd={handleAddBranch}
+                    handleEdit={handleEditBranch}
+                    handleDelete={handleDeleteBranch}
+                />
+
+                <BranchManagersSection
+                    search={managerSearch}
+                    onSearchChange={setManagerSearch}
+                    locationFilter={managerLocationFilter}
+                    onLocationChange={setManagerLocationFilter}
+                    uniqueLocations={uniqueLocations}
+                    filteredManagers={filteredManagers}
+                    handleAdd={handleAddManager}
+                    handleEdit={handleEditManager}
+                    handleManage={handleManageManager}
+                    handleResendVerification={handleResendManager}
+                />
             </Card.Body>
+
+            <Outlet />
         </Card>
     );
 }
+
 
 function StatCardsSection({
     branches,
@@ -202,7 +197,7 @@ function BranchesSection({
     handleDelete,
 }: any) {
     return (
-        <Card className="overflow-visible! z-20 relative">
+        <Card isGlass={false} className="overflow-visible! z-20 relative">
             <Card.Body className="py-4 px-10 border-b border-slate-dark">
                 <Text weight="bold" size="big" variant="crimson">
                     Branches
@@ -295,7 +290,7 @@ function BranchManagersSection({
     handleResendVerification,
 }: any) {
     return (
-        <Card className="overflow-visible! z-10 relative">
+        <Card isGlass={false} className="overflow-visible! z-10 relative">
             <Card.Body className="py-4 px-10 border-b border-slate-dark">
                 <Text weight="bold" size="big" variant="crimson">
                     Branch Managers

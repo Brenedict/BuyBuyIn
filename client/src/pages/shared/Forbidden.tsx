@@ -32,7 +32,7 @@ export function Forbidden() {
     const home = user?.role ? ROLE_HOME[user.role] : null;
 
     return (
-        <Card className="ui-animate-fade-up">
+        <Card className="w-full">
             <Card.Body className="flex flex-col gap-6 items-center text-center py-14 px-6">
                 <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-crimson/10 text-crimson">
                     <Text size="bigger" weight="extraBold" variant="crimson">

@@ -32,10 +32,14 @@ function StaticLayout() {
     const pageKey = getPageKey(location.pathname);
 
     return (
-        <main className="relative flex h-screen w-screen min-w-[1024px] flex-col overflow-hidden bg-cover bg-center antialiased"
-            style={{ backgroundImage: `url(${testBg})` }}
-        >
+        <main className="relative flex h-screen w-screen min-w-[1024px] flex-col overflow-hidden bg-off-white antialiased">
+            <div
+                className="app-bg-photo"
+                aria-hidden="true"
+                style={{ backgroundImage: `url(${testBg})` }}
+            />
             <div className="app-bg-animation" aria-hidden="true">
+                <span className="app-bg-veil" />
                 <span className="app-bg-orb app-bg-orb--crimson" />
                 <span className="app-bg-orb app-bg-orb--cream" />
                 <span className="app-bg-orb app-bg-orb--brown" />

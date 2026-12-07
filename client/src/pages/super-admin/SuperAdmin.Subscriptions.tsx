@@ -31,10 +31,9 @@ export function SuperAdmin_Subscriptions() {
 
     return (
         <Card className="w-full">
-            <Card.Header bordered>
-                <PageHeader headerText="Subscriptions" />
-            </Card.Header>
-            <Card.Body>
+            <Card.Body className="flex flex-col gap-6 py-6 px-10">
+                <PageHeader headerText="Subscriptions" descriptionText="Manage business subscription assignments." />
+
                 <Card isGlass={false}>
                     <Card.Header
                         toggleRightButton
@@ -43,7 +42,7 @@ export function SuperAdmin_Subscriptions() {
                                 Add Business Subscription
                             </Button>
                         }
-                        bordered={false}
+                        bordered
                     >
                         <Text size="bigger" weight="extraBold" variant="crimson">
                             Subscriptions

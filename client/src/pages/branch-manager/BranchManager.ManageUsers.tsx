@@ -245,37 +245,32 @@ export default function BranchManager_ManageUsers() {
     });
 
     return (
-        <main className="flex flex-col w-full">
-            <Card>
-                <Card.Body className="py-6 px-10 flex flex-col gap-6">
-                    <PageHeader
-                        headerText="MANAGE USERS"
-                        descriptionText="Register user and give roles and permission"
-                    />
+        <Card className="w-full">
+            <Card.Body className="flex flex-col gap-6 py-6 px-10">
+                <PageHeader
+                    headerText="Manage Users"
+                    descriptionText="Register users and manage roles and permissions."
+                />
 
-                    <StatCardsSection users={cashiers} />
+                <StatCardsSection users={cashiers} />
 
-                    <ControlsSection
-                        searchQuery={searchQuery}
-                        setSearchQuery={setSearchQuery}
-                        setStatusFilter={setStatusFilter}
-                        uniqueStatuses={uniqueStatuses}
-                        onAddUser={handleAddUser}
-                    />
+                <ControlsSection
+                    searchQuery={searchQuery}
+                    setSearchQuery={setSearchQuery}
+                    setStatusFilter={setStatusFilter}
+                    uniqueStatuses={uniqueStatuses}
+                    onAddUser={handleAddUser}
+                />
 
-                    <EmployeeListSection
-                        users={filteredUsers}
-                        handleEdit={handleEditUser}
-                        handleManage={handleManageUser}
-                        handleResendVerification={handleResendVerificationUser}
-                    />
-                </Card.Body>
-            </Card>
+                <EmployeeListSection
+                    users={filteredUsers}
+                    handleEdit={handleEditUser}
+                    handleManage={handleManageUser}
+                    handleResendVerification={handleResendVerificationUser}
+                />
+            </Card.Body>
 
-            {
-                // Displays all global and page popups
-                <Outlet />
-            }
-        </main>
+            <Outlet />
+        </Card>
     );
 }

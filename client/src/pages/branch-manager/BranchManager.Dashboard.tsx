@@ -49,7 +49,7 @@ export function BranchManager_Dashboard() {
     return (
         <Card className="w-full">
             <Card.Body className="flex flex-col gap-8 py-6 px-10">
-                <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="flex flex-wrap items-end justify-between gap-4">
                     <div className="space-y-1">
                         <Text variant="crimson" size="large" weight="extraBold">
                             Dashboard
@@ -58,7 +58,7 @@ export function BranchManager_Dashboard() {
                             Track branch sales, performance, and recent activity.
                         </Text>
                     </div>
-                    <div className="w-fit min-w-44">
+                    <div className="w-fit">
                         <SelectInput
                             variant="button"
                             name="timeframe"

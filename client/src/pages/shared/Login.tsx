@@ -39,7 +39,7 @@ export function Login() {
     return (
         <main className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#FEFCED] px-4 py-10 sm:px-8">
             <LoginBackground />
-            <div className="relative z-10 flex w-full max-w-[96rem] flex-col items-center gap-6 overflow-hidden lg:block lg:h-[50rem] lg:rounded-[2rem] shadow-2xl">
+            <div className="relative z-10 flex w-full max-w-[96rem] flex-col items-center gap-6 overflow-hidden lg:block lg:h-[50rem] lg:rounded-[2rem] lg:shadow-2xl">
                 <section className="login-panel relative z-[2] hidden h-full items-center overflow-hidden rounded-[2rem] lg:flex lg:w-[64%] ui-animate-fade-up">
                     <div className="relative z-20 flex h-full w-[78%] items-center justify-center px-6">
                         <BuyBuyInWordmark className="w-[min(29rem,92%)] translate-x-6 -translate-y-10" />

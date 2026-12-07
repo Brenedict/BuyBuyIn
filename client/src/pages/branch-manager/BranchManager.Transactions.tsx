@@ -330,32 +330,30 @@ export default function BranchManager_Transactions() {
     const handleView = (id: number) => navigate(ROUTES.BRANCH_MANAGER.transactionsView(String(id)), true);
 
     return (
-        <main className="flex flex-col w-full">
-            <Card>
-                <Card.Body className="py-6 px-10 flex flex-col gap-6">
-                    <PageHeader
-                        headerText="Transactions"
-                        descriptionText="Monitor and review all recent branch transactions"
-                    />
+        <Card className="w-full">
+            <Card.Body className="flex flex-col gap-6 py-6 px-10">
+                <PageHeader
+                    headerText="Transactions"
+                    descriptionText="Monitor and review all recent branch transactions."
+                />
 
-                    <StatCardsSection transactions={filteredTransactions} />
+                <StatCardsSection transactions={filteredTransactions} />
 
-                    <ControlsSection
-                        searchQuery={searchQuery}
-                        setSearchQuery={setSearchQuery}
-                        timeframe={timeframe}
-                        setTimeframe={setTimeframe}
-                        paymentFilter={paymentFilter}
-                        setPaymentFilter={setPaymentFilter}
-                        quantityFilter={quantityFilter}
-                        setQuantityFilter={setQuantityFilter}
-                    />
+                <ControlsSection
+                    searchQuery={searchQuery}
+                    setSearchQuery={setSearchQuery}
+                    timeframe={timeframe}
+                    setTimeframe={setTimeframe}
+                    paymentFilter={paymentFilter}
+                    setPaymentFilter={setPaymentFilter}
+                    quantityFilter={quantityFilter}
+                    setQuantityFilter={setQuantityFilter}
+                />
 
-                    <TransactionListSection transactions={filteredTransactions} onView={handleView} />
-                </Card.Body>
-            </Card>
+                <TransactionListSection transactions={filteredTransactions} onView={handleView} />
+            </Card.Body>
 
             <Outlet />
-        </main>
+        </Card>
     );
 }

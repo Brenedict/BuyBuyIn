@@ -110,6 +110,17 @@
         animation: page-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
+    .app-bg-photo {
+        position: absolute;
+        inset: -3%;
+        z-index: 0;
+        background-size: cover;
+        background-position: center;
+        transform: scale(1);
+        will-change: transform;
+        animation: app-bg-photo-drift 26s ease-in-out infinite alternate;
+    }
+
     .app-bg-animation {
         position: absolute;
         inset: 0;
@@ -118,55 +129,69 @@
         overflow: hidden;
     }
 
+    .app-bg-veil {
+        position: absolute;
+        inset: -10%;
+        background:
+            radial-gradient(ellipse at 20% 20%, rgba(254, 252, 237, 0.35) 0%, rgba(254, 252, 237, 0) 55%),
+            linear-gradient(135deg, rgba(200, 58, 36, 0.08) 0%, rgba(244, 237, 229, 0.06) 45%, rgba(113, 47, 33, 0.1) 100%);
+        opacity: 0.9;
+        mix-blend-mode: multiply;
+        transform: translate3d(0, 0, 0) scale(1);
+        will-change: transform;
+        animation: app-bg-veil-drift 18s ease-in-out infinite alternate;
+    }
+
     .app-bg-orb {
         position: absolute;
         border-radius: 9999px;
-        filter: blur(40px);
-        opacity: 0.55;
+        filter: blur(28px);
+        opacity: 0.85;
         transform: translate3d(0, 0, 0);
         will-change: transform;
+        mix-blend-mode: multiply;
     }
 
     .app-bg-orb--crimson {
-        top: -8rem;
-        right: -6rem;
-        width: 32rem;
-        height: 32rem;
+        top: -10rem;
+        right: -8rem;
+        width: 36rem;
+        height: 36rem;
         background: radial-gradient(
             circle at 35% 35%,
-            rgba(200, 58, 36, 0.45) 0%,
-            rgba(200, 58, 36, 0.18) 38%,
+            rgba(200, 58, 36, 0.78) 0%,
+            rgba(200, 58, 36, 0.38) 38%,
             rgba(200, 58, 36, 0) 72%
         );
-        animation: app-orb-drift-a 18s ease-in-out infinite;
+        animation: app-orb-drift-a 16s ease-in-out infinite;
     }
 
     .app-bg-orb--cream {
-        bottom: -10rem;
-        left: -8rem;
-        width: 38rem;
-        height: 38rem;
+        bottom: -12rem;
+        left: -10rem;
+        width: 42rem;
+        height: 42rem;
         background: radial-gradient(
             circle at 45% 45%,
-            rgba(254, 252, 237, 0.75) 0%,
-            rgba(244, 237, 229, 0.35) 40%,
+            rgba(254, 252, 237, 0.95) 0%,
+            rgba(244, 237, 229, 0.62) 38%,
             rgba(244, 237, 229, 0) 74%
         );
-        animation: app-orb-drift-b 22s ease-in-out infinite;
+        animation: app-orb-drift-b 20s ease-in-out infinite;
     }
 
     .app-bg-orb--brown {
-        top: 35%;
-        left: 45%;
-        width: 24rem;
-        height: 24rem;
+        top: 28%;
+        left: 38%;
+        width: 30rem;
+        height: 30rem;
         background: radial-gradient(
             circle at 50% 50%,
-            rgba(113, 47, 33, 0.18) 0%,
-            rgba(68, 45, 29, 0.1) 35%,
+            rgba(113, 47, 33, 0.42) 0%,
+            rgba(68, 45, 29, 0.24) 35%,
             rgba(68, 45, 29, 0) 72%
         );
-        animation: app-orb-drift-c 20s ease-in-out infinite;
+        animation: app-orb-drift-c 17s ease-in-out infinite;
     }
 }
 @layer loginComponents {
@@ -432,8 +457,11 @@
     100% {
         transform: translate3d(0, 0, 0) scale(1);
     }
-    50% {
-        transform: translate3d(-3rem, 2rem, 0) scale(1.05);
+    35% {
+        transform: translate3d(-6rem, 4rem, 0) scale(1.12);
+    }
+    70% {
+        transform: translate3d(-2rem, 7rem, 0) scale(1.04);
     }
 }
 
@@ -442,8 +470,11 @@
     100% {
         transform: translate3d(0, 0, 0) scale(1);
     }
-    50% {
-        transform: translate3d(2.5rem, -2rem, 0) scale(1.04);
+    40% {
+        transform: translate3d(5rem, -4rem, 0) scale(1.1);
+    }
+    75% {
+        transform: translate3d(7rem, -1rem, 0) scale(1.03);
     }
 }
 
@@ -452,11 +483,29 @@
     100% {
         transform: translate3d(0, 0, 0) scale(1);
     }
-    33% {
-        transform: translate3d(-2rem, -1.5rem, 0) scale(1.03);
+    30% {
+        transform: translate3d(-5rem, -3rem, 0) scale(1.1);
     }
-    66% {
-        transform: translate3d(1.5rem, 1rem, 0) scale(0.98);
+    60% {
+        transform: translate3d(4rem, 3.5rem, 0) scale(0.96);
+    }
+}
+
+@keyframes app-bg-photo-drift {
+    0% {
+        transform: scale(1) translate3d(0, 0, 0);
+    }
+    100% {
+        transform: scale(1.06) translate3d(-1.5%, -1%, 0);
+    }
+}
+
+@keyframes app-bg-veil-drift {
+    0% {
+        transform: translate3d(-2%, -1%, 0) scale(1);
+    }
+    100% {
+        transform: translate3d(2%, 1.5%, 0) scale(1.04);
     }
 }
 
@@ -475,6 +524,8 @@
     .ui-animate-fade-in,
     .page-enter,
     .app-bg-orb,
+    .app-bg-photo,
+    .app-bg-veil,
     .login-mover {
         animation: none !important;
     }

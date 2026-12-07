@@ -67,21 +67,28 @@ export default function HQ_BranchWideOffers() {
 
     return (
         <>
-            <Card className="h-[calc(100vh-4rem)] flex flex-col">
-                <Card.Body className="flex gap-6 grow min-h-0">
+            <Card className="w-full">
+                <Card.Body className="flex flex-col gap-6 py-6 px-10">
+                    <div className="space-y-1">
+                        <Text weight="extraBold" size="large" variant="crimson">
+                            Branch-Wide Offers
+                        </Text>
+                        <Text size="big" variant="brown" weight="light" className="leading-snug">
+                            Create and manage offers across branches.
+                        </Text>
+                    </div>
+                    <div className="flex gap-6">
                     <OffersListSection list={list} />
                     <OfferConfigurationSection
                         key={`${offer?.id ?? "new"}-${list.summary.totalOffers}`}
                         options={options}
                         offer={offer}
                     />
+                    </div>
                 </Card.Body>
             </Card>
 
-            {
-                // Displays all global and page popups
-                <Outlet />
-            }
+            <Outlet />
         </>
     );
 }
@@ -158,11 +165,11 @@ function OffersListSection({ list }: { list: BranchWideOfferListResponse }) {
     const { values, handleChange } = useFormSearchParams({ search: "" });
 
     return (
-        <div className="w-[25%] flex flex-col gap-4 h-full min-h-0">
+        <div className="flex w-[25%] flex-col gap-4">
             <Form onChange={handleChange}>
                 <SearchInput name="search" placeholder="Search Offers" defaultValue={values.search} />
             </Form>
-            <section className="flex flex-col gap-6 pr-3 grow overflow-y-auto min-h-0 *:shrink-0">
+            <section className="flex flex-col gap-6 pr-3 *:shrink-0">
                 {list.items.length === 0 ? (
                     <Text variant="slate-light">No offers found. Create one using the configuration form.</Text>
                 ) : (

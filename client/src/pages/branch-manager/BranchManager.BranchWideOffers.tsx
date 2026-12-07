@@ -189,20 +189,20 @@ export function BranchManager_BranchWideOffers() {
     };
 
     return (
-        <Card>
-            <Card.Body className="py-6 px-10 flex flex-col gap-8 overflow-scroll">
+        <Card className="w-full">
+            <Card.Body className="flex flex-col gap-8 py-6 px-10">
                 {/* --- HEADER SECTION --- */}
-                <div className="flex flex-row justify-between items-center border-b border-maroon pb-6">
-                    <Text
-                        weight="extraBold"
-                        size="large"
-                        variant="crimson"
-                        className="uppercase drop-shadow-sm text-4xl"
-                    >
-                        BRANCH-WIDE OFFERS
-                    </Text>
+                <div className="flex flex-row flex-wrap items-start justify-between gap-6">
+                    <div className="space-y-1">
+                        <Text weight="extraBold" size="large" variant="crimson">
+                            Branch-Wide Offers
+                        </Text>
+                        <Text size="big" variant="brown" weight="light" className="leading-snug">
+                            Review offers available to your branch.
+                        </Text>
+                    </div>
 
-                    <div className="flex flex-row gap-6 items-center">
+                    <div className="flex flex-row flex-wrap items-center gap-4">
                         <Form onChange={handleChange}>
                             <SearchInput
                                 name="search"
@@ -212,7 +212,7 @@ export function BranchManager_BranchWideOffers() {
                             />
                         </Form>
 
-                        <Card isGlass={false} dropShadow={true} className="px-6 py-4 rounded-2xl bg-off-white">
+                        <Card isGlass={false} dropShadow={true} className="rounded-2xl bg-off-white px-6 py-4">
                             <Text weight="bold" size="normal" variant="black">
                                 Branch Details
                             </Text>
@@ -229,7 +229,7 @@ export function BranchManager_BranchWideOffers() {
                 {/* --- STATS GRID SECTION --- */}
                 <div className="grid grid-cols-4 gap-6">
                     {statCards.map((stat) => (
-                        <Card key={stat.label} dropShadow={true} className="bg-off-white rounded-2xl py-2 flex-1">
+                        <Card key={stat.label} isGlass={false} dropShadow={true} className="flex-1 rounded-2xl bg-off-white py-2">
                             <Card.Body className="flex flex-col gap-2 justify-center h-full">
                                 <Text size="description" variant="black" className="uppercase">
                                     {stat.label}
@@ -246,7 +246,7 @@ export function BranchManager_BranchWideOffers() {
                 </div>
 
                 {/* --- OFFERS SECTION --- */}
-                <Card dropShadow={true} className="mt-4 bg-transparent flex flex-col">
+                <Card isGlass={false} dropShadow={true} className="mt-4 flex flex-col bg-transparent">
                     <Card.Header bordered={false} className="pt-16 px-8">
                         <Text weight="extraBold" size="bigger" variant="crimson" className="uppercase text-3xl">
                             OFFERS

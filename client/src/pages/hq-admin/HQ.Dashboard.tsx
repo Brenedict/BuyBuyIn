@@ -48,20 +48,24 @@ export function HQ_Dashboard() {
     const interBranchData = INTER_BRANCH_PERFORMANCE_DATA;
 
     return (
-        <Card className="ui-animate-fade-up">
-            <Card.Body className="py-6 px-10 overflow-auto space-y-0">
-                <Text variant="crimson" size="large" weight="extraBold">
-                    DASHBOARD
-                </Text>
-                <div className="flex items-center gap-8 mb-8 mt-2">
-                    <div className="w-full h-0.5 bg-maroon/70" />
+        <Card className="w-full">
+            <Card.Body className="flex flex-col gap-8 py-6 px-10">
+                <div className="flex flex-wrap items-end justify-between gap-4 ">
+                    <div className="space-y-1">
+                        <Text variant="crimson" size="large" weight="extraBold">
+                            Dashboard
+                        </Text>
+                        <Text size="big" variant="brown" weight="light" className="leading-snug">
+                            Monitor company-wide performance across branches.
+                        </Text>
+                    </div>
                     <div className="w-fit">
                         <SelectInput
                             variant="button"
                             name="timeframe"
                             defaultValue={values.timeframe}
                             onChange={handleChange}
-                            className="border-0! py-1.5! text-normal! w-max"
+                            className="border-0! py-1.5! text-normal!"
                             options={{
                                 Today: "today",
                                 "Last Week": "lastweek",
@@ -73,14 +77,15 @@ export function HQ_Dashboard() {
                     </div>
                 </div>
 
-                <div className="flex gap-5 mb-12">
+                <div className="flex flex-wrap gap-5">
                     <AnalyticsCard title="Total Revenue" symbol="₱" value={384250.0} percentDifference={10} />
                     <AnalyticsCard title="Average Order Value" symbol="₱" value={1568.37} percentDifference={12.3} />
                     <AnalyticsCard title="Total Orders" value={4321} percentDifference={10} />
                     <AnalyticsCard title="Total Customers" value={1234} percentDifference={10} />
                 </div>
-                <div className="flex flex-col gap-6 mb-12">
-                    <div className="flex gap-5 min-w-0">
+
+                <div className="flex flex-col gap-6">
+                    <div className="flex min-w-0 gap-5">
                         <SalesOverviewCard title="Sales Overview" labels={salesDataLabels} data={salesData} />
                         <PerformanceCard
                             title="Performance"
@@ -88,7 +93,7 @@ export function HQ_Dashboard() {
                             datasets={performanceDatasets}
                         />
                     </div>
-                    <div className="flex gap-5 min-w-0">
+                    <div className="flex min-w-0 gap-5">
                         <BranchLegendCard branches={BRANCH_LEGEND} />
                         <InterBranchPerformanceCard
                             title="Inter-branch Performance"
@@ -97,7 +102,8 @@ export function HQ_Dashboard() {
                         />
                     </div>
                 </div>
-                <Card className="mb-12">
+
+                <Card isGlass={false}>
                     <Card.Body>
                         <Text variant="crimson" size="bigger" weight="extraBold">
                             Branches
@@ -143,10 +149,7 @@ export function HQ_Dashboard() {
                 </Card>
             </Card.Body>
 
-            {
-                // Displays all global and page popups
-                <Outlet />
-            }
+            <Outlet />
         </Card>
     );
 }

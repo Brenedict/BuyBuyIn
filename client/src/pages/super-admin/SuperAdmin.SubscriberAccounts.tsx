@@ -6,6 +6,7 @@ import { Card } from "../../components/Card";
 import { Text } from "../../components/Text";
 import { Button } from "../../components/Button";
 import Table from "../../components/Table";
+import { PageHeader } from "../../components/PageHeader";
 
 // Hooks & Routes
 import useNavigatePage from "../../hooks/useNavigatePage";
@@ -46,12 +47,11 @@ export function SuperAdmin_SubscriberAccounts() {
 
     return (
         <Card className="w-full">
-            <Card.Body className="flex flex-col gap-10">
-                <div className="flex flex-col gap-2 border-b border-gray-300 pb-4">
-                    <Text weight="extraBold" size="large" variant="crimson">
-                        Subscriber Account
-                    </Text>
-                </div>
+            <Card.Body className="flex flex-col gap-6 py-6 px-10">
+                <PageHeader
+                    headerText="Subscriber Accounts"
+                    descriptionText="Manage subscriber accounts and verification status."
+                />
 
                 <Card isGlass={false}>
                     <Card.Header

@@ -30,10 +30,9 @@ export function SuperAdmin_Businesses() {
 
     return (
         <Card className="w-full">
-            <Card.Header bordered>
-                <PageHeader headerText="Businesses" />
-            </Card.Header>
-            <Card.Body>
+            <Card.Body className="flex flex-col gap-6 py-6 px-10">
+                <PageHeader headerText="Businesses" descriptionText="Manage registered businesses." />
+
                 <Card isGlass={false}>
                     <Card.Header
                         toggleRightButton
@@ -42,7 +41,7 @@ export function SuperAdmin_Businesses() {
                                 Add Business
                             </Button>
                         }
-                        bordered={false}
+                        bordered
                     >
                         <Text size="bigger" weight="extraBold" variant="crimson">
                             Businesses

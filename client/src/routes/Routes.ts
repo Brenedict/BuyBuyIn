@@ -39,6 +39,7 @@ export const ROUTES = {
             branchOffers: `${base}/branch-offers`,
             branchOffersView: (id?: string) => `${base}/branch-offers/${id}/view`,
             transactions: `${base}/transactions`,
+            transactionsView: (id?: string) => (id ? `${base}/transactions/${id}/view` : `${base}/transactions/view`),
         };
     })(),
 

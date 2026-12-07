@@ -1,5 +1,5 @@
 // General Imports
-import type { LoaderFunctionArgs } from "react-router";
+import { redirect, type LoaderFunctionArgs } from "react-router";
 
 // BuyBuyIn Shared Imports
 import type { PaymentMethodType, TransactionStatusType } from "@buybuyin/shared/prisma/enums";
@@ -40,6 +40,12 @@ export type TransactionListResponse = {
 
 // ----------------------------- LOADERS ---------------------------------------------------
 
+const parseTransactionId = (id?: string) => {
+    const transactionId = Number(id);
+
+    return Number.isInteger(transactionId) && transactionId > 0 ? transactionId : null;
+};
+
 const fetchTransactions = async (
     { request }: LoaderFunctionArgs,
     redirectPath: string,
@@ -61,8 +67,38 @@ const fetchTransactions = async (
     }
 };
 
+const fetchTransaction = async (
+    { params, request }: LoaderFunctionArgs,
+    redirectPath: string
+): Promise<TransactionEntry | null> => {
+    try {
+        const transactionId = parseTransactionId(params.id);
+
+        if (transactionId === null) {
+            throw redirect(redirectPath);
+        }
+
+        // Main Fetch Request
+        const res = await apiJson(`/transaction/${transactionId}`, { method: "GET" });
+
+        if (res.status === 404) {
+            return null;
+        }
+
+        await ensureOk(res, "Failed to retrieve transaction");
+
+        return res.json();
+    } catch (err) {
+        throw handleErrRedirect(err, request, redirectPath);
+    }
+};
+
 // ----------------------------- BRANCH MANAGER EXPORTS ------------------------------------
 
 // GET: Fetches the branch manager's branch transactions
 export const getBranchManagerTransactions = (args: LoaderFunctionArgs): Promise<TransactionListResponse> =>
     fetchTransactions(args, ROUTES.BRANCH_MANAGER.transactions);
+
+// GET: Fetches a single branch manager transaction
+export const getBranchManagerTransaction = (args: LoaderFunctionArgs): Promise<TransactionEntry | null> =>
+    fetchTransaction(args, ROUTES.BRANCH_MANAGER.transactions);

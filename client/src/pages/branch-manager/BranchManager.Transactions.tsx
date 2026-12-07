@@ -12,6 +12,10 @@ import { Button } from "../../components/Button";
 import Table from "../../components/Table";
 import Icon from "../../components/Icon";
 
+// Hooks
+import useNavigatePage from "../../hooks/useNavigatePage";
+import { useTimeframeFilter } from "../../hooks/useTimeframeFilter";
+
 // BuyBuyIn Shared Imports
 import type { PaymentMethodType } from "@buybuyin/shared/prisma/enums";
 
@@ -26,8 +30,9 @@ import GroupOutlinedIcon from "@mui/icons-material/GroupOutlined";
 import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 
-// Utility formatting
-import { formatShortDate } from "../../utils/dateUtils";
+// Routes & Utils
+import { ROUTES } from "../../routes/Routes";
+import { formatShortDate, type TransactionTimeframe } from "../../utils/dateUtils";
 
 export function NumberFormat(value: number, symbol?: string) {
     return `${symbol ?? ""}${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -40,6 +45,7 @@ type TransactionRow = {
     cashier: string;
     quantity: number;
     price: number;
+    dateofTransaction: string;
     date: string;
     paymentMethod: string;
 };
@@ -130,8 +136,8 @@ function StatCardsSection({ transactions }: StatCardsProps) {
 interface ControlsProps {
     searchQuery: string;
     setSearchQuery: (val: string) => void;
-    timeframeFilter: string;
-    setTimeframeFilter: (val: string) => void;
+    timeframe: TransactionTimeframe;
+    setTimeframe: (val: TransactionTimeframe) => void;
     paymentFilter: string;
     setPaymentFilter: (val: string) => void;
     quantityFilter: string;
@@ -141,8 +147,8 @@ interface ControlsProps {
 function ControlsSection({
     searchQuery,
     setSearchQuery,
-    timeframeFilter,
-    setTimeframeFilter,
+    timeframe,
+    setTimeframe,
     paymentFilter,
     setPaymentFilter,
     quantityFilter,
@@ -195,16 +201,17 @@ function ControlsSection({
 
                     <div className="w-32">
                         <SelectInput
+                            key={timeframe}
                             name="timeframeFilter"
-                            defaultValue={timeframeFilter}
+                            defaultValue={timeframe}
                             className="py-1!"
                             variant="button"
-                            onChange={(e) => setTimeframeFilter(e.target.value)}
+                            onChange={(e) => setTimeframe(e.target.value as TransactionTimeframe)}
                             options={{
-                                Today: "Today",
-                                "Last Week": "Last 7 Days",
-                                "Last Month": "Last 30 Days",
-                                "All Time": "All Time",
+                                Today: "today",
+                                "Last 7 Days": "last7days",
+                                "Last 30 Days": "last30days",
+                                "All Time": "all",
                             }}
                         />
                     </div>
@@ -217,13 +224,10 @@ function ControlsSection({
 // Transaction List
 interface TransactionListProps {
     transactions: TransactionRow[];
+    onView: (id: number) => void;
 }
 
-function TransactionListSection({ transactions }: TransactionListProps) {
-    const handleView = (id: number) => {
-        console.log(`View transaction: ${id}`);
-    };
-
+function TransactionListSection({ transactions, onView }: TransactionListProps) {
     return (
         <Card isGlass={false}>
             <Card.Body>
@@ -266,7 +270,7 @@ function TransactionListSection({ transactions }: TransactionListProps) {
                                         variant="secondary"
                                         size="small"
                                         className="rounded-3xl! px-4!"
-                                        onClick={() => handleView(txn.id)}
+                                        onClick={() => onView(txn.id)}
                                         leftIcon={VisibilityOutlinedIcon}
                                     >
                                         View
@@ -284,9 +288,10 @@ function TransactionListSection({ transactions }: TransactionListProps) {
 // MAIN COMPONENT
 export default function BranchManager_Transactions() {
     const { transactions } = useLoaderData<TransactionListResponse>();
+    const navigate = useNavigatePage();
+    const { timeframe, setTimeframe, matchesTimeframe } = useTimeframeFilter();
 
     const [searchQuery, setSearchQuery] = useState("");
-    const [timeframeFilter, setTimeframeFilter] = useState("Today");
     const [paymentFilter, setPaymentFilter] = useState("All Methods");
     const [quantityFilter, setQuantityFilter] = useState("All Quantities");
 
@@ -296,6 +301,7 @@ export default function BranchManager_Transactions() {
         cashier: txn.user ? `${txn.user.firstName} ${txn.user.lastName}`.trim() || String(txn.user.id) : "-",
         quantity: txn.transactionItems.length,
         price: txn.totalPrice,
+        dateofTransaction: txn.dateofTransaction,
         date: formatTransactionDate(txn.dateofTransaction),
         paymentMethod: PAYMENT_METHOD_LABELS[txn.paymentMethod] ?? txn.paymentMethod,
     }));
@@ -318,8 +324,10 @@ export default function BranchManager_Transactions() {
             matchesQuantity = txn.quantity >= 11;
         }
 
-        return matchesSearch && matchesPayment && matchesQuantity;
+        return matchesSearch && matchesPayment && matchesQuantity && matchesTimeframe(txn.dateofTransaction);
     });
+
+    const handleView = (id: number) => navigate(ROUTES.BRANCH_MANAGER.transactionsView(String(id)));
 
     return (
         <main className="flex flex-col w-full">
@@ -330,20 +338,20 @@ export default function BranchManager_Transactions() {
                         descriptionText="Monitor and review all recent branch transactions"
                     />
 
-                    <StatCardsSection transactions={rows} />
+                    <StatCardsSection transactions={filteredTransactions} />
 
                     <ControlsSection
                         searchQuery={searchQuery}
                         setSearchQuery={setSearchQuery}
-                        timeframeFilter={timeframeFilter}
-                        setTimeframeFilter={setTimeframeFilter}
+                        timeframe={timeframe}
+                        setTimeframe={setTimeframe}
                         paymentFilter={paymentFilter}
                         setPaymentFilter={setPaymentFilter}
                         quantityFilter={quantityFilter}
                         setQuantityFilter={setQuantityFilter}
                     />
 
-                    <TransactionListSection transactions={filteredTransactions} />
+                    <TransactionListSection transactions={filteredTransactions} onView={handleView} />
                 </Card.Body>
             </Card>
 

@@ -44,7 +44,7 @@ import {
     updateHQBranchWideOffer,
 } from "../api/branchWideOfferService";
 
-import { getBranchManagerTransactions } from "../api/transactionService";
+import { getBranchManagerTransaction, getBranchManagerTransactions } from "../api/transactionService";
 
 import {
     createBranchEntity,
@@ -98,6 +98,7 @@ import {
 } from "../components/popups/branch-manager/InventoryPopups";
 import { CashierAddEditPopup, CashierDeletePopup } from "../components/popups/branch-manager/CashierAccountsPopups";
 import { ViewOfferPopup } from "../components/popups/branch-manager/BranchOffersPopups";
+import { ViewTransactionPopup } from "../components/popups/branch-manager/TransactionItemsPopup";
 // Cashier Pages
 import Cashier_Dashboard from "../pages/cashier/Cashier.Dashboard";
 import Cashier_PointOfSale from "../pages/cashier/Cashier.PointOfSale";
@@ -269,7 +270,14 @@ export const protectedRoutes: RouteObject[] = [
                                 path: ROUTES.BRANCH_MANAGER.transactions,
                                 element: <BranchManager_Transactions />,
                                 loader: getBranchManagerTransactions,
-                                children: [...globalPopups],
+                                children: [
+                                    {
+                                        path: ":id/view",
+                                        element: <ViewTransactionPopup />,
+                                        loader: getBranchManagerTransaction,
+                                    },
+                                    ...globalPopups,
+                                ],
                             },
                         ],
                     },

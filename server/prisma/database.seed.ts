@@ -1,5 +1,16 @@
 // BuyBuyin Shared Imports
-import { AccountStatusType } from "@buybuyin/shared/prisma/enums";
+import {
+    AccountStatusType,
+    DiscountType,
+    OfferStatusType,
+    OfferType,
+    PaymentMethodType,
+    TransactionStatusType,
+} from "@buybuyin/shared/prisma/enums";
+
+// Services
+import { priceItems, type PricingItem } from "../src/service/transactionPricing.service";
+
 import prisma from "../src/config/prisma.config";
 import HashUtil from "../src/utils/hash.util";
 
@@ -31,6 +42,23 @@ type UserSeed = {
     businessId: number | null;
     branchId: number | null;
     accountStatus: AccountStatusType;
+};
+
+type OfferSeed = {
+    offerName: string;
+    description: string;
+    offerType: OfferType;
+    offerStatus: OfferStatusType;
+    discountType?: DiscountType;
+    overallDiscountValue?: number;
+};
+
+type TransactionSeed = {
+    productNames: string[];
+    quantity: number;
+    daysAgo: number;
+    paymentMethod: PaymentMethodType;
+    withOverallOffer: boolean;
 };
 
 // Supplier Data
@@ -200,6 +228,101 @@ const inventorySeeds: InventorySeed[] = [
     { productName: "Floral Summer Midi Dress (Pastel - S)", quantity: 0, reorderThreshold: 15 },
 ];
 
+// Offer Data
+const overallOfferSeed: OfferSeed = {
+    offerName: "10% Off Overall - Main Branch",
+    description: "Applied to seeded transactions through the shared pricing service",
+    offerType: OfferType.OVERALL,
+    offerStatus: OfferStatusType.ENABLED,
+    discountType: DiscountType.PERCENTAGE,
+    overallDiscountValue: 10,
+};
+
+const individualOfferSeed: OfferSeed = {
+    offerName: "Canvas Tote Bag Special",
+    description: "Individual offer for the offers page; never used as a transaction discount",
+    offerType: OfferType.INDIVIDUAL,
+    offerStatus: OfferStatusType.ENABLED,
+};
+
+// Transaction Data
+const transactionSeeds: TransactionSeed[] = [
+    {
+        productNames: ["Thermal Receipt Paper 80mm"],
+        quantity: 2,
+        daysAgo: 0,
+        paymentMethod: PaymentMethodType.CASH,
+        withOverallOffer: true,
+    },
+    {
+        productNames: ["Premium Pique Polo Shirt (Navy - L)", "Canvas Tote Bag (Eco Cream)"],
+        quantity: 1,
+        daysAgo: 1,
+        paymentMethod: PaymentMethodType.ECASH,
+        withOverallOffer: true,
+    },
+    {
+        productNames: ["Performance Jogger Pants (Charcoal - M)"],
+        quantity: 1,
+        daysAgo: 2,
+        paymentMethod: PaymentMethodType.CARD,
+        withOverallOffer: false,
+    },
+    {
+        productNames: ["Athletic Mesh Gym Shorts (Black - XL)", "Classic Cotton Crewneck (White - L)"],
+        quantity: 2,
+        daysAgo: 3,
+        paymentMethod: PaymentMethodType.CASH,
+        withOverallOffer: true,
+    },
+    {
+        productNames: ["Knitted Crop Cardigan (Beige - FS)"],
+        quantity: 1,
+        daysAgo: 4,
+        paymentMethod: PaymentMethodType.ECASH,
+        withOverallOffer: true,
+    },
+    {
+        productNames: [
+            "High-Waisted Denim Shorts (Light Wash - 28)",
+            "Canvas Tote Bag (Eco Cream)",
+            "Ballpen Black (Box/12)",
+        ],
+        quantity: 1,
+        daysAgo: 5,
+        paymentMethod: PaymentMethodType.CARD,
+        withOverallOffer: true,
+    },
+    {
+        productNames: ["Waterproof Windbreaker Jacket (Navy - M)"],
+        quantity: 1,
+        daysAgo: 6,
+        paymentMethod: PaymentMethodType.CASH,
+        withOverallOffer: false,
+    },
+    {
+        productNames: ["Classic Cotton Crewneck (Black - M)", "Thermal Receipt Paper 80mm"],
+        quantity: 3,
+        daysAgo: 7,
+        paymentMethod: PaymentMethodType.ECASH,
+        withOverallOffer: true,
+    },
+    {
+        productNames: ["Slim Fit Denim Jeans (Dark Wash - 32)"],
+        quantity: 1,
+        daysAgo: 8,
+        paymentMethod: PaymentMethodType.CARD,
+        withOverallOffer: true,
+    },
+    {
+        productNames: ["Oversized Streetwear Hoodie (Sage - L)", "Floral Summer Midi Dress (Pastel - S)"],
+        quantity: 1,
+        daysAgo: 9,
+        paymentMethod: PaymentMethodType.CASH,
+        withOverallOffer: true,
+    },
+];
+
 // Seed Runner
 async function main() {
     await prisma.transactionItem.deleteMany();
@@ -322,6 +445,108 @@ async function main() {
         })),
     });
 
+    // Offers (dates are relative to the seed run so the offers are always active)
+    const now = new Date();
+    const dayInMs = 24 * 60 * 60 * 1000;
+    const offerStartDate = new Date(now.getTime() - 30 * dayInMs);
+    const offerEndDate = new Date(now.getTime() + 30 * dayInMs);
+
+    const overallOffer = await prisma.branchWideOffer.create({
+        data: {
+            businessId: business.id,
+            offerName: overallOfferSeed.offerName,
+            description: overallOfferSeed.description,
+            offerType: overallOfferSeed.offerType,
+            offerStatus: overallOfferSeed.offerStatus,
+            discountType: overallOfferSeed.discountType,
+            overallDiscountValue: overallOfferSeed.overallDiscountValue,
+            startDate: offerStartDate,
+            endDate: offerEndDate,
+        },
+    });
+
+    await prisma.branchWideOfferBranch.create({
+        data: { branchId: branch.id, branchWideOfferId: overallOffer.id },
+    });
+
+    const individualOffer = await prisma.branchWideOffer.create({
+        data: {
+            businessId: business.id,
+            offerName: individualOfferSeed.offerName,
+            description: individualOfferSeed.description,
+            offerType: individualOfferSeed.offerType,
+            offerStatus: individualOfferSeed.offerStatus,
+            startDate: offerStartDate,
+            endDate: offerEndDate,
+        },
+    });
+
+    await prisma.branchWideOfferBranch.create({
+        data: { branchId: branch.id, branchWideOfferId: individualOffer.id },
+    });
+
+    await prisma.branchWideOfferProduct.create({
+        data: {
+            branchWideOfferId: individualOffer.id,
+            productId: productIdByName.get("Canvas Tote Bag (Eco Cream)")!,
+            unitDiscountValue: 25,
+            requiredQuantity: 1,
+            discountType: DiscountType.FIXED_VALUE,
+        },
+    });
+
+    // Seeded cashier is the requestor for pricing validation
+    const cashier = await prisma.user.findFirst({
+        where: { role: "CASHIER", branchId: branch.id },
+    });
+    if (!cashier) {
+        throw new Error("Seed failed: no CASHIER found for the seeded branch");
+    }
+
+    // Transactions priced through the shared pricing service
+    const resolveProductId = (productName: string): number => {
+        const productId = productIdByName.get(productName);
+        if (productId === undefined) {
+            throw new Error(`Seed failed: product "${productName}" is missing from the product map`);
+        }
+        return productId;
+    };
+
+    for (const seed of transactionSeeds) {
+        const items: PricingItem[] = seed.productNames.map((productName) => ({
+            productId: resolveProductId(productName),
+            branchWideOfferId: null,
+            quantity: seed.quantity,
+        }));
+
+        if (seed.withOverallOffer) {
+            items.push({
+                productId: null,
+                branchWideOfferId: overallOffer.id,
+                quantity: 1,
+                isBundle: true,
+            });
+        }
+
+        const priced = await priceItems(items, cashier);
+
+        const transaction = await prisma.transaction.create({
+            data: {
+                branchId: branch.id,
+                userId: cashier.id,
+                dateofTransaction: new Date(now.getTime() - seed.daysAgo * dayInMs),
+                paymentMethod: seed.paymentMethod,
+                status: TransactionStatusType.COMPLETE,
+                discount: priced.discount,
+                totalPrice: priced.totalPrice,
+            },
+        });
+
+        await prisma.transactionItem.createMany({
+            data: priced.rows.map((row) => ({ ...row, transactionId: transaction.id })),
+        });
+    }
+
     // Summary
     const [
         businesses,
@@ -332,6 +557,11 @@ async function main() {
         productCategories,
         branchInventoryItems,
         users,
+        offers,
+        offerBranches,
+        offerProducts,
+        transactions,
+        transactionItems,
     ] = await Promise.all([
         prisma.business.count(),
         prisma.branch.count(),
@@ -341,6 +571,11 @@ async function main() {
         prisma.productCategory.count(),
         prisma.branchInventoryItem.count(),
         prisma.user.count(),
+        prisma.branchWideOffer.count(),
+        prisma.branchWideOfferBranch.count(),
+        prisma.branchWideOfferProduct.count(),
+        prisma.transaction.count(),
+        prisma.transactionItem.count(),
     ]);
 
     console.log("Seed complete:", {
@@ -352,6 +587,11 @@ async function main() {
         productCategories,
         branchInventoryItems,
         users,
+        offers,
+        offerBranches,
+        offerProducts,
+        transactions,
+        transactionItems,
     });
 }
 

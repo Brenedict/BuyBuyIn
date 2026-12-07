@@ -1,5 +1,5 @@
 // General Imports
-import { Outlet } from "react-router";
+import { Outlet, useLocation } from "react-router";
 import "../../index.css";
 
 // Temporary
@@ -12,8 +12,16 @@ import { NotificationPopup } from "../../components/popups/global/NotificationPo
 // Context
 import { useGlobalContext } from "./AccessValidator";
 
+function getPageKey(pathname: string) {
+    const segments = pathname.split("/").filter(Boolean);
+    // Main app pages are /<role>/<page>; keep that stable so popup child routes
+    // (e.g. /hq-admin/catalogue/product/add) don't remount the page wrapper.
+    return "/" + segments.slice(0, 2).join("/");
+}
+
 function StaticLayout() {
     const { user } = useGlobalContext();
+    const location = useLocation();
     const role = user?.role;
 
     // The auth layer already redirects anonymous visitors, so this is just a
@@ -21,24 +29,27 @@ function StaticLayout() {
     // unknown value to NavBar, which indexes NavItems by it.
     if (!role) return null;
 
-    return (
-        /**
-         * NOTE FROM BINAS:
-         * I temporarily set the background here as the one from figma.
-         * This is temporary just so I could test the card components look.
-         * Especially the glass variant of the card component.
-         * For actual implementation of the bg, if you have an idea how to do it, please raise it.
-         * */
+    const pageKey = getPageKey(location.pathname);
 
-        <main
-            className="w-screen h-screen overflow-hidden flex antialiased bg-cover bg-center flex flex-col min-w-[1024px]"
+    return (
+        <main className="relative flex h-screen w-screen min-w-[1024px] flex-col overflow-hidden bg-cover bg-center antialiased"
             style={{ backgroundImage: `url(${testBg})` }}
         >
-            {/* Insert Nav */}
-            <NavBar role={role}></NavBar>
+            <div className="app-bg-animation" aria-hidden="true">
+                <span className="app-bg-orb app-bg-orb--crimson" />
+                <span className="app-bg-orb app-bg-orb--cream" />
+                <span className="app-bg-orb app-bg-orb--brown" />
+            </div>
 
-            <section className="p-8 grow overflow-y-auto overscroll-y-auto">
-                <Outlet />
+            {/* Insert Nav */}
+            <div className="relative z-20">
+                <NavBar role={role}></NavBar>
+            </div>
+
+            <section className="relative z-10 grow overflow-y-auto overscroll-y-auto p-8">
+                <div key={pageKey} className="page-enter min-h-full">
+                    <Outlet />
+                </div>
             </section>
 
             <NotificationPopup />

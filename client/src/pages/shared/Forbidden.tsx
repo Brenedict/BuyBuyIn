@@ -32,20 +32,25 @@ export function Forbidden() {
     const home = user?.role ? ROLE_HOME[user.role] : null;
 
     return (
-        <Card>
-            <Card.Body className="flex flex-col gap-6 items-center text-center py-12">
+        <Card className="ui-animate-fade-up">
+            <Card.Body className="flex flex-col gap-6 items-center text-center py-14 px-6">
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-crimson/10 text-crimson">
+                    <Text size="bigger" weight="extraBold" variant="crimson">
+                        403
+                    </Text>
+                </div>
                 <PageHeader
                     headerText="Access denied"
                     descriptionText="Your role does not have permission to view that page."
                 />
 
                 {blockedPath && (
-                    <Text size="small" variant="brown" weight="light" className="break-all">
+                    <Text size="small" variant="brown" weight="light" className="break-all max-w-xl">
                         Blocked path: {blockedPath}
                     </Text>
                 )}
 
-                <div className="flex gap-4">
+                <div className="flex flex-wrap justify-center gap-4">
                     {home && (
                         <Button variant="main" leftIcon={HomeIcon} onClick={() => navigatePage(home)}>
                             Go to my dashboard

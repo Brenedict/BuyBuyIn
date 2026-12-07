@@ -128,7 +128,7 @@ export function PopUp({
 
     return createPortal(
         <div
-            className="fixed inset-0 z-9999 bg-slate-dark/50"
+            className="fixed inset-0 z-9999 bg-slate-dark/50 ui-animate-fade-in"
             onPointerMove={handlePointerMove}
             onPointerUp={handleOnRelease}
             onClick={handleClose}
@@ -152,7 +152,7 @@ export function PopUp({
                 onPointerDown={handleOnPress}
                 onClick={(e) => e.stopPropagation()}
             >
-                <Card className="bg-off-white">
+                <Card className="bg-off-white ui-animate-scale-in">
                     <Card.Header
                         className="bg-crimson"
                         toggleRightButton

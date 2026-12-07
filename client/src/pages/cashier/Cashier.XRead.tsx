@@ -6,28 +6,27 @@ import { Outlet } from "react-router";
 import SearchInput from "../../components/inputs/SearchInput";
 import SelectInput from "../../components/inputs/SelectInput";
 import Table from "../../components/Table";
+import { PageHeader } from "../../components/PageHeader";
 
 //Mock Data
 import { TABLE_XREAD } from "../../TESTINGDATA/xreadData";
 
 function Date_Section() {
     const gap = "gap-[0.8rem]";
-    const margin = "m-[1rem]";
     const paymentMethods = { option1: "Cash", option2: "Card", option3: "E-Cash" };
     return (
-        <Card>
-            <Card.Body className={`flex flex-col justify-center gap-[2rem]`}>
-                <div className={`flex flex-col justify-center w-[100%] ${gap}`}>
-                    <div className={`flex flex-row items-center justify-center w-[100%] ${gap} `}>
-                        {/*Didn't use the label because it doesn't align the inputs accurately*/}
-                        <div className={`flex flex-col w-[40%] ${gap}`}>
+        <Card isGlass={false}>
+            <Card.Body className="flex flex-col justify-center gap-[2rem]">
+                <div className={`flex w-[100%] flex-col justify-center ${gap}`}>
+                    <div className={`flex w-[100%] flex-row items-center justify-center ${gap} `}>
+                        <div className={`flex w-[40%] flex-col ${gap}`}>
                             <Text size="medium" weight="medium" variant="crimson">
                                 Date Range
                             </Text>
                             <GeneralInput type="date"></GeneralInput>
                         </div>
                         <Text className="self-end pb-[0.7rem]">TO</Text>
-                        <div className={`flex flex-col w-[40%] ${gap}`}>
+                        <div className={`flex w-[40%] flex-col ${gap}`}>
                             <Text size="medium" weight="medium" variant="crimson" className="invisible">
                                 Date Range
                             </Text>
@@ -38,9 +37,9 @@ function Date_Section() {
                         </Button>
                     </div>
                 </div>
-                <div className={`flex flex-col justify-center w-full ${gap}`}>
+                <div className={`flex w-full flex-col justify-center ${gap}`}>
                     <div className={`flex flex-row items-center justify-center ${gap} `}>
-                        <div className={`flex flex-col justifty-center ${gap} w-[40%]`}>
+                        <div className={`flex w-[40%] flex-col justifty-center ${gap}`}>
                             <Text size="medium" weight="medium" variant="crimson">
                                 Search
                             </Text>
@@ -48,7 +47,7 @@ function Date_Section() {
                             <SearchInput className="bg-off-white "></SearchInput>
                         </div>
                         <Text className="invisible">TO</Text>
-                        <div className={`flex flex-col justifty-center ${gap} w-[40%]`}>
+                        <div className={`flex w-[40%] flex-col justifty-center ${gap}`}>
                             <Text size="medium" weight="medium" variant="crimson">
                                 Payment Methods
                             </Text>
@@ -72,7 +71,7 @@ function Date_Section() {
 
 function XREAD_Table() {
     return (
-        <Card>
+        <Card isGlass={false}>
             <Card.Header>
                 <Text size="big" variant="crimson" weight="extraBold">
                     Reference Table
@@ -121,26 +120,19 @@ function XREAD_Table() {
 
 export function Cashier_XRead() {
     return (
-        <Card>
-            <Card.Body className="flex flex-col gap-6">
-                <div className="flex flex-row justify-between items-center">
-                    <Text size="bigger" variant="crimson" weight="bold">
-                        X-Read
-                    </Text>
+        <Card className="w-full">
+            <Card.Body className="flex flex-col gap-6 py-6 px-10">
+                <div className="flex flex-row items-start justify-between gap-4">
+                    <PageHeader headerText="X-Read" descriptionText="Review shift readings and reference transactions." />
                     <Button variant="main" size="medium">
                         End Shift
                     </Button>
                 </div>
-            </Card.Body>
-            <Card.Body className="flex flex-col gap-[2.7rem]">
                 <Date_Section></Date_Section>
                 <XREAD_Table></XREAD_Table>
             </Card.Body>
 
-            {
-                // Displays all global and page popups
-                <Outlet />
-            }
+            <Outlet />
         </Card>
     );
 }

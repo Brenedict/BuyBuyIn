@@ -58,7 +58,7 @@ export function SalesOverviewCard({
 }: SalesOverviewCardProps) {
     const chartData = buildSalesOverviewData(labels, data, "Total Sales", color);
     return (
-        <Card className="flex-1 min-w-0">
+        <Card className="flex-1 min-w-0" isGlass={false}>
             <Card.Header>
                 <Text variant="crimson" size="bigger" weight="extraBold">
                     {title}
@@ -82,7 +82,7 @@ export function PerformanceCard({
 }: PerformanceCardProps) {
     const chartData = buildPerformanceData(labels, datasets);
     return (
-        <Card className="flex-1 min-w-0">
+        <Card className="flex-1 min-w-0" isGlass={false}>
             <Card.Header>
                 <Text variant="crimson" size="bigger" weight="extraBold">
                     {title}
@@ -107,7 +107,7 @@ export function InterBranchPerformanceCard({
 }: InterBranchPerformanceCardProps) {
     const chartData = buildInterBranchData(labels, data, "Performance", color);
     return (
-        <Card className="flex-1 min-w-0">
+        <Card className="flex-1 min-w-0" isGlass={false}>
             <Card.Header>
                 <Text variant="crimson" size="bigger" weight="extraBold">
                     {title}
@@ -133,7 +133,7 @@ export function BranchLegendCard({ branches }: BranchLegendCardProps) {
         { name: "Quezon City", color: "sienna" },
     ];
     return (
-        <Card className="w-50 min-w-0">
+        <Card className="w-50 min-w-0" isGlass={false}>
             <Card.Body className="flex flex-col gap-3 py-4 px-4">
                 <Text size="description" weight="bold" variant="slate-dark" className="mb-1">
                     Branches
@@ -155,30 +155,39 @@ export function BranchLegendCard({ branches }: BranchLegendCardProps) {
 }
 
 export function AnalyticsCard({ title, value, percentDifference, symbol }: AnalyticsCardProps) {
-    const icon = percentDifference > 0 ? TrendingUpIcon : TrendingDownIcon;
+    const isPositive = percentDifference > 0;
+    const TrendIcon = isPositive ? TrendingUpIcon : TrendingDownIcon;
 
     return (
-        <Card className="grow">
-            <Card.Body>
-                <Text className="uppercase mb-2" size="description" variant="slate-dark">
-                    {title}
-                </Text>
-                <Text size="large" weight="extraBold" className="mb-2">
+        <Card className="grow ui-surface-transition hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0" isGlass={false} interactive>
+            <Card.Body className="space-y-3">
+                <div className="flex items-start justify-between gap-3">
+                    <Text className="uppercase tracking-[0.04em]" size="description" variant="slate-dark">
+                        {title}
+                    </Text>
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-crimson/10">
+                        <TrendIcon className="text-crimson!" fontSize="small" />
+                    </div>
+                </div>
+                <Text size="large" weight="extraBold" className="leading-none">
                     {NumberFormat(value, symbol)}
                 </Text>
-                {percentDifference !== 0 && (
-                    <div className="flex gap-2">
-                        <Text
-                            size="description"
-                            svg={{ icon, size: "medium", variant: "crimson", position: "left", gap: "small" }}
-                        >
-                            {percentDifference}%
-                        </Text>
-
+                {percentDifference !== 0 ? (
+                    <div className="flex items-center gap-2">
+                        <span className="inline-flex items-center rounded-full bg-cream px-2 py-1">
+                            <Text size="small" weight="bold" variant="crimson">
+                                {isPositive ? "+" : ""}
+                                {percentDifference}%
+                            </Text>
+                        </span>
                         <Text size="description" variant="slate-dark">
                             From last day
                         </Text>
                     </div>
+                ) : (
+                    <Text size="description" variant="slate-dark">
+                        No change from last day
+                    </Text>
                 )}
             </Card.Body>
         </Card>

@@ -48,13 +48,13 @@ export function HQ_Dashboard() {
     const interBranchData = INTER_BRANCH_PERFORMANCE_DATA;
 
     return (
-        <Card>
-            <Card.Body className="py-6 px-10 overflow-scroll">
+        <Card className="ui-animate-fade-up">
+            <Card.Body className="py-6 px-10 overflow-auto space-y-0">
                 <Text variant="crimson" size="large" weight="extraBold">
                     DASHBOARD
                 </Text>
-                <div className="flex items-center gap-8 mb-8">
-                    <div className="w-full h-0.5 bg-maroon" />
+                <div className="flex items-center gap-8 mb-8 mt-2">
+                    <div className="w-full h-0.5 bg-maroon/70" />
                     <div className="w-fit">
                         <SelectInput
                             variant="button"

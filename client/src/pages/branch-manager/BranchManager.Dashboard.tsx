@@ -47,14 +47,18 @@ export function BranchManager_Dashboard() {
     };
 
     return (
-        <Card>
-            <Card.Body className="py-6 px-10 overflow-scroll">
-                <Text variant="crimson" size="large" weight="extraBold">
-                    DASHBOARD
-                </Text>
-                <div className="flex items-center gap-8 mb-8">
-                    <div className="w-full h-0.5 bg-maroon" />
-                    <div className="w-fit">
+        <Card className="w-full">
+            <Card.Body className="flex flex-col gap-8 py-6 px-10">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="space-y-1">
+                        <Text variant="crimson" size="large" weight="extraBold">
+                            Dashboard
+                        </Text>
+                        <Text size="big" variant="brown" weight="light" className="leading-snug">
+                            Track branch sales, performance, and recent activity.
+                        </Text>
+                    </div>
+                    <div className="w-fit min-w-44">
                         <SelectInput
                             variant="button"
                             name="timeframe"
@@ -72,20 +76,21 @@ export function BranchManager_Dashboard() {
                     </div>
                 </div>
 
-                <div className="flex gap-5 mb-12">
+                <div className="flex flex-wrap gap-5">
                     <AnalyticsCard title="Total Revenue" symbol="₱" value={88650.0} percentDifference={10} />
                     <AnalyticsCard title="Average Order Value" symbol="₱" value={1611.82} percentDifference={12.3} />
                     <AnalyticsCard title="Total Orders" value={55} percentDifference={10} />
                     <AnalyticsCard title="Total Customers" value={55} percentDifference={10} />
                 </div>
 
-                <div className="flex gap-5 min-w-0 mb-12">
+                <div className="flex min-w-0 gap-5">
                     <SalesOverviewCard title="Sales Overview" labels={salesDataLabels} data={salesData} />
                     <PerformanceCard title="Performance" labels={performanceLabels} datasets={performanceDatasets} />
                 </div>
-                <Card className="mb-12">
-                    <Card.Body className="flex flex-col py-6 px-10">
-                        <Text variant="crimson" size="bigger" weight="extraBold" className="mb-4">
+
+                <Card isGlass={false}>
+                    <Card.Body className="flex flex-col gap-4 py-6 px-10">
+                        <Text variant="crimson" size="bigger" weight="extraBold">
                             Recent Transactions
                         </Text>
 
@@ -140,7 +145,8 @@ export function BranchManager_Dashboard() {
                         </Table>
                     </Card.Body>
                 </Card>
-                <Card className="mb-12">
+
+                <Card isGlass={false}>
                     <Card.Body>
                         <Text variant="crimson" size="bigger" weight="extraBold">
                             Active Employee
@@ -182,10 +188,7 @@ export function BranchManager_Dashboard() {
                 </Card>
             </Card.Body>
 
-            {
-                // Displays all global and page popups
-                <Outlet />
-            }
+            <Outlet />
         </Card>
     );
 }

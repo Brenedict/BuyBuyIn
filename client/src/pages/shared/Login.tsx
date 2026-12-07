@@ -1,6 +1,6 @@
 // General Imports
 import { useEffect, useState } from "react";
-import { Form, useSearchParams } from "react-router";
+import { Form, useNavigation, useSearchParams } from "react-router";
 
 // Components
 import { BuyBuyInWordmark } from "../../components/BuyBuyInWordmark";
@@ -14,6 +14,8 @@ export function Login() {
     const [searchParams, setSearchParams] = useSearchParams();
     const [loginNotif, setloginNotif] = useState<string>("");
     const [notifModalOpen, setNotifModalOpen] = useState(false);
+    const navigation = useNavigation();
+    const isSubmitting = navigation.state === "submitting";
 
     useEffect(() => {
         const statusKey = searchParams.get("NOTIF");
@@ -37,8 +39,8 @@ export function Login() {
     return (
         <main className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#FEFCED] px-4 py-10 sm:px-8">
             <LoginBackground />
-            <div className="relative z-10 flex w-full max-w-[96rem] flex-col items-center gap-6 overflow-hidden lg:block lg:h-[50rem] lg:rounded-[2rem]">
-                <section className="login-panel relative z-[2] hidden h-full items-center overflow-hidden rounded-[2rem] lg:flex lg:w-[64%]">
+            <div className="relative z-10 flex w-full max-w-[96rem] flex-col items-center gap-6 overflow-hidden lg:block lg:h-[50rem] lg:rounded-[2rem] shadow-2xl">
+                <section className="login-panel relative z-[2] hidden h-full items-center overflow-hidden rounded-[2rem] lg:flex lg:w-[64%] ui-animate-fade-up">
                     <div className="relative z-20 flex h-full w-[78%] items-center justify-center px-6">
                         <BuyBuyInWordmark className="w-[min(29rem,92%)] translate-x-6 -translate-y-10" />
                     </div>
@@ -46,14 +48,17 @@ export function Login() {
 
                 <div aria-hidden className="login-mover" />
 
-                <BuyBuyInWordmark className="relative z-20 mb-2 w-[min(26rem,92vw)] lg:hidden" />
+                <BuyBuyInWordmark className="relative z-20 mb-2 w-[min(26rem,92vw)] lg:hidden ui-animate-fade-up" />
 
-                <section className="login-card relative z-[3] flex w-full max-w-[34rem] items-center overflow-hidden rounded-[1.75rem] px-8 py-12 sm:px-14 lg:absolute lg:top-0 lg:right-0 lg:h-full lg:w-[50%] lg:max-w-none">
+                <section
+                    className="login-card relative z-[3] flex w-full max-w-[34rem] items-center overflow-hidden rounded-[1.75rem] px-8 py-12 sm:px-14 lg:absolute lg:top-0 lg:right-0 lg:h-full lg:w-[50%] lg:max-w-none ui-animate-scale-in"
+                    style={{ ["--ui-delay" as string]: "80ms" }}
+                >
                     <div aria-hidden className="login-card-spot" />
                     <div aria-hidden className="login-card-wash" />
 
                     <Form method="post" className="relative z-20 flex w-full flex-col gap-6">
-                        <div className="w-full">
+                        <div className="w-full ui-animate-fade-up" style={{ ["--ui-delay" as string]: "120ms" }}>
                             <label
                                 htmlFor="email"
                                 className="mb-2 block font-sans-flex text-normal font-bold text-crimson"
@@ -71,7 +76,10 @@ export function Login() {
                             />
                         </div>
 
-                        <div className="login-password w-full">
+                        <div
+                            className="login-password w-full ui-animate-fade-up"
+                            style={{ ["--ui-delay" as string]: "180ms" }}
+                        >
                             <label
                                 htmlFor="password"
                                 className="mb-2 block font-sans-flex text-normal font-bold text-crimson"
@@ -88,17 +96,26 @@ export function Login() {
                             />
                         </div>
 
-                        <div className="mt-3 flex flex-col items-center gap-4">
-                            <Button type="submit" variant="login">
-                                LOG IN
+                        <div
+                            className="mt-3 flex flex-col items-center gap-4 ui-animate-fade-up"
+                            style={{ ["--ui-delay" as string]: "240ms" }}
+                        >
+                            <Button type="submit" variant="login" aria-busy={isSubmitting}>
+                                {isSubmitting ? "LOGGING IN..." : "LOG IN"}
                             </Button>
 
                             <div className="text-center font-sans-flex text-small-description text-slate-dark">
-                                <a href="#forgot-password" className="underline underline-offset-2">
+                                <a
+                                    href="#forgot-password"
+                                    className="underline underline-offset-2 transition-colors hover:text-crimson focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2 rounded-sm"
+                                >
                                     Forgot Password?
                                 </a>
                                 <br />
-                                <a href="#help" className="underline underline-offset-2">
+                                <a
+                                    href="#help"
+                                    className="underline underline-offset-2 transition-colors hover:text-crimson focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2 rounded-sm"
+                                >
                                     Help?
                                 </a>
                             </div>

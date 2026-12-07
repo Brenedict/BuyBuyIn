@@ -27,6 +27,12 @@ const STATUS_OPTIONS: { value: BranchWideOfferStatusType; label: string }[] = [
     { value: "DISABLED", label: "Disabled" },
 ];
 
+// Branch status options (ENABLED / DISABLED only for branch-level toggling)
+const BRANCH_STATUS_OPTIONS: { value: "ENABLED" | "DISABLED"; label: string }[] = [
+    { value: "ENABLED", label: "Enabled" },
+    { value: "DISABLED", label: "Disabled" },
+];
+
 // Popup showing the details of a single branch-wide offer
 export function ViewOfferPopup() {
     const navigate = useNavigatePage();
@@ -53,26 +59,54 @@ export function ViewOfferPopup() {
         );
     }
 
-    // The backend only allows status changes on an offer tied exclusively to the manager's own branch
-    const canChangeStatus = offer.isExclusive && offer.branches.length === 1;
+    // Global offer status (DRAFT/ENABLED/DISABLED) - HQ-global only;
+    // branches can toggle their own branch status below.
+    const canChangeGlobalStatus = offer.isExclusive && offer.branches.length === 1;
 
     // An offer that is not exclusive applies to every branch
     const isForAllBranches = !offer.isExclusive;
 
+    // The offer's status specifically for this branch.
+    // Falls back to "ENABLED" if no branch-level row exists yet (default opt-in).
+    const myBranchStatus: "ENABLED" | "DISABLED" = offer.myBranchStatus
+        ? (offer.myBranchStatus as "ENABLED" | "DISABLED")
+        : "ENABLED";
+
+    // Choices for the global offer status radio buttons
     const statusChoices = (
         <div className="flex gap-6">
             {STATUS_OPTIONS.map((status) => (
                 <ChoiceInput
                     key={status.value}
                     id={`status-${status.value}`}
-                    name={canChangeStatus ? "offerStatus" : undefined}
-                    value={canChangeStatus ? status.value : undefined}
+                    name={canChangeGlobalStatus ? "offerStatus" : undefined}
+                    value={canChangeGlobalStatus ? status.value : undefined}
                     inputVariant="radio"
                     className="w-fit!"
                     checked={offer.offerStatus === status.value}
-                    onChange={canChangeStatus ? handleStatusChange : handleReadOnly}
+                    onChange={canChangeGlobalStatus ? handleStatusChange : () => {}}
                 >
                     {status.label}
+                </ChoiceInput>
+            ))}
+        </div>
+    );
+
+    // Choices for the branch-level status toggle
+    const branchStatusChoices = (
+        <div className="flex gap-6">
+            {BRANCH_STATUS_OPTIONS.map((opt) => (
+                <ChoiceInput
+                    key={opt.value}
+                    id={`branch-status-${opt.value}`}
+                    name="branchOfferStatus"
+                    value={opt.value}
+                    inputVariant="radio"
+                    className="w-fit!"
+                    checked={myBranchStatus === opt.value}
+                    onChange={handleStatusChange}
+                >
+                    {opt.label}
                 </ChoiceInput>
             ))}
         </div>
@@ -81,7 +115,7 @@ export function ViewOfferPopup() {
     return (
         <PopUp
             title="View Offer"
-            subtitle={canChangeStatus ? "Only the status can be edited" : "Read only"}
+            subtitle={canChangeGlobalStatus ? "Only the global status can be edited" : "Global status read-only"}
             handleCloseProp={handleClose}
         >
             <section className="flex flex-col gap-4">
@@ -153,12 +187,23 @@ export function ViewOfferPopup() {
                     </Card.Body>
                 </Card>
 
-                {/* Status: editable only for offers exclusive to the manager's own branch */}
+                {/* Global Status: editable only for offers exclusive to the manager's own branch */}
                 <div>
                     <Text size="big" weight="bold" variant="brown">
-                        Status
+                        Offer Status (global)
                     </Text>
-                    {canChangeStatus ? <Form method="post">{statusChoices}</Form> : statusChoices}
+                    {canChangeGlobalStatus ? <Form method="post">{statusChoices}</Form> : statusChoices}
+                </div>
+
+                {/* Branch Status: enable/disable the offer for this branch specifically */}
+                <div>
+                    <Text size="big" weight="bold" variant="brown">
+                        Status for Your Branch
+                    </Text>
+                    <Text size="smaller" variant="slate-medium" className="mb-2">
+                        This only affects your branch.
+                    </Text>
+                    <Form method="post">{branchStatusChoices}</Form>
                 </div>
             </section>
         </PopUp>

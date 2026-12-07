@@ -318,6 +318,9 @@ model BranchWideOfferBranch {
     branchWideOffer   BranchWideOffer @relation(fields: [branchWideOfferId], references: [id], onDelete: Cascade)
     branchWideOfferId Int
 
+    /// Branch-specific status for this offer. Global DRAFT is HQ-only; branches toggle ENABLED/DISABLED.
+    branchOfferStatus OfferStatusType @default(ENABLED)
+
     // Junction table (composite key)
     @@id([branchId, branchWideOfferId])
     @@index([branchWideOfferId])

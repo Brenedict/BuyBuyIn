@@ -5,9 +5,11 @@ import type { Request, Response } from "express";
 import { RoleType } from "@buybuyin/shared/prisma/enums";
 import type { User } from "@buybuyin/shared/prisma/browser";
 import {
+    BranchWideOfferBranchStatusUpdateSchema,
     BranchWideOfferFormSchema,
     BranchWideOfferQuerySchema,
     BranchWideOfferStatusUpdateSchema,
+    type BranchWideOfferBranchStatusUpdateType,
     type BranchWideOfferFormType,
     type BranchWideOfferQueryType,
     type BranchWideOfferStatusUpdateType,
@@ -96,6 +98,25 @@ export default {
             const offer = await BranchWideOfferService.updateOfferStatus(req.user as User, offerId, offerStatus);
 
             return res.json({ offer, message: "Offer status updated" });
+        },
+    ],
+
+    updateOfferBranchStatus: [
+        jwtAccessAuth,
+        requireAccessLevel(RoleType.BRANCHMANAGER, "minimum"),
+        validateSchema("body", BranchWideOfferBranchStatusUpdateSchema),
+        async (req: Request, res: Response) => {
+            const offerId = BranchWideOfferService.parseOfferId(req, res);
+            if (offerId === null) return;
+
+            const { branchOfferStatus } = req.body as BranchWideOfferBranchStatusUpdateType;
+            const offer = await BranchWideOfferService.updateBranchOfferStatus(
+                req.user as User,
+                offerId,
+                branchOfferStatus
+            );
+
+            return res.json({ offer, message: "Branch offer status updated" });
         },
     ],
 

@@ -108,6 +108,11 @@ export const priceItems = async (
                       endDate: true,
                       discountType: true,
                       overallDiscountValue: true,
+                      branchWideOfferBranches: {
+                          where: { branchId },
+                          select: { branchOfferStatus: true },
+                          take: 1,
+                      },
                   },
               });
 
@@ -117,6 +122,10 @@ export const priceItems = async (
 
     if (offer && offer.offerType !== OfferType.OVERALL) {
         throw new HttpError(400, "Only overall offers can be applied as transaction discounts.");
+    }
+
+    if (offer && offer.branchWideOfferBranches[0]?.branchOfferStatus === "DISABLED") {
+        throw new HttpError(400, "Offer is disabled for this branch");
     }
 
     for (const item of items) {

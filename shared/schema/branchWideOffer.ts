@@ -129,6 +129,15 @@ export const BranchWideOfferStatusUpdateSchema = z.object({
 
 export type BranchWideOfferStatusUpdateType = z.infer<typeof BranchWideOfferStatusUpdateSchema>;
 
+export const BranchWideOfferBranchStatusSchema = z.enum(["ENABLED", "DISABLED"]);
+
+export const BranchWideOfferBranchStatusUpdateSchema = z.object({
+    branchOfferStatus: BranchWideOfferBranchStatusSchema,
+});
+
+export type BranchWideOfferBranchStatusType = z.infer<typeof BranchWideOfferBranchStatusSchema>;
+export type BranchWideOfferBranchStatusUpdateType = z.infer<typeof BranchWideOfferBranchStatusUpdateSchema>;
+
 // ----------------------------- TYPES -----------------------------------------------------
 
 export type BranchWideOfferQueryType = z.infer<typeof BranchWideOfferQuerySchema>;
@@ -140,7 +149,11 @@ export type BranchWideOfferStatusType = z.infer<typeof BranchWideOfferStatusSche
 export type BranchWideOfferTypeType = z.infer<typeof BranchWideOfferTypeSchema>;
 export type BranchWideOfferDiscountTypeType = z.infer<typeof BranchWideOfferDiscountTypeSchema>;
 
-export type BranchWideOfferBranchEntry = { branchId: number; location: string };
+export type BranchWideOfferBranchEntry = {
+    branchId: number;
+    location: string;
+    branchOfferStatus: BranchWideOfferBranchStatusType;
+};
 
 export type BranchWideOfferProductEntry = {
     productId: number;
@@ -164,6 +177,8 @@ export type BranchWideOfferEntry = {
     overallDiscountValue: number | null;
     branches: BranchWideOfferBranchEntry[];
     products: BranchWideOfferProductEntry[];
+    /** Status of this offer for the requesting branch. Missing row defaults to ENABLED. Omitted for HQ/global views. */
+    myBranchStatus?: BranchWideOfferBranchStatusType;
 };
 
 export type BranchWideOfferSummary = {

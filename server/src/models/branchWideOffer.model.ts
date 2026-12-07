@@ -26,6 +26,7 @@ export const OFFER_SELECT = {
     branchWideOfferBranches: {
         select: {
             branchId: true,
+            branchOfferStatus: true,
             branch: { select: { location: true } },
         },
         orderBy: { branchId: "asc" },
@@ -94,11 +95,34 @@ export default {
         return prisma.$transaction(async (tx) => {
             await tx.branchWideOffer.update({ where: { id }, data });
 
-            await tx.branchWideOfferBranch.deleteMany({ where: { branchWideOfferId: id } });
+            const existingBranches = await tx.branchWideOfferBranch.findMany({
+                where: { branchWideOfferId: id },
+                select: { branchId: true, branchOfferStatus: true },
+            });
+            const existingStatusByBranchId = new Map(
+                existingBranches.map((row) => [row.branchId, row.branchOfferStatus])
+            );
 
-            if (branchIds.length > 0) {
-                await tx.branchWideOfferBranch.createMany({
-                    data: branchIds.map((branchId) => ({ branchId, branchWideOfferId: id })),
+            const retainedBranchIds = new Set(branchIds);
+            const removedBranchIds = existingBranches
+                .map((row) => row.branchId)
+                .filter((branchId) => !retainedBranchIds.has(branchId));
+
+            if (removedBranchIds.length > 0) {
+                await tx.branchWideOfferBranch.deleteMany({
+                    where: { branchWideOfferId: id, branchId: { in: removedBranchIds } },
+                });
+            }
+
+            for (const branchId of branchIds) {
+                const branchOfferStatus = existingStatusByBranchId.get(branchId) ?? "ENABLED";
+
+                await tx.branchWideOfferBranch.upsert({
+                    where: {
+                        branchId_branchWideOfferId: { branchId, branchWideOfferId: id },
+                    },
+                    update: { branchOfferStatus },
+                    create: { branchId, branchWideOfferId: id, branchOfferStatus },
                 });
             }
 
@@ -120,6 +144,22 @@ export default {
 
     async updateOfferStatus(id: number, offerStatus: BranchWideOfferStatusType) {
         return prisma.branchWideOffer.update({ where: { id }, data: { offerStatus }, select: OFFER_SELECT });
+    },
+
+    async getBranchOfferStatus(offerId: number, branchId: number) {
+        return prisma.branchWideOfferBranch.findUnique({
+            where: { branchId_branchWideOfferId: { branchId, branchWideOfferId: offerId } },
+            select: { branchOfferStatus: true },
+        });
+    },
+
+    async upsertBranchOfferStatus(offerId: number, branchId: number, branchOfferStatus: "ENABLED" | "DISABLED") {
+        return prisma.branchWideOfferBranch.upsert({
+            where: { branchId_branchWideOfferId: { branchId, branchWideOfferId: offerId } },
+            update: { branchOfferStatus },
+            create: { branchId, branchWideOfferId: offerId, branchOfferStatus },
+            select: { branchOfferStatus: true },
+        });
     },
 
     async detachAllBranches(offerId: number) {

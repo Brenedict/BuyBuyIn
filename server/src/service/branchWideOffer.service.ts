@@ -107,30 +107,47 @@ const mapProduct = (product: ProductRow): CatalogueProduct => ({
     supplier: product.supplier,
 });
 
-const mapEntry = (row: OfferRow): BranchWideOfferEntry => ({
-    id: row.id,
-    offerName: row.offerName,
-    description: row.description,
-    startDate: formatDate(row.startDate),
-    endDate: formatDate(row.endDate),
-    isExclusive: row.isExclusive,
-    offerStatus: row.offerStatus,
-    offerType: row.offerType,
-    discountType: row.discountType,
-    overallDiscountValue: row.overallDiscountValue,
-    branches: row.branchWideOfferBranches.map((association) => ({
+const toBranchOfferStatus = (status: string): "ENABLED" | "DISABLED" =>
+    status === "DISABLED" ? "DISABLED" : "ENABLED";
+
+const mapEntry = (row: OfferRow, branchId?: number): BranchWideOfferEntry => {
+    const branches = row.branchWideOfferBranches.map((association) => ({
         branchId: association.branchId,
         location: association.branch.location,
-    })),
-    products: row.branchWideOfferProducts.map((entry) => ({
-        productId: entry.productId,
-        productName: entry.product.productName,
-        shelfPrice: entry.product.shelfPrice,
-        unitDiscountValue: entry.unitDiscountValue,
-        requiredQuantity: entry.requiredQuantity,
-        discountType: entry.discountType,
-    })),
-});
+        branchOfferStatus: toBranchOfferStatus(association.branchOfferStatus),
+    }));
+
+    const myBranchStatus =
+        branchId === undefined
+            ? undefined
+            : toBranchOfferStatus(
+                  row.branchWideOfferBranches.find((association) => association.branchId === branchId)
+                      ?.branchOfferStatus ?? "ENABLED"
+              );
+
+    return {
+        id: row.id,
+        offerName: row.offerName,
+        description: row.description,
+        startDate: formatDate(row.startDate),
+        endDate: formatDate(row.endDate),
+        isExclusive: row.isExclusive,
+        offerStatus: row.offerStatus,
+        offerType: row.offerType,
+        discountType: row.discountType,
+        overallDiscountValue: row.overallDiscountValue,
+        branches,
+        products: row.branchWideOfferProducts.map((entry) => ({
+            productId: entry.productId,
+            productName: entry.product.productName,
+            shelfPrice: entry.product.shelfPrice,
+            unitDiscountValue: entry.unitDiscountValue,
+            requiredQuantity: entry.requiredQuantity,
+            discountType: entry.discountType,
+        })),
+        ...(myBranchStatus ? { myBranchStatus } : {}),
+    };
+};
 
 const buildSummary = (rows: SummaryRow[], totalBranches: number): BranchWideOfferSummary => {
     const today = startOfToday().getTime();
@@ -266,7 +283,7 @@ export default {
         ]);
 
         return {
-            items: offers.map(mapEntry),
+            items: offers.map((offer) => mapEntry(offer, branchId ?? undefined)),
             summary: buildSummary(summaryRows, totalBranches),
             pagination: {
                 page,
@@ -279,11 +296,12 @@ export default {
 
     async getOffer(requestor: Requestor, offerId: number): Promise<BranchWideOfferEntry> {
         const businessId = resolveBusinessId(requestor);
+        const branchId = isHqScope(requestor) ? undefined : resolveBranchId(requestor);
         const offer = isHqScope(requestor)
             ? await getBusinessOfferOrThrow(offerId, businessId)
-            : await getVisibleOfferOrThrow(offerId, businessId, resolveBranchId(requestor));
+            : await getVisibleOfferOrThrow(offerId, businessId, branchId as number);
 
-        return mapEntry(offer);
+        return mapEntry(offer, branchId);
     },
 
     async getOptions(requestor: Requestor): Promise<BranchWideOfferOptionsResponse> {
@@ -299,7 +317,11 @@ export default {
 
             return {
                 products: products.map(mapProduct),
-                branches: branches.map((branch) => ({ branchId: branch.id, location: branch.location })),
+                branches: branches.map((branch) => ({
+                    branchId: branch.id,
+                    location: branch.location,
+                    branchOfferStatus: "ENABLED" as const,
+                })),
             };
         }
 
@@ -307,7 +329,11 @@ export default {
 
         return {
             products: products.map(mapProduct),
-            branches: branch ? [{ branchId: branch.id, location: branch.location }] : [],
+            branches: branch ? [{
+                branchId: branch.id,
+                location: branch.location,
+                branchOfferStatus: "ENABLED" as const,
+            }] : [],
         };
     },
 
@@ -389,7 +415,23 @@ export default {
 
         const offer = await BranchWideOfferModel.updateOfferStatus(offerId, offerStatus);
 
-        return mapEntry(offer);
+        return mapEntry(offer, isHqScope(requestor) ? undefined : resolveBranchId(requestor));
+    },
+
+    async updateBranchOfferStatus(
+        requestor: Requestor,
+        offerId: number,
+        branchOfferStatus: "ENABLED" | "DISABLED"
+    ): Promise<BranchWideOfferEntry> {
+        const businessId = resolveBusinessId(requestor);
+        const branchId = resolveBranchId(requestor);
+
+        await getVisibleOfferOrThrow(offerId, businessId, branchId);
+        await BranchWideOfferModel.upsertBranchOfferStatus(offerId, branchId, branchOfferStatus);
+
+        const offer = await getVisibleOfferOrThrow(offerId, businessId, branchId);
+
+        return mapEntry(offer, branchId);
     },
 
     async deleteOffer(requestor: Requestor, offerId: number): Promise<DeleteOfferResult> {

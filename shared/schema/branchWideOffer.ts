@@ -1,7 +1,7 @@
 // General Imports
 import { z } from "zod";
-import { zfd } from "zod-form-data";
 
+import { zfd } from "zod-form-data";
 // BuyBuyin Shared Imports
 import type { CatalogueProduct } from "./product";
 import { queryNumberWithFallback } from "./preprocess";
@@ -22,6 +22,35 @@ export const BranchWideOfferQuerySchema = z.object({
 
 // ----------------------------- FORM SCHEMAS ----------------------------------------------
 
+export const BranchWideOfferCreateSchema = z.object({
+    offerName: z.string().trim().min(1).max(256),
+    description: z.string().trim().min(1).max(1000),
+    startDate: z.coerce.date(),
+    endDate: z.coerce.date(),
+    isExclusive: z.boolean(),
+    offerStatus: z.enum(["ENABLED", "DISABLED", "DRAFT"]),
+    offerType: z.enum(["OVERALL", "INDIVIDUAL"]),
+    discountType: z.enum(["PERCENTAGE", "FIXEDVALUE"]),
+    overallDiscountValue: z.number().nonnegative(),
+});
+
+export const BranchWideOfferUpdateSchema = z.object({
+    offerName: z.string().trim().min(1).max(256).optional(),
+    description: z.string().trim().min(1).max(1000).optional(),
+    startDate: z.coerce.date().optional(),
+    endDate: z.coerce.date().optional(),
+    isExclusive: z.boolean().optional(),
+    offerStatus: z.enum(["ENABLED", "DISABLED", "DRAFT"]).optional(),
+    offerType: z.enum(["OVERALL", "INDIVIDUAL"]).optional(),
+    discountType: z.enum(["PERCENTAGE", "FIXEDVALUE"]).optional(),
+    overallDiscountValue: z.number().nonnegative().optional(),
+});
+
+// ----------------------------- TYPES -----------------------------------------------------
+
+export type BranchWideOfferQueryType = z.infer<typeof BranchWideOfferQuerySchema>;
+export type BranchWideOfferCreateType = z.infer<typeof BranchWideOfferCreateSchema>;
+export type BranchWideOfferUpdateType = z.infer<typeof BranchWideOfferUpdateSchema>;
 export const BranchWideOfferProductInputSchema = z.object({
     productId: z.number().int().positive(),
     unitDiscountValue: z.number().nonnegative(),
@@ -140,7 +169,6 @@ export type BranchWideOfferBranchStatusUpdateType = z.infer<typeof BranchWideOff
 
 // ----------------------------- TYPES -----------------------------------------------------
 
-export type BranchWideOfferQueryType = z.infer<typeof BranchWideOfferQuerySchema>;
 export type BranchWideOfferFormType = z.infer<typeof BranchWideOfferFormSchema>;
 
 // ----------------------------- RESPONSE TYPES --------------------------------------------

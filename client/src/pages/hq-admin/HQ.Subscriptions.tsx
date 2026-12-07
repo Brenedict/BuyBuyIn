@@ -42,7 +42,7 @@ interface StatCardProps {
 export default function HQ_SubscriptionDetails() {
     return (
         <Card isGlass={true} dropShadow={true} className="w-full">
-            <Card.Body className="flex flex-col gap-6 py-6 px-10">
+            <Card.Body className="ui-stagger flex flex-col gap-6 py-6 px-10">
                 <PageHeader
                     headerText="Subscription Details"
                     descriptionText="Monitor and manage branch subscriptions."

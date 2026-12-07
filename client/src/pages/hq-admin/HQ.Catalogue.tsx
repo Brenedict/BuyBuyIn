@@ -34,7 +34,7 @@ interface StatCardProps {
 
 function CatalogueStatCard({ icon, title, value, subtitle }: StatCardProps) {
     return (
-        <Card className="grow" isGlass={false}>
+        <Card className="grow" isGlass={false} interactive>
             <Card.Body className="flex flex-col gap-1">
                 <Text
                     size="normal"
@@ -101,7 +101,7 @@ export function HQ_Catalogue() {
 
     return (
         <Card className="w-full">
-            <Card.Body className="flex flex-col gap-8 py-6 px-10">
+            <Card.Body className="ui-stagger flex flex-col gap-8 py-6 px-10">
                 {/* Header */}
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="space-y-1">

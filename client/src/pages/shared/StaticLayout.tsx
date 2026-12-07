@@ -2,12 +2,10 @@
 import { Outlet, useLocation } from "react-router";
 import "../../index.css";
 
-// Temporary
-import testBg from "../../assets/testbg.png";
-
 // Components
 import { NavBar } from "../../components/NavBar";
 import { NotificationPopup } from "../../components/popups/global/NotificationPopup";
+import { AppBackground } from "../../components/AppBackground";
 
 // Context
 import { useGlobalContext } from "./AccessValidator";
@@ -33,17 +31,7 @@ function StaticLayout() {
 
     return (
         <main className="relative flex h-screen w-screen min-w-[1024px] flex-col overflow-hidden bg-off-white antialiased">
-            <div
-                className="app-bg-photo"
-                aria-hidden="true"
-                style={{ backgroundImage: `url(${testBg})` }}
-            />
-            <div className="app-bg-animation" aria-hidden="true">
-                <span className="app-bg-veil" />
-                <span className="app-bg-orb app-bg-orb--crimson" />
-                <span className="app-bg-orb app-bg-orb--cream" />
-                <span className="app-bg-orb app-bg-orb--brown" />
-            </div>
+            <AppBackground />
 
             {/* Insert Nav */}
             <div className="relative z-20">

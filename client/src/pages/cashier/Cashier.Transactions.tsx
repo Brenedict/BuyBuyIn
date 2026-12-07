@@ -42,7 +42,7 @@ export function Cashier_Transactions() {
 
     return (
         <Card className="w-full">
-            <Card.Body className="flex flex-col gap-6 py-6 px-10">
+            <Card.Body className="ui-stagger flex flex-col gap-6 py-6 px-10">
                 <PageHeader headerText="Sales Summary" descriptionText="View total sales at any point in time." />
 
                 <Card className="bg-off-white" isGlass={false} dropShadow={false}>
@@ -117,6 +117,7 @@ export function Cashier_Transactions() {
                                     className="flex-1 bg-off-white p-4"
                                     isGlass={false}
                                     dropShadow={false}
+                                    interactive
                                 >
                                     <Card.Body className="flex flex-col items-center gap-2">
                                         <Text weight="regular" size="medium" variant="crimson">

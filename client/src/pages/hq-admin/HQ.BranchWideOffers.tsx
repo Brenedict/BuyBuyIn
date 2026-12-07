@@ -68,8 +68,8 @@ export default function HQ_BranchWideOffers() {
     return (
         <>
             <Card className="w-full">
-                <Card.Body className="flex flex-col gap-6 py-6 px-10">
-                    <div className="space-y-1">
+                <Card.Body className="ui-stagger flex flex-col gap-6 py-6 px-10">
+                    <div className="ui-animate-fade-up space-y-1">
                         <Text weight="extraBold" size="large" variant="crimson">
                             Branch-Wide Offers
                         </Text>

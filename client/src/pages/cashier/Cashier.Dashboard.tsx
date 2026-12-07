@@ -32,7 +32,7 @@ export function Cashier_Dashboard() {
 
     return (
         <Card className="w-full">
-            <Card.Body className="flex flex-col gap-6 py-6 px-10">
+            <Card.Body className="ui-stagger flex flex-col gap-6 py-6 px-10">
                 <div className="flex flex-row items-start justify-between gap-4">
                     <Text weight="bold" size="bigger">
                         Hey, {cashierName}!

@@ -82,7 +82,7 @@ export default function HQAdmin_ManageUsers() {
 
     return (
         <Card className="w-full">
-            <Card.Body className="flex flex-col gap-6 py-6 px-10">
+            <Card.Body className="ui-stagger flex flex-col gap-6 py-6 px-10">
                 <PageHeader
                     headerText="Manage Branches & Accounts"
                     descriptionText="Oversee branch details and Branch Manager accounts."

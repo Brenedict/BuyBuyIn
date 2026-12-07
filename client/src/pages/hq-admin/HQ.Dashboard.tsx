@@ -49,9 +49,9 @@ export function HQ_Dashboard() {
 
     return (
         <Card className="w-full">
-            <Card.Body className="flex flex-col gap-8 py-6 px-10">
+            <Card.Body className="ui-stagger flex flex-col gap-8 py-6 px-10">
                 <div className="flex flex-wrap items-end justify-between gap-4 ">
-                    <div className="space-y-1">
+                    <div className="space-y-1 ui-animate-fade-up">
                         <Text variant="crimson" size="large" weight="extraBold">
                             Dashboard
                         </Text>

@@ -1,6 +1,6 @@
 // General Imports
 import { useState } from "react";
-import { Outlet } from "react-router";
+import { Outlet, useLoaderData } from "react-router";
 
 // Components
 import { PageHeader } from "../../components/PageHeader";
@@ -12,8 +12,11 @@ import { Button } from "../../components/Button";
 import Table from "../../components/Table";
 import Icon from "../../components/Icon";
 
-// Mock Data
-import { SAMPLE_TRANSACTIONS } from "../../TESTINGDATA/manageTransactionsData";
+// BuyBuyIn Shared Imports
+import type { PaymentMethodType } from "@buybuyin/shared/prisma/enums";
+
+// API Services
+import type { TransactionListResponse } from "../../api/transactionService";
 
 // Icons
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
@@ -24,20 +27,45 @@ import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 
 // Utility formatting
+import { formatShortDate } from "../../utils/dateUtils";
+
 export function NumberFormat(value: number, symbol?: string) {
     return `${symbol ?? ""}${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
+// TYPES
+type TransactionRow = {
+    id: number;
+    userId: number | null;
+    cashier: string;
+    quantity: number;
+    price: number;
+    date: string;
+    paymentMethod: string;
+};
+
+const PAYMENT_METHOD_LABELS: Record<PaymentMethodType, string> = {
+    CASH: "Cash",
+    ECASH: "GCash Digital",
+    CARD: "Card Payment",
+};
+
+const formatTransactionDate = (date: string) => {
+    const parsed = new Date(date);
+
+    return Number.isNaN(parsed.getTime()) ? date : formatShortDate(parsed);
+};
+
 // SUB COMPONENTS
 interface StatCardsProps {
-    transactions: typeof SAMPLE_TRANSACTIONS;
+    transactions: TransactionRow[];
 }
 
 function StatCardsSection({ transactions }: StatCardsProps) {
-    const revenue = 123456;
-    const avgOrderValue = 123456;
-    const totalOrders = 4321;
-    const totalCustomers = 1234;
+    const revenue = transactions.reduce((sum, txn) => sum + txn.price, 0);
+    const totalOrders = transactions.length;
+    const avgOrderValue = totalOrders > 0 ? revenue / totalOrders : 0;
+    const totalCustomers = new Set(transactions.map((txn) => txn.userId).filter((id) => id !== null)).size;
 
     const StatCard = ({
         title,
@@ -188,11 +216,11 @@ function ControlsSection({
 
 // Transaction List
 interface TransactionListProps {
-    transactions: typeof SAMPLE_TRANSACTIONS;
+    transactions: TransactionRow[];
 }
 
 function TransactionListSection({ transactions }: TransactionListProps) {
-    const handleView = (id: string) => {
+    const handleView = (id: number) => {
         console.log(`View transaction: ${id}`);
     };
 
@@ -225,7 +253,7 @@ function TransactionListSection({ transactions }: TransactionListProps) {
                             </Table.Data>
                             <Table.Data>
                                 <div className="w-[160px] break-all mx-auto text-center font-medium text-brown leading-tight">
-                                    {txn.cashierId}
+                                    {txn.cashier}
                                 </div>
                             </Table.Data>
                             <Table.Data text={txn.quantity.toString()} />
@@ -255,17 +283,29 @@ function TransactionListSection({ transactions }: TransactionListProps) {
 
 // MAIN COMPONENT
 export default function BranchManager_Transactions() {
+    const { transactions } = useLoaderData<TransactionListResponse>();
+
     const [searchQuery, setSearchQuery] = useState("");
     const [timeframeFilter, setTimeframeFilter] = useState("Today");
     const [paymentFilter, setPaymentFilter] = useState("All Methods");
     const [quantityFilter, setQuantityFilter] = useState("All Quantities");
 
+    const rows: TransactionRow[] = transactions.map((txn) => ({
+        id: txn.id,
+        userId: txn.user?.id ?? null,
+        cashier: txn.user ? `${txn.user.firstName} ${txn.user.lastName}`.trim() || String(txn.user.id) : "-",
+        quantity: txn.transactionItems.length,
+        price: txn.totalPrice,
+        date: formatTransactionDate(txn.dateofTransaction),
+        paymentMethod: PAYMENT_METHOD_LABELS[txn.paymentMethod] ?? txn.paymentMethod,
+    }));
+
     // filtering logic
-    const filteredTransactions = SAMPLE_TRANSACTIONS.filter((txn) => {
+    const filteredTransactions = rows.filter((txn) => {
         const searchLower = searchQuery.toLowerCase();
 
         const matchesSearch =
-            txn.id.toLowerCase().includes(searchLower) || txn.cashierId.toLowerCase().includes(searchLower);
+            txn.id.toString().toLowerCase().includes(searchLower) || txn.cashier.toLowerCase().includes(searchLower);
 
         const matchesPayment = paymentFilter === "All Methods" ? true : txn.paymentMethod === paymentFilter;
 
@@ -290,7 +330,7 @@ export default function BranchManager_Transactions() {
                         descriptionText="Monitor and review all recent branch transactions"
                     />
 
-                    <StatCardsSection transactions={SAMPLE_TRANSACTIONS} />
+                    <StatCardsSection transactions={rows} />
 
                     <ControlsSection
                         searchQuery={searchQuery}

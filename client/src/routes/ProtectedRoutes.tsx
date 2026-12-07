@@ -44,6 +44,8 @@ import {
     updateHQBranchWideOffer,
 } from "../api/branchWideOfferService";
 
+import { getBranchManagerTransactions } from "../api/transactionService";
+
 import {
     createBranchEntity,
     createBranchManagerAccount,
@@ -266,6 +268,7 @@ export const protectedRoutes: RouteObject[] = [
                             {
                                 path: ROUTES.BRANCH_MANAGER.transactions,
                                 element: <BranchManager_Transactions />,
+                                loader: getBranchManagerTransactions,
                                 children: [...globalPopups],
                             },
                         ],

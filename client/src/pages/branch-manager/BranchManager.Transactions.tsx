@@ -240,7 +240,7 @@ function TransactionListSection({ transactions, onView }: TransactionListProps) 
                 <Table pagination={{ maxItems: 3 }} rounded={false} bordered={false}>
                     <Table.Row borderedBottom>
                         <Table.Header text="Transaction ID" />
-                        <Table.Header text="Cashier ID" />
+                        <Table.Header text="Cashier Name" />
                         <Table.Header text="Quantity" />
                         <Table.Header text="Price" />
                         <Table.Header text="Date" />
@@ -327,7 +327,7 @@ export default function BranchManager_Transactions() {
         return matchesSearch && matchesPayment && matchesQuantity && matchesTimeframe(txn.dateofTransaction);
     });
 
-    const handleView = (id: number) => navigate(ROUTES.BRANCH_MANAGER.transactionsView(String(id)));
+    const handleView = (id: number) => navigate(ROUTES.BRANCH_MANAGER.transactionsView(String(id)), true);
 
     return (
         <main className="flex flex-col w-full">

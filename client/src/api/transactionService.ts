@@ -54,7 +54,10 @@ const fetchTransactions = async (
     try {
         const { query } = extractQueryToObject(request);
 
-        const queryString = buildQueryString({ ...query, limit });
+        // Exclude client-side table pagination param from API query (API also uses `page`).
+        const { page: _clientPage, ...apiQuery } = query as Record<string, string | undefined>;
+        void _clientPage;
+        const queryString = buildQueryString({ ...apiQuery, limit });
 
         // Main Fetch Request
         const res = await apiJson(`/transaction${queryString ? `?${queryString}` : ""}`, { method: "GET" });

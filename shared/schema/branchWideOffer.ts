@@ -30,7 +30,7 @@ export const BranchWideOfferCreateSchema = z.object({
     isExclusive: z.boolean(),
     offerStatus: z.enum(["ENABLED", "DISABLED", "DRAFT"]),
     offerType: z.enum(["OVERALL", "INDIVIDUAL"]),
-    discountType: z.enum(["PERCENTAGE", "FIXEDVALUE"]),
+    discountType: z.enum(["PERCENTAGE", "FIXED_VALUE"]),
     overallDiscountValue: z.number().nonnegative(),
 });
 
@@ -42,7 +42,7 @@ export const BranchWideOfferUpdateSchema = z.object({
     isExclusive: z.boolean().optional(),
     offerStatus: z.enum(["ENABLED", "DISABLED", "DRAFT"]).optional(),
     offerType: z.enum(["OVERALL", "INDIVIDUAL"]).optional(),
-    discountType: z.enum(["PERCENTAGE", "FIXEDVALUE"]).optional(),
+    discountType: z.enum(["PERCENTAGE", "FIXED_VALUE"]).optional(),
     overallDiscountValue: z.number().nonnegative().optional(),
 });
 

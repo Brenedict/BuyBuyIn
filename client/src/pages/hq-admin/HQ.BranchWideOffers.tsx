@@ -78,12 +78,12 @@ export default function HQ_BranchWideOffers() {
                         </Text>
                     </div>
                     <div className="flex gap-6">
-                    <OffersListSection list={list} />
-                    <OfferConfigurationSection
-                        key={`${offer?.id ?? "new"}-${list.summary.totalOffers}`}
-                        options={options}
-                        offer={offer}
-                    />
+                        <OffersListSection list={list} />
+                        <OfferConfigurationSection
+                            key={`${offer?.id ?? "new"}-${list.summary.totalOffers}`}
+                            options={options}
+                            offer={offer}
+                        />
                     </div>
                 </Card.Body>
             </Card>
@@ -119,7 +119,7 @@ function OfferCard({ offer }: { offer: BranchWideOfferEntry }) {
 
     return (
         <Card
-            className="hover:opacity-80 active:opacity-100 hover:cursor-pointer hover:scale-99 transition-transform"
+            className="hover:opacity-80 active:opacity-100 hover:cursor-pointer hover:scale-99 transition-transform bg-off-white"
             onClick={() => navigate(editPath, true)}
         >
             <Card.Body className="flex xl:flex-row md:flex-col gap-3 justify-between">

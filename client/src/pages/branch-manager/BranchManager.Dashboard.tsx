@@ -18,6 +18,16 @@ import { type ChartColorName } from "../../utils/chartColors";
 // Material UI Icons
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 
+const SALES_OVERVIEW_PALETTE: ChartColorName[] = [
+    "crimson",
+    "brown",
+    "sage",
+    "burgundy",
+    "sky",
+    "sienna",
+    "dusty-rose",
+];
+
 export function NumberFormat(value: number, symbol?: string) {
     return `${symbol ?? ""} ${value.toLocaleString()}`;
 }
@@ -107,6 +117,7 @@ export function BranchManager_Dashboard() {
                         title="Sales Overview"
                         labels={data.salesOverview.labels}
                         data={data.salesOverview.data}
+                        color={SALES_OVERVIEW_PALETTE}
                     />
                     <PerformanceCard
                         title="Performance"

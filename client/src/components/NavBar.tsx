@@ -172,11 +172,11 @@ export function NavBar({ role }: NavBarProps) {
     }, []);
 
     const handleLogout = async () => {
-        navigate(logoutPath);
+        navigate(logoutPath, true);
     };
 
     return (
-        <nav className="relative z-999 max-w-full duration-200 group">
+        <nav className="relative z-999 max-w-full duration-200 group ui-animate-fade-in">
             <div className="grid grid-cols-[1fr_auto_1fr] items-center min-h-16 h-full w-full gap-3 p-2 md:px-3 lg:py-2 lg:px-4 card-glass-effect bg-slate-dark/95 hover:bg-slate-dark transition-colors duration-200">
                 <BrandSection />
                 <NavigationSection items={NavItems[role]} />
@@ -228,10 +228,14 @@ function NavigationSection({ items }: { items: NavItem[] }) {
     return (
         <div className="flex flex-row justify-center items-center min-w-0 gap-1 md:gap-2 lg:gap-3 xl:gap-4">
             {items.map((item) => (
-                <NavLink key={item.path} to={item.path} className="shrink-0">
+                <NavLink
+                    key={item.path}
+                    to={item.path}
+                    className="shrink-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream focus-visible:ring-offset-2 focus-visible:ring-offset-slate-dark"
+                >
                     {({ isActive }) => (
                         <div
-                            className={`flex flex-col gap-1 justify-center items-center rounded-2xl px-2 py-2 lg:px-3 lg:py-2 transition-all duration-200 ${isActive ? "bg-crimson/70" : "hover:bg-slate-medium/60"}`}
+                            className={`flex flex-col gap-1 justify-center items-center rounded-2xl px-2 py-2 lg:px-3 lg:py-2 transition-all duration-200 ${isActive ? "bg-crimson/70 shadow-sm" : "hover:bg-slate-medium/60 hover:-translate-y-px motion-reduce:hover:translate-y-0"}`}
                         >
                             <Icon icon={item.icon} variant="off-white" size="bigger" iconClassName={iconSize} />
                             <Text
@@ -311,7 +315,7 @@ function UserProfileMenu({ roleLabel }: { roleLabel: string }) {
                 onClick={() => setProfileDropdownOpen((prev) => !prev)}
                 aria-expanded={profileDropdownOpen}
                 aria-haspopup="true"
-                className="flex flex-row items-center gap-2 hover:cursor-pointer rounded-xl p-1 transition-colors hover:bg-slate-medium/50"
+                className="flex flex-row items-center gap-2 hover:cursor-pointer rounded-xl p-1 transition-colors duration-150 hover:bg-slate-medium/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream focus-visible:ring-offset-2 focus-visible:ring-offset-slate-dark"
             >
                 {/* User Initials */}
                 <div className="flex items-center justify-center w-10 h-10 rounded-full bg-crimson text-off-white font-bold text-sm shrink-0">
@@ -343,7 +347,7 @@ function UserProfileMenu({ roleLabel }: { roleLabel: string }) {
 // Profile Dropdown Content
 function ProfileDropdown({ fullName, email, roleLabel }: { fullName: string; email: string; roleLabel: string }) {
     return (
-        <div className="absolute right-0 top-full mt-3 w-64 overflow-hidden rounded-xl border border-slate-dark/20 bg-off-white shadow-xl z-1000">
+        <div className="absolute right-0 top-full mt-3 w-64 overflow-hidden rounded-xl border border-slate-dark/20 bg-off-white shadow-xl z-1000 ui-animate-scale-in origin-top-right">
             {/* Profile Details */}
             <div className="flex flex-col gap-1 p-4 border-b border-slate-dark/15">
                 <Text variant="slate-dark" weight="bold" size="normal">
@@ -361,7 +365,7 @@ function ProfileDropdown({ fullName, email, roleLabel }: { fullName: string; ema
             <div className="flex flex-col p-2">
                 <button
                     type="button"
-                    className="flex flex-row items-center gap-3 w-full rounded-lg px-3 py-3 text-slate-dark hover:bg-slate-dark/10 transition-colors text-left"
+                    className="flex flex-row items-center gap-3 w-full rounded-lg px-3 py-3 text-slate-dark hover:bg-slate-dark/10 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-inset"
                 >
                     <ManageAccounts className="text-slate-dark!" />
                     <Text variant="slate-dark" weight="medium" size="small">
@@ -371,7 +375,7 @@ function ProfileDropdown({ fullName, email, roleLabel }: { fullName: string; ema
 
                 <button
                     type="button"
-                    className="flex flex-row items-center gap-3 w-full rounded-lg px-3 py-3 text-slate-dark hover:bg-slate-dark/10 transition-colors text-left"
+                    className="flex flex-row items-center gap-3 w-full rounded-lg px-3 py-3 text-slate-dark hover:bg-slate-dark/10 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-inset"
                 >
                     <LockOutlinedIcon className="text-slate-dark!" />
                     <Text variant="slate-dark" weight="medium" size="small">
@@ -390,7 +394,7 @@ function LogoutButton({ onLogout }: { onLogout: () => void }) {
     return (
         <button
             type="button"
-            className="group relative hover:cursor-pointer flex flex-col justify-center items-center shrink-0 rounded-xl p-2 transition-colors hover:bg-slate-medium/60"
+            className="group relative hover:cursor-pointer flex flex-col justify-center items-center shrink-0 rounded-xl p-2 transition-colors duration-150 hover:bg-slate-medium/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream focus-visible:ring-offset-2 focus-visible:ring-offset-slate-dark"
             onClick={onLogout}
             aria-label="Logout"
             title="Logout"

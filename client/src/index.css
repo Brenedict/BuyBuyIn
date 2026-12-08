@@ -1,4 +1,3 @@
-@import url("https://googleapis.com");
 @import "tailwindcss";
 
 @font-face {
@@ -80,6 +79,111 @@
     /* Native way to change the calendar icon for input type date */
     .calendar-icon-brown::-webkit-calendar-picker-indicator {
         filter: invert(16%) sepia(21%) saturate(2206%) hue-rotate(338deg) brightness(96%) contrast(89%);
+    }
+
+    .ui-focus-ring {
+        @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2 focus-visible:ring-offset-off-white;
+    }
+
+    .ui-surface-transition {
+        transition-property: transform, box-shadow, background-color, border-color, color, opacity;
+        transition-duration: 180ms;
+        transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .ui-animate-fade-up {
+        animation: ui-fade-up 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation-delay: var(--ui-delay, 0ms);
+    }
+
+    .ui-animate-scale-in {
+        animation: ui-scale-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation-delay: var(--ui-delay, 0ms);
+    }
+
+    .ui-animate-fade-in {
+        animation: ui-fade-in 280ms ease-out both;
+        animation-delay: var(--ui-delay, 0ms);
+    }
+
+    .ui-animate-fade-out {
+        animation: ui-fade-out 260ms ease-in both;
+    }
+
+    .ui-animate-scale-out {
+        animation: ui-scale-out 260ms cubic-bezier(0.4, 0, 1, 1) both;
+    }
+
+    .page-enter {
+        animation: page-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .app-bg {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        overflow: hidden;
+        background: #fdfbec;
+    }
+
+    .app-bg-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+    }
+
+    .app-bg-noise {
+        position: absolute;
+        inset: 0;
+        background:
+            radial-gradient(ellipse at 15% 85%, rgba(200, 58, 36, 0.05) 0%, rgba(200, 58, 36, 0) 45%),
+            radial-gradient(ellipse at 85% 15%, rgba(113, 47, 33, 0.06) 0%, rgba(113, 47, 33, 0) 40%);
+        mix-blend-mode: multiply;
+    }
+
+    .abg-drift-a {
+        transform-origin: 88% 12%;
+        will-change: transform;
+        animation: abg-drift-a 18s ease-in-out infinite alternate;
+    }
+
+    .abg-drift-b {
+        transform-origin: 12% 88%;
+        will-change: transform;
+        animation: abg-drift-b 22s ease-in-out infinite alternate;
+    }
+
+    .abg-drift-c {
+        transform-origin: 58% 52%;
+        will-change: transform;
+        animation: abg-drift-c 20s ease-in-out infinite alternate;
+    }
+
+    .abg-drift-d {
+        transform-origin: 22% 28%;
+        will-change: transform;
+        animation: abg-drift-d 16s ease-in-out infinite alternate;
+    }
+
+    .abg-ribbon-a {
+        transform-origin: 50% 25%;
+        will-change: transform;
+        animation: abg-ribbon-a 20s ease-in-out infinite alternate;
+    }
+
+    .abg-ribbon-b {
+        transform-origin: 50% 72%;
+        will-change: transform;
+        animation: abg-ribbon-b 24s ease-in-out infinite alternate;
+    }
+
+    .abg-ribbon-c {
+        transform-origin: 60% 50%;
+        will-change: transform;
+        animation: abg-ribbon-c 22s ease-in-out infinite alternate;
     }
 }
 @layer loginComponents {
@@ -294,13 +398,186 @@
         -webkit-box-shadow:
             inset 0 1px 3px rgba(68, 45, 29, 0.1),
             0 3px 8px rgba(68, 45, 29, 0.18) !important;
-        box-shadow:
-            inset 0 1px 3px rgba(68, 45, 29, 0.1),
-            0 3px 8px rgba(68, 45, 29, 0.18) !important;
         -webkit-text-fill-color: #1f2227;
-        transition:
-            background-color 600000s 0s,
-            color 600000s 0s;
+    }
+}
+
+@keyframes ui-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes ui-scale-in {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes ui-fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes ui-fade-out {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes ui-scale-out {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(10px) scale(0.94);
+    }
+}
+
+@keyframes page-enter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes abg-drift-a {
+    0% {
+        transform: translate3d(0px, 0px, 0) scale(1) rotate(0deg);
+    }
+    100% {
+        transform: translate3d(-150px, 110px, 0) scale(1.1) rotate(-5deg);
+    }
+}
+
+@keyframes abg-drift-b {
+    0% {
+        transform: translate3d(0px, 0px, 0) scale(1) rotate(0deg);
+    }
+    100% {
+        transform: translate3d(140px, -80px, 0) scale(1.08) rotate(4deg);
+    }
+}
+
+@keyframes abg-drift-c {
+    0% {
+        transform: translate3d(0px, 0px, 0) scale(1) rotate(0deg);
+    }
+    50% {
+        transform: translate3d(110px, -70px, 0) scale(1.07) rotate(2deg);
+    }
+    100% {
+        transform: translate3d(-120px, 80px, 0) scale(1.12) rotate(-3deg);
+    }
+}
+
+@keyframes abg-drift-d {
+    0% {
+        transform: translate3d(0px, 0px, 0) scale(1) rotate(0deg);
+    }
+    100% {
+        transform: translate3d(130px, 90px, 0) scale(1.16) rotate(6deg);
+    }
+}
+
+@keyframes abg-ribbon-a {
+    0% {
+        transform: translate3d(0px, 0px, 0) rotate(0deg);
+    }
+    100% {
+        transform: translate3d(70px, -18px, 0) rotate(-1.2deg);
+    }
+}
+
+@keyframes abg-ribbon-b {
+    0% {
+        transform: translate3d(0px, 0px, 0) rotate(0deg);
+    }
+    100% {
+        transform: translate3d(-60px, 16px, 0) rotate(1deg);
+    }
+}
+
+@keyframes abg-ribbon-c {
+    0% {
+        transform: translate3d(0px, 0px, 0) rotate(0deg);
+    }
+    50% {
+        transform: translate3d(-24px, 30px, 0) rotate(0.8deg);
+    }
+    100% {
+        transform: translate3d(18px, -26px, 0) rotate(-0.8deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .ui-animate-fade-up,
+    .ui-animate-scale-in,
+    .ui-animate-fade-in,
+    .ui-animate-fade-out,
+    .ui-animate-scale-out,
+    .page-enter,
+    .abg-drift-a,
+    .abg-drift-b,
+    .abg-drift-c,
+    .abg-drift-d,
+    .abg-ribbon-a,
+    .abg-ribbon-b,
+    .abg-ribbon-c,
+    .login-mover,
+    .login-intro,
+    .login-intro-curtain,
+    .login-intro-wordmark .bbi-letter,
+    .login-intro-wordmark .bbi-tag,
+    .login-intro-wordmark .bbi-string path,
+    .login-intro-tag,
+    .login-wordmark-final,
+    .login-wordmark-fly {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .login-intro-curtain {
+        display: none !important;
+    }
+
+    .login-intro-wordmark .bbi-tag,
+    .login-intro-wordmark .bbi-string path {
+        opacity: 1 !important;
+        stroke-dashoffset: 0 !important;
+        transform: none !important;
     }
 }
 
@@ -407,5 +684,483 @@
         box-shadow:
             inset 0 1px 0 rgba(255, 255, 255, 0.7),
             0 3px 8px rgba(68, 45, 29, 0.14) !important;
+    }
+}
+
+/* Login intro */
+@layer loginComponents {
+    .login-intro {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background:
+            radial-gradient(ellipse at 50% 40%, rgba(254, 252, 237, 0.98) 0%, rgba(254, 252, 237, 0.96) 45%, rgba(244, 237, 229, 0.98) 100%);
+        pointer-events: none;
+        isolation: isolate;
+    }
+
+    .login-intro-curtain {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        background: radial-gradient(ellipse at 50% 42%, #2c110d 0%, #170907 52%, #050303 100%);
+        will-change: transform;
+        animation: login-curtain-lift 900ms cubic-bezier(0.76, 0, 0.24, 1) 120ms both;
+    }
+
+    .login-intro-curtain::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, rgba(200, 58, 36, 0.95), transparent);
+        box-shadow: 0 0 28px 8px rgba(200, 58, 36, 0.32);
+    }
+
+    .login-intro--settle {
+        animation: login-intro-fade 700ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    .login-intro-wordmark-wrap {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.15rem;
+    }
+
+    .login-intro-brand {
+        position: relative;
+        filter: drop-shadow(0 12px 26px rgba(68, 45, 29, 0.12));
+    }
+
+    .login-intro-wordmark svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+    }
+
+    .login-intro-wordmark .bbi-letter {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: login-letter-rise 820ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation-delay: calc(460ms + var(--letter-index, 0) * 70ms);
+    }
+
+    .login-intro-wordmark .bbi-tag {
+        transform-box: fill-box;
+        transform-origin: 50% 80%;
+        animation: login-tag-pop 560ms cubic-bezier(0.22, 1, 0.36, 1) 1180ms both;
+    }
+
+    .login-intro-wordmark .bbi-string path {
+        animation: login-string-draw 900ms cubic-bezier(0.33, 1, 0.68, 1) both;
+    }
+
+    .login-intro-wordmark .bbi-string path:nth-child(1) {
+        stroke-dasharray: 520;
+        stroke-dashoffset: 520;
+        animation-delay: 980ms;
+    }
+
+    .login-intro-wordmark .bbi-string path:nth-child(2) {
+        stroke-dasharray: 140;
+        stroke-dashoffset: 140;
+        animation-delay: 1420ms;
+        animation-duration: 520ms;
+    }
+
+    .login-intro-tag {
+        font-family: var(--font-sans-flex);
+        font-size: 0.95rem;
+        color: #712f21;
+        letter-spacing: 0.01em;
+        min-height: 1.5em;
+        text-align: center;
+        padding-inline: 1rem;
+        animation: login-tag-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) 1300ms both;
+    }
+
+    .login-type-caret {
+        display: inline-block;
+        width: 0.08em;
+        height: 1em;
+        margin-left: 0.12em;
+        vertical-align: -0.1em;
+        background-color: #c83a24;
+        border-radius: 1px;
+        animation: login-caret-blink 900ms steps(1, end) infinite;
+    }
+
+    .login-stage--hidden {
+        opacity: 0;
+    }
+
+    .login-stage--visible {
+        opacity: 1;
+    }
+
+    .login-card--hidden {
+        opacity: 0;
+        transform: translateX(24px);
+    }
+
+    .login-card--reveal {
+        animation: login-card-reveal 850ms 120ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .login-card--reveal .login-field-reveal {
+        animation: ui-fade-up 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation-delay: var(--ui-delay, 0ms);
+    }
+
+    .login-wordmark-final {
+        transform-origin: center;
+        transition: filter 220ms ease;
+        cursor: default;
+    }
+
+    .login-wordmark-final--desktop {
+        --wm-x: 1.5rem;
+        --wm-y: -2.5rem;
+    }
+
+    .login-wordmark-final--mobile {
+        --wm-x: 0px;
+        --wm-y: 0px;
+    }
+
+    .login-wordmark-final--arrive.login-wordmark-final--desktop {
+        animation: login-wordmark-arrive-desktop 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .login-wordmark-final--arrive.login-wordmark-final--mobile {
+        animation: login-wordmark-arrive-mobile 850ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .login-wordmark-final--settled.login-wordmark-final--desktop {
+        opacity: 1;
+        transform: translate(1.5rem, -2.5rem) scale(1);
+        filter: none;
+    }
+
+    .login-wordmark-final--settled.login-wordmark-final--mobile {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: none;
+    }
+
+    .login-wordmark-final--settled:hover {
+        animation: login-wordmark-fun 700ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        filter: drop-shadow(0 8px 18px rgba(200, 58, 36, 0.16));
+    }
+}
+
+@keyframes login-curtain-lift {
+    0% {
+        transform: translateY(0);
+    }
+    72% {
+        transform: translateY(-92%);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(-101%);
+        opacity: 0;
+    }
+}
+
+@keyframes login-letter-rise {
+    0% {
+        opacity: 0;
+        transform: translateY(26px) scale(0.94);
+        filter: blur(3px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+@keyframes login-string-draw {
+    0% {
+        opacity: 0;
+    }
+    10% {
+        opacity: 1;
+    }
+    100% {
+        stroke-dashoffset: 0;
+        opacity: 1;
+    }
+}
+
+@keyframes login-tag-pop {
+    0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.72);
+    }
+    70% {
+        opacity: 1;
+        transform: translateY(-2px) scale(1.04);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes login-tag-rise {
+    0% {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes login-caret-blink {
+    0%,
+    49% {
+        opacity: 1;
+    }
+    50%,
+    100% {
+        opacity: 0;
+    }
+}
+
+@keyframes login-intro-fade {
+    0% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+@keyframes login-wordmark-arrive-desktop {
+    0% {
+        opacity: 0;
+        transform: translate(28vw, 10vh) scale(1.08);
+        filter: blur(2px);
+    }
+    60% {
+        opacity: 1;
+        filter: blur(0);
+    }
+    100% {
+        opacity: 1;
+        transform: translate(1.5rem, -2.5rem) scale(1);
+        filter: blur(0);
+    }
+}
+
+@keyframes login-wordmark-arrive-mobile {
+    0% {
+        opacity: 0;
+        transform: translateY(18vh) scale(1.08);
+        filter: blur(2px);
+    }
+    60% {
+        opacity: 1;
+        filter: blur(0);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+@keyframes login-card-reveal {
+    0% {
+        opacity: 0;
+        transform: translateX(40px) scale(0.985);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+@keyframes login-wordmark-fun {
+    0% {
+        transform: translate(var(--wm-x, 0), var(--wm-y, 0)) rotate(0deg) scale(1);
+    }
+    20% {
+        transform: translate(var(--wm-x, 0), var(--wm-y, 0)) rotate(-2.2deg) scale(1.02);
+    }
+    45% {
+        transform: translate(var(--wm-x, 0), var(--wm-y, 0)) rotate(1.8deg) scale(1.03);
+    }
+    70% {
+        transform: translate(var(--wm-x, 0), var(--wm-y, 0)) rotate(-1deg) scale(1.015);
+    }
+    100% {
+        transform: translate(var(--wm-x, 0), var(--wm-y, 0)) rotate(0deg) scale(1);
+    }
+}
+
+/* Shared liveliness utilities */
+@layer components {
+    .ui-stagger > * {
+        animation: ui-fade-up 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .ui-stagger > *:nth-child(1) { animation-delay: 0ms; }
+    .ui-stagger > *:nth-child(2) { animation-delay: 60ms; }
+    .ui-stagger > *:nth-child(3) { animation-delay: 120ms; }
+    .ui-stagger > *:nth-child(4) { animation-delay: 180ms; }
+    .ui-stagger > *:nth-child(5) { animation-delay: 240ms; }
+    .ui-stagger > *:nth-child(6) { animation-delay: 300ms; }
+    .ui-stagger > *:nth-child(7) { animation-delay: 360ms; }
+    .ui-stagger > *:nth-child(8) { animation-delay: 420ms; }
+
+    .ui-hover-lift {
+        transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 180ms ease;
+    }
+    .ui-hover-lift:hover {
+        transform: translateY(-2px);
+    }
+}
+
+/* Post-login welcome overlay */
+@layer components {
+    .welcome-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding-top: 7rem;
+        pointer-events: none;
+        background: radial-gradient(ellipse at 50% 0%, rgba(254, 252, 237, 0.35) 0%, rgba(68, 45, 29, 0.08) 100%);
+        animation: welcome-overlay-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .welcome-overlay--leave {
+        animation: welcome-overlay-out 320ms cubic-bezier(0.4, 0, 0.2, 1) both;
+        pointer-events: none;
+    }
+
+    .welcome-card {
+        position: relative;
+        min-width: min(28rem, calc(100vw - 3rem));
+        padding: 1.5rem 2rem 1.25rem;
+        border-radius: 1rem;
+        background: linear-gradient(135deg, rgba(254, 252, 237, 0.96) 0%, rgba(244, 237, 229, 0.96) 100%);
+        border: 1px solid rgba(200, 58, 36, 0.18);
+        box-shadow:
+            0 20px 48px rgba(68, 45, 29, 0.16),
+            0 2px 0 rgba(200, 58, 36, 0.12) inset;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        text-align: center;
+        pointer-events: auto;
+        cursor: pointer;
+        animation: welcome-card-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .welcome-overlay--leave .welcome-card {
+        animation: welcome-card-out 280ms cubic-bezier(0.4, 0, 0.2, 1) both;
+    }
+
+    .welcome-eyebrow {
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        margin-bottom: 0.5rem;
+    }
+
+    .welcome-title {
+        line-height: 1.15;
+        margin: 0;
+    }
+
+    .welcome-name {
+        color: #c83a24;
+    }
+
+    .welcome-role {
+        margin-top: 0.55rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .welcome-bar {
+        margin: 1rem auto 0;
+        width: min(12rem, 60%);
+        height: 3px;
+        border-radius: 999px;
+        background: rgba(200, 58, 36, 0.12);
+        overflow: hidden;
+    }
+
+    .welcome-bar-fill {
+        display: block;
+        height: 100%;
+        width: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #c83a24 0%, #712f21 100%);
+        transform-origin: left;
+        animation: welcome-bar-run 2000ms linear both;
+    }
+}
+
+@keyframes welcome-overlay-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes welcome-overlay-out {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes welcome-card-in {
+    from {
+        opacity: 0;
+        transform: translateY(-14px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes welcome-card-out {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.98);
+    }
+}
+
+@keyframes welcome-bar-run {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
     }
 }

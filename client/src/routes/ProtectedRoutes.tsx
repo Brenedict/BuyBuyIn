@@ -14,6 +14,7 @@ import Forbidden from "../pages/shared/Forbidden";
 
 // API Services
 import { primaryAuthLoader, homeRedirectLoader } from "../api/authService";
+import { getBranchManagerDashboard, getHqAdminDashboard } from "../api/dashboardService";
 import {
     createProduct,
     deleteProduct,
@@ -43,6 +44,8 @@ import {
     updateBranchWideOfferStatus,
     updateHQBranchWideOffer,
 } from "../api/branchWideOfferService";
+
+import { getBranchManagerTransaction, getBranchManagerTransactions } from "../api/transactionService";
 
 import {
     createBranchEntity,
@@ -96,11 +99,27 @@ import {
 } from "../components/popups/branch-manager/InventoryPopups";
 import { CashierAddEditPopup, CashierDeletePopup } from "../components/popups/branch-manager/CashierAccountsPopups";
 import { ViewOfferPopup } from "../components/popups/branch-manager/BranchOffersPopups";
+import { ViewTransactionPopup } from "../components/popups/branch-manager/TransactionItemsPopup";
 // Cashier Pages
 import Cashier_Dashboard from "../pages/cashier/Cashier.Dashboard";
 import Cashier_PointOfSale from "../pages/cashier/Cashier.PointOfSale";
 import Cashier_Transactions from "../pages/cashier/Cashier.Transactions";
 import Cashier_XRead from "../pages/cashier/Cashier.XRead";
+import {
+    QtyPopUp,
+    DiscountPopUp,
+    CashOutPopup,
+    CashPaymentPopup,
+    ECashPaymentPopup,
+    CardPaymentPopup,
+} from "../components/popups/cashier/POSPopUps";
+import {
+    SearchItemPopup,
+    CheckPricePopup,
+    ResumeTransactionsPopup,
+    ReprintTransactionsPopup,
+    VoidCurrentSalePopup,
+} from "../components/popups/cashier/TransactionPopups";
 
 // HQ Admin Pages and Popups
 import HQ_BranchWideOffers from "../pages/hq-admin/HQ.BranchWideOffers";
@@ -175,6 +194,7 @@ export const protectedRoutes: RouteObject[] = [
                             {
                                 path: ROUTES.BRANCH_MANAGER.dashboard,
                                 element: <BranchManager_Dashboard />,
+                                loader: getBranchManagerDashboard,
                                 children: [...globalPopups],
                             },
                             {
@@ -266,7 +286,15 @@ export const protectedRoutes: RouteObject[] = [
                             {
                                 path: ROUTES.BRANCH_MANAGER.transactions,
                                 element: <BranchManager_Transactions />,
-                                children: [...globalPopups],
+                                loader: getBranchManagerTransactions,
+                                children: [
+                                    {
+                                        path: ":id/view",
+                                        element: <ViewTransactionPopup />,
+                                        loader: getBranchManagerTransaction,
+                                    },
+                                    ...globalPopups,
+                                ],
                             },
                         ],
                     },
@@ -293,7 +321,21 @@ export const protectedRoutes: RouteObject[] = [
                             {
                                 path: ROUTES.CASHIER.pointOfSale,
                                 element: <Cashier_PointOfSale />,
-                                children: [...globalPopups],
+                                children: [
+                                    ...globalPopups,
+                                    { path: "quantity", element: <QtyPopUp /> },
+                                    { path: "item", element: <SearchItemPopup /> },
+                                    { path: "search", element: <SearchItemPopup /> },
+                                    { path: "discount", element: <DiscountPopUp /> },
+                                    { path: "cashout", element: <CashOutPopup /> },
+                                    { path: "checkprice", element: <CheckPricePopup /> },
+                                    { path: "suspended", element: <ResumeTransactionsPopup /> },
+                                    { path: "reprint", element: <ReprintTransactionsPopup /> },
+                                    { path: "void", element: <VoidCurrentSalePopup /> },
+                                    { path: "payment/cash", element: <CashPaymentPopup /> },
+                                    { path: "payment/ecash", element: <ECashPaymentPopup /> },
+                                    { path: "payment/card", element: <CardPaymentPopup /> },
+                                ],
                             },
                             {
                                 path: ROUTES.CASHIER.xRead,
@@ -315,6 +357,7 @@ export const protectedRoutes: RouteObject[] = [
                             {
                                 path: ROUTES.HQ_ADMIN.dashboard,
                                 element: <HQ_Dashboard />,
+                                loader: getHqAdminDashboard,
                                 children: [...globalPopups],
                             },
                             {

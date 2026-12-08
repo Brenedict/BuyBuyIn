@@ -8,6 +8,9 @@ export const ROUTES = {
     VERIFY_ACCOUNT: "/verify-email",
 
     // ALL CASHIER ROUTES: Define all actions here for popup URL's
+
+    //from romir 11-13-26: Popup actions in the POS page has been limited to the POS page only and it would not need global calls.
+    //                     I could still add them for consistency but it would not change how it would work currently
     CASHIER: (() => {
         const base = "/cashier";
         return {
@@ -39,6 +42,7 @@ export const ROUTES = {
             branchOffers: `${base}/branch-offers`,
             branchOffersView: (id?: string) => `${base}/branch-offers/${id}/view`,
             transactions: `${base}/transactions`,
+            transactionsView: (id?: string) => (id ? `${base}/transactions/${id}/view` : `${base}/transactions/view`),
         };
     })(),
 

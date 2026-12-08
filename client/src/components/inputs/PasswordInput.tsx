@@ -45,8 +45,14 @@ export default function PasswordInput({
                     {...props}
                 />
                 <div className="absolute top-1/2 -translate-y-1/2 right-3 flex items-center">
-                    <label className="cursor-pointer hover:bg-gray-200 transition-colors p-1 rounded-lg box-content flex items-center">
-                        <input type="checkbox" onChange={handleVisible} checked={visible} className="sr-only" />
+                    <label className="cursor-pointer hover:bg-gray-200 transition-colors p-1 rounded-lg box-content flex items-center focus-within:ring-2 focus-within:ring-crimson focus-within:ring-offset-1">
+                        <input
+                            type="checkbox"
+                            onChange={handleVisible}
+                            checked={visible}
+                            className="sr-only"
+                            aria-label={visible ? "Hide password" : "Show password"}
+                        />
                         <Icon icon={visible ? VisiblityIcon : VisibilityOffIcon} variant="brown" size="medium" />
                     </label>
                 </div>

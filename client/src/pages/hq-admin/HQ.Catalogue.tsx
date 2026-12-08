@@ -34,7 +34,7 @@ interface StatCardProps {
 
 function CatalogueStatCard({ icon, title, value, subtitle }: StatCardProps) {
     return (
-        <Card className="grow">
+        <Card className="grow" isGlass={false} interactive>
             <Card.Body className="flex flex-col gap-1">
                 <Text
                     size="normal"
@@ -65,7 +65,7 @@ function ProductRowActions({ id }: { id: string }) {
         navigate(ROUTES.HQ_ADMIN.catalogueProductDelete(String(itemId)), true);
     };
 
-    return <EditDeleteButtons id={id} handleEdit={handleEdit} handleDelete={handleDelete} size="smallest" />;
+    return <EditDeleteButtons id={id} handleEdit={handleEdit} handleDelete={handleDelete} />;
 }
 
 function renderCatalogueRow(product: CatalogueProduct) {
@@ -100,15 +100,15 @@ export function HQ_Catalogue() {
     };
 
     return (
-        <Card>
-            <Card.Body className="flex flex-col gap-8 py-6 px-10 overflow-scroll">
+        <Card className="w-full">
+            <Card.Body className="ui-stagger flex flex-col gap-8 py-6 px-10">
                 {/* Header */}
                 <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div>
+                    <div className="space-y-1">
                         <Text variant="crimson" size="large" weight="extraBold">
-                            CATALOGUE
+                            Catalogue
                         </Text>
-                        <Text variant="brown" size="normal" weight="light">
+                        <Text variant="brown" size="big" weight="light" className="leading-snug">
                             Define the products your branches can sell
                         </Text>
                     </div>
@@ -155,7 +155,7 @@ export function HQ_Catalogue() {
                 </div>
 
                 {/* Catalogue Table */}
-                <Card>
+                <Card isGlass={false}>
                     <Card.Header centerContent bordered>
                         <Text variant="crimson" size="bigger" weight="extraBold">
                             Catalogue
@@ -190,10 +190,10 @@ export function HQ_Catalogue() {
                 </Card>
 
                 {/* Suppliers Table */}
-                <Card>
+                <Card isGlass={false}>
                     <Card.Header
                         toggleRightButton
-                        rightButton={<Button leftIcon={AddIcon} onClick={handleAddSupplier} size="normal" />}
+                        rightButton={<Button leftIcon={AddIcon} onClick={handleAddSupplier} size="medium" />}
                         bordered
                     >
                         <Text variant="crimson" size="bigger" weight="extraBold">
@@ -239,7 +239,6 @@ export function HQ_Catalogue() {
                                             id={supplier.id}
                                             handleEdit={handleEditSupplier}
                                             handleDelete={handleDeleteSupplier}
-                                            size="smallest"
                                         />
                                     </Table.Data>
                                 </Table.Row>

@@ -1,5 +1,16 @@
 // BuyBuyin Shared Imports
-import { AccountStatusType } from "@buybuyin/shared/prisma/enums";
+import {
+    AccountStatusType,
+    DiscountType,
+    OfferStatusType,
+    OfferType,
+    PaymentMethodType,
+    TransactionStatusType,
+} from "@buybuyin/shared/prisma/enums";
+
+// Services
+import { priceItems, type PricingItem } from "../src/service/transactionPricing.service";
+
 import prisma from "../src/config/prisma.config";
 import HashUtil from "../src/utils/hash.util";
 
@@ -27,10 +38,38 @@ type InventorySeed = {
 
 type UserSeed = {
     email: string;
+    firstName: string;
+    lastName: string;
     role: "SUPERADMIN" | "HQADMIN" | "BRANCHMANAGER" | "CASHIER";
     businessId: number | null;
-    branchId: number | null;
+    branchKey: string | null;
     accountStatus: AccountStatusType;
+};
+
+type OfferSeed = {
+    offerName: string;
+    description: string;
+    offerType: OfferType;
+    offerStatus: OfferStatusType;
+    discountType?: DiscountType;
+    overallDiscountValue?: number;
+};
+
+type TransactionSeed = {
+    branchKey: string;
+    cashierEmail: string;
+    productNames: string[];
+    quantity: number;
+    daysAgo: number;
+    paymentMethod: PaymentMethodType;
+    withOverallOffer: boolean;
+    status: TransactionStatusType;
+};
+
+type BranchSeed = {
+    key: string;
+    location: string;
+    accountLimit: number;
 };
 
 // Supplier Data
@@ -182,22 +221,475 @@ const productSeeds: ProductSeed[] = [
     },
 ];
 
-// Branch Inventory Data
-const inventorySeeds: InventorySeed[] = [
-    { productName: "Thermal Receipt Paper 80mm", quantity: 144, reorderThreshold: 30 },
-    { productName: "Ballpen Black (Box/12)", quantity: 0, reorderThreshold: 10 },
-    { productName: "Premium Pique Polo Shirt (Navy - L)", quantity: 18, reorderThreshold: 25 },
-    { productName: "Performance Jogger Pants (Charcoal - M)", quantity: 85, reorderThreshold: 20 },
-    { productName: "Athletic Mesh Gym Shorts (Black - XL)", quantity: 12, reorderThreshold: 30 },
-    { productName: "Knitted Crop Cardigan (Beige - FS)", quantity: 62, reorderThreshold: 15 },
-    { productName: "Canvas Tote Bag (Eco Cream)", quantity: 110, reorderThreshold: 40 },
-    { productName: "High-Waisted Denim Shorts (Light Wash - 28)", quantity: 40, reorderThreshold: 20 },
-    { productName: "Classic Cotton Crewneck (White - L)", quantity: 120, reorderThreshold: 50 },
-    { productName: "Waterproof Windbreaker Jacket (Navy - M)", quantity: 5, reorderThreshold: 15 },
-    { productName: "Classic Cotton Crewneck (Black - M)", quantity: 0, reorderThreshold: 50 },
-    { productName: "Slim Fit Denim Jeans (Dark Wash - 32)", quantity: 0, reorderThreshold: 20 },
-    { productName: "Oversized Streetwear Hoodie (Sage - L)", quantity: 0, reorderThreshold: 15 },
-    { productName: "Floral Summer Midi Dress (Pastel - S)", quantity: 0, reorderThreshold: 15 },
+const branchSeeds: BranchSeed[] = [
+    { key: "main", location: "Main Branch - Quezon City", accountLimit: 20 },
+    { key: "north", location: "North Branch - Makati City", accountLimit: 15 },
+    { key: "south", location: "South Branch - Cebu City", accountLimit: 15 },
+];
+
+// Branch Inventory Data (varied per branch so dashboards differ)
+const inventoryByBranch: Record<string, InventorySeed[]> = {
+    main: [
+        { productName: "Thermal Receipt Paper 80mm", quantity: 144, reorderThreshold: 30 },
+        { productName: "Ballpen Black (Box/12)", quantity: 0, reorderThreshold: 10 },
+        { productName: "Premium Pique Polo Shirt (Navy - L)", quantity: 18, reorderThreshold: 25 },
+        { productName: "Performance Jogger Pants (Charcoal - M)", quantity: 85, reorderThreshold: 20 },
+        { productName: "Athletic Mesh Gym Shorts (Black - XL)", quantity: 12, reorderThreshold: 30 },
+        { productName: "Knitted Crop Cardigan (Beige - FS)", quantity: 62, reorderThreshold: 15 },
+        { productName: "Canvas Tote Bag (Eco Cream)", quantity: 110, reorderThreshold: 40 },
+        { productName: "High-Waisted Denim Shorts (Light Wash - 28)", quantity: 40, reorderThreshold: 20 },
+        { productName: "Classic Cotton Crewneck (White - L)", quantity: 120, reorderThreshold: 50 },
+        { productName: "Waterproof Windbreaker Jacket (Navy - M)", quantity: 5, reorderThreshold: 15 },
+        { productName: "Classic Cotton Crewneck (Black - M)", quantity: 0, reorderThreshold: 50 },
+        { productName: "Slim Fit Denim Jeans (Dark Wash - 32)", quantity: 0, reorderThreshold: 20 },
+        { productName: "Oversized Streetwear Hoodie (Sage - L)", quantity: 0, reorderThreshold: 15 },
+        { productName: "Floral Summer Midi Dress (Pastel - S)", quantity: 0, reorderThreshold: 15 },
+    ],
+    north: [
+        { productName: "Thermal Receipt Paper 80mm", quantity: 96, reorderThreshold: 30 },
+        { productName: "Ballpen Black (Box/12)", quantity: 24, reorderThreshold: 10 },
+        { productName: "Premium Pique Polo Shirt (Navy - L)", quantity: 40, reorderThreshold: 25 },
+        { productName: "Performance Jogger Pants (Charcoal - M)", quantity: 30, reorderThreshold: 20 },
+        { productName: "Athletic Mesh Gym Shorts (Black - XL)", quantity: 55, reorderThreshold: 30 },
+        { productName: "Knitted Crop Cardigan (Beige - FS)", quantity: 10, reorderThreshold: 15 },
+        { productName: "Canvas Tote Bag (Eco Cream)", quantity: 70, reorderThreshold: 40 },
+        { productName: "High-Waisted Denim Shorts (Light Wash - 28)", quantity: 18, reorderThreshold: 20 },
+        { productName: "Classic Cotton Crewneck (White - L)", quantity: 60, reorderThreshold: 50 },
+        { productName: "Waterproof Windbreaker Jacket (Navy - M)", quantity: 22, reorderThreshold: 15 },
+        { productName: "Classic Cotton Crewneck (Black - M)", quantity: 35, reorderThreshold: 50 },
+        { productName: "Slim Fit Denim Jeans (Dark Wash - 32)", quantity: 14, reorderThreshold: 20 },
+        { productName: "Oversized Streetwear Hoodie (Sage - L)", quantity: 8, reorderThreshold: 15 },
+        { productName: "Floral Summer Midi Dress (Pastel - S)", quantity: 26, reorderThreshold: 15 },
+    ],
+    south: [
+        { productName: "Thermal Receipt Paper 80mm", quantity: 60, reorderThreshold: 30 },
+        { productName: "Ballpen Black (Box/12)", quantity: 8, reorderThreshold: 10 },
+        { productName: "Premium Pique Polo Shirt (Navy - L)", quantity: 52, reorderThreshold: 25 },
+        { productName: "Performance Jogger Pants (Charcoal - M)", quantity: 16, reorderThreshold: 20 },
+        { productName: "Athletic Mesh Gym Shorts (Black - XL)", quantity: 0, reorderThreshold: 30 },
+        { productName: "Knitted Crop Cardigan (Beige - FS)", quantity: 34, reorderThreshold: 15 },
+        { productName: "Canvas Tote Bag (Eco Cream)", quantity: 45, reorderThreshold: 40 },
+        { productName: "High-Waisted Denim Shorts (Light Wash - 28)", quantity: 75, reorderThreshold: 20 },
+        { productName: "Classic Cotton Crewneck (White - L)", quantity: 48, reorderThreshold: 50 },
+        { productName: "Waterproof Windbreaker Jacket (Navy - M)", quantity: 12, reorderThreshold: 15 },
+        { productName: "Classic Cotton Crewneck (Black - M)", quantity: 20, reorderThreshold: 50 },
+        { productName: "Slim Fit Denim Jeans (Dark Wash - 32)", quantity: 28, reorderThreshold: 20 },
+        { productName: "Oversized Streetwear Hoodie (Sage - L)", quantity: 18, reorderThreshold: 15 },
+        { productName: "Floral Summer Midi Dress (Pastel - S)", quantity: 6, reorderThreshold: 15 },
+    ],
+};
+
+// Offer Data
+const overallOfferSeed: OfferSeed = {
+    offerName: "10% Off Overall",
+    description: "Applied to seeded transactions through the shared pricing service",
+    offerType: OfferType.OVERALL,
+    offerStatus: OfferStatusType.ENABLED,
+    discountType: DiscountType.PERCENTAGE,
+    overallDiscountValue: 10,
+};
+
+const individualOfferSeed: OfferSeed = {
+    offerName: "Canvas Tote Bag Special",
+    description: "Individual offer for the offers page; never used as a transaction discount",
+    offerType: OfferType.INDIVIDUAL,
+    offerStatus: OfferStatusType.ENABLED,
+};
+
+// User Data (keeps existing dev credential emails working)
+const userSeeds: UserSeed[] = [
+    {
+        email: "superadmin@gmail.com",
+        firstName: "John",
+        lastName: "Doe",
+        role: "SUPERADMIN",
+        businessId: null,
+        branchKey: null,
+        accountStatus: "ACTIVE",
+    },
+    {
+        email: "hqadmin@gmail.com",
+        firstName: "John",
+        lastName: "Doe",
+        role: "HQADMIN",
+        businessId: 0,
+        branchKey: null,
+        accountStatus: "ACTIVE",
+    },
+    {
+        email: "branchmanager@gmail.com",
+        firstName: "John",
+        lastName: "Doe",
+        role: "BRANCHMANAGER",
+        businessId: 0,
+        branchKey: "main",
+        accountStatus: "ACTIVE",
+    },
+    {
+        email: "cashier@gmail.com",
+        firstName: "Maria",
+        lastName: "Santos",
+        role: "CASHIER",
+        businessId: 0,
+        branchKey: "main",
+        accountStatus: "ACTIVE",
+    },
+    {
+        email: "cashier2.main@buybuyin.com",
+        firstName: "Kevin",
+        lastName: "Reyes",
+        role: "CASHIER",
+        businessId: 0,
+        branchKey: "main",
+        accountStatus: "ACTIVE",
+    },
+    {
+        email: "bm.north@buybuyin.com",
+        firstName: "Paolo",
+        lastName: "Reyes",
+        role: "BRANCHMANAGER",
+        businessId: 0,
+        branchKey: "north",
+        accountStatus: "ACTIVE",
+    },
+    {
+        email: "cashier.north@buybuyin.com",
+        firstName: "Alyssa",
+        lastName: "Cruz",
+        role: "CASHIER",
+        businessId: 0,
+        branchKey: "north",
+        accountStatus: "ACTIVE",
+    },
+    {
+        email: "cashier2.north@buybuyin.com",
+        firstName: "Daniel",
+        lastName: "Lim",
+        role: "CASHIER",
+        businessId: 0,
+        branchKey: "north",
+        accountStatus: "ACTIVE",
+    },
+    {
+        email: "bm.south@buybuyin.com",
+        firstName: "Leah",
+        lastName: "Garcia",
+        role: "BRANCHMANAGER",
+        businessId: 0,
+        branchKey: "south",
+        accountStatus: "ACTIVE",
+    },
+    {
+        email: "cashier.south@buybuyin.com",
+        firstName: "Carlo",
+        lastName: "Mendoza",
+        role: "CASHIER",
+        businessId: 0,
+        branchKey: "south",
+        accountStatus: "ACTIVE",
+    },
+    {
+        email: "cashier2.south@buybuyin.com",
+        firstName: "Nina",
+        lastName: "Torres",
+        role: "CASHIER",
+        businessId: 0,
+        branchKey: "south",
+        accountStatus: "ACTIVE",
+    },
+];
+
+// Transaction Data (spread across branches, cashiers, time ranges, and statuses)
+const transactionSeeds: TransactionSeed[] = [
+    // Main branch - today / within 7 days / within 30 days / older
+    {
+        branchKey: "main",
+        cashierEmail: "cashier@gmail.com",
+        productNames: ["Thermal Receipt Paper 80mm"],
+        quantity: 2,
+        daysAgo: 0,
+        paymentMethod: PaymentMethodType.CASH,
+        withOverallOffer: true,
+        status: TransactionStatusType.COMPLETE,
+    },
+    {
+        branchKey: "main",
+        cashierEmail: "cashier2.main@buybuyin.com",
+        productNames: ["Premium Pique Polo Shirt (Navy - L)", "Canvas Tote Bag (Eco Cream)"],
+        quantity: 1,
+        daysAgo: 1,
+        paymentMethod: PaymentMethodType.ECASH,
+        withOverallOffer: true,
+        status: TransactionStatusType.COMPLETE,
+    },
+    {
+        branchKey: "main",
+        cashierEmail: "cashier@gmail.com",
+        productNames: ["Performance Jogger Pants (Charcoal - M)"],
+        quantity: 1,
+        daysAgo: 2,
+        paymentMethod: PaymentMethodType.CARD,
+        withOverallOffer: false,
+        status: TransactionStatusType.COMPLETE,
+    },
+    {
+        branchKey: "main",
+        cashierEmail: "cashier2.main@buybuyin.com",
+        productNames: ["Athletic Mesh Gym Shorts (Black - XL)", "Classic Cotton Crewneck (White - L)"],
+        quantity: 2,
+        daysAgo: 3,
+        paymentMethod: PaymentMethodType.CASH,
+        withOverallOffer: true,
+        status: TransactionStatusType.COMPLETE,
+    },
+    {
+        branchKey: "main",
+        cashierEmail: "cashier@gmail.com",
+        productNames: ["Knitted Crop Cardigan (Beige - FS)"],
+        quantity: 1,
+        daysAgo: 4,
+        paymentMethod: PaymentMethodType.ECASH,
+        withOverallOffer: true,
+        status: TransactionStatusType.COMPLETE,
+    },
+    {
+        branchKey: "main",
+        cashierEmail: "cashier2.main@buybuyin.com",
+        productNames: [
+            "High-Waisted Denim Shorts (Light Wash - 28)",
+            "Canvas Tote Bag (Eco Cream)",
+            "Ballpen Black (Box/12)",
+        ],
+        quantity: 1,
+        daysAgo: 5,
+        paymentMethod: PaymentMethodType.CARD,
+        withOverallOffer: true,
+        status: TransactionStatusType.COMPLETE,
+    },
+    {
+        branchKey: "main",
+        cashierEmail: "cashier@gmail.com",
+        productNames: ["Waterproof Windbreaker Jacket (Navy - M)"],
+        quantity: 1,
+        daysAgo: 6,
+        paymentMethod: PaymentMethodType.CASH,
+        withOverallOffer: false,
+        status: TransactionStatusType.VOID,
+    },
+    {
+        branchKey: "main",
+        cashierEmail: "cashier2.main@buybuyin.com",
+        productNames: ["Classic Cotton Crewneck (Black - M)", "Thermal Receipt Paper 80mm"],
+        quantity: 3,
+        daysAgo: 7,
+        paymentMethod: PaymentMethodType.ECASH,
+        withOverallOffer: true,
+        status: TransactionStatusType.COMPLETE,
+    },
+    {
+        branchKey: "main",
+        cashierEmail: "cashier@gmail.com",
+        productNames: ["Slim Fit Denim Jeans (Dark Wash - 32)"],
+        quantity: 1,
+        daysAgo: 14,
+        paymentMethod: PaymentMethodType.CARD,
+        withOverallOffer: true,
+        status: TransactionStatusType.COMPLETE,
+    },
+    {
+        branchKey: "main",
+        cashierEmail: "cashier2.main@buybuyin.com",
+        productNames: ["Oversized Streetwear Hoodie (Sage - L)", "Floral Summer Midi Dress (Pastel - S)"],
+        quantity: 1,
+        daysAgo: 25,
+        paymentMethod: PaymentMethodType.CASH,
+        withOverallOffer: true,
+        status: TransactionStatusType.COMPLETE,
+    },
+    {
+        branchKey: "main",
+        cashierEmail: "cashier@gmail.com",
+        productNames: ["Performance Jogger Pants (Charcoal - M)", "Athletic Mesh Gym Shorts (Black - XL)"],
+        quantity: 1,
+        daysAgo: 45,
+        paymentMethod: PaymentMethodType.ECASH,
+        withOverallOffer: false,
+        status: TransactionStatusType.COMPLETE,
+    },
+    {
+        branchKey: "main",
+        cashierEmail: "cashier2.main@buybuyin.com",
+        productNames: ["Premium Pique Polo Shirt (Navy - L)"],
+        quantity: 2,
+        daysAgo: 60,
+        paymentMethod: PaymentMethodType.CARD,
+        withOverallOffer: true,
+        status: TransactionStatusType.REFUNDED,
+    },
+
+    // North branch
+    {
+        branchKey: "north",
+        cashierEmail: "cashier.north@buybuyin.com",
+        productNames: ["Classic Cotton Crewneck (White - L)", "Canvas Tote Bag (Eco Cream)"],
+        quantity: 2,
+        daysAgo: 0,
+        paymentMethod: PaymentMethodType.CASH,
+        withOverallOffer: true,
+        status: TransactionStatusType.COMPLETE,
+    },
+    {
+        branchKey: "north",
+        cashierEmail: "cashier2.north@buybuyin.com",
+        productNames: ["Slim Fit Denim Jeans (Dark Wash - 32)"],
+        quantity: 1,
+        daysAgo: 2,
+        paymentMethod: PaymentMethodType.CARD,
+        withOverallOffer: false,
+        status: TransactionStatusType.COMPLETE,
+    },
+    {
+        branchKey: "north",
+        cashierEmail: "cashier.north@buybuyin.com",
+        productNames: ["Waterproof Windbreaker Jacket (Navy - M)"],
+        quantity: 1,
+        daysAgo: 6,
+        paymentMethod: PaymentMethodType.ECASH,
+        withOverallOffer: true,
+        status: TransactionStatusType.COMPLETE,
+    },
+    {
+        branchKey: "north",
+        cashierEmail: "cashier2.north@buybuyin.com",
+        productNames: ["Thermal Receipt Paper 80mm", "Ballpen Black (Box/12)"],
+        quantity: 3,
+        daysAgo: 10,
+        paymentMethod: PaymentMethodType.CASH,
+        withOverallOffer: false,
+        status: TransactionStatusType.VOID,
+    },
+    {
+        branchKey: "north",
+        cashierEmail: "cashier.north@buybuyin.com",
+        productNames: ["Floral Summer Midi Dress (Pastel - S)", "Knitted Crop Cardigan (Beige - FS)"],
+        quantity: 1,
+        daysAgo: 12,
+        paymentMethod: PaymentMethodType.CARD,
+        withOverallOffer: true,
+        status: TransactionStatusType.COMPLETE,
+    },
+    {
+        branchKey: "north",
+        cashierEmail: "cashier2.north@buybuyin.com",
+        productNames: ["Performance Jogger Pants (Charcoal - M)"],
+        quantity: 2,
+        daysAgo: 27,
+        paymentMethod: PaymentMethodType.ECASH,
+        withOverallOffer: true,
+        status: TransactionStatusType.COMPLETE,
+    },
+    {
+        branchKey: "north",
+        cashierEmail: "cashier.north@buybuyin.com",
+        productNames: ["Premium Pique Polo Shirt (Navy - L)", "Athletic Mesh Gym Shorts (Black - XL)"],
+        quantity: 1,
+        daysAgo: 45,
+        paymentMethod: PaymentMethodType.CASH,
+        withOverallOffer: false,
+        status: TransactionStatusType.COMPLETE,
+    },
+    {
+        branchKey: "north",
+        cashierEmail: "cashier2.north@buybuyin.com",
+        productNames: ["Oversized Streetwear Hoodie (Sage - L)"],
+        quantity: 1,
+        daysAgo: 55,
+        paymentMethod: PaymentMethodType.CARD,
+        withOverallOffer: true,
+        status: TransactionStatusType.REFUNDED,
+    },
+
+    // South branch
+    {
+        branchKey: "south",
+        cashierEmail: "cashier.south@buybuyin.com",
+        productNames: ["High-Waisted Denim Shorts (Light Wash - 28)", "Classic Cotton Crewneck (Black - M)"],
+        quantity: 1,
+        daysAgo: 0,
+        paymentMethod: PaymentMethodType.ECASH,
+        withOverallOffer: true,
+        status: TransactionStatusType.COMPLETE,
+    },
+    {
+        branchKey: "south",
+        cashierEmail: "cashier2.south@buybuyin.com",
+        productNames: ["Canvas Tote Bag (Eco Cream)"],
+        quantity: 3,
+        daysAgo: 1,
+        paymentMethod: PaymentMethodType.CASH,
+        withOverallOffer: false,
+        status: TransactionStatusType.COMPLETE,
+    },
+    {
+        branchKey: "south",
+        cashierEmail: "cashier.south@buybuyin.com",
+        productNames: ["Premium Pique Polo Shirt (Navy - L)", "Performance Jogger Pants (Charcoal - M)"],
+        quantity: 1,
+        daysAgo: 5,
+        paymentMethod: PaymentMethodType.CARD,
+        withOverallOffer: true,
+        status: TransactionStatusType.COMPLETE,
+    },
+    {
+        branchKey: "south",
+        cashierEmail: "cashier2.south@buybuyin.com",
+        productNames: ["Knitted Crop Cardigan (Beige - FS)"],
+        quantity: 2,
+        daysAgo: 7,
+        paymentMethod: PaymentMethodType.CASH,
+        withOverallOffer: false,
+        status: TransactionStatusType.VOID,
+    },
+    {
+        branchKey: "south",
+        cashierEmail: "cashier.south@buybuyin.com",
+        productNames: ["Thermal Receipt Paper 80mm", "Ballpen Black (Box/12)"],
+        quantity: 2,
+        daysAgo: 18,
+        paymentMethod: PaymentMethodType.ECASH,
+        withOverallOffer: true,
+        status: TransactionStatusType.COMPLETE,
+    },
+    {
+        branchKey: "south",
+        cashierEmail: "cashier2.south@buybuyin.com",
+        productNames: ["Oversized Streetwear Hoodie (Sage - L)"],
+        quantity: 1,
+        daysAgo: 30,
+        paymentMethod: PaymentMethodType.CARD,
+        withOverallOffer: true,
+        status: TransactionStatusType.COMPLETE,
+    },
+    {
+        branchKey: "south",
+        cashierEmail: "cashier.south@buybuyin.com",
+        productNames: ["Floral Summer Midi Dress (Pastel - S)", "Slim Fit Denim Jeans (Dark Wash - 32)"],
+        quantity: 1,
+        daysAgo: 40,
+        paymentMethod: PaymentMethodType.CASH,
+        withOverallOffer: false,
+        status: TransactionStatusType.REFUNDED,
+    },
+    {
+        branchKey: "south",
+        cashierEmail: "cashier2.south@buybuyin.com",
+        productNames: ["Waterproof Windbreaker Jacket (Navy - M)", "Canvas Tote Bag (Eco Cream)"],
+        quantity: 1,
+        daysAgo: 50,
+        paymentMethod: PaymentMethodType.ECASH,
+        withOverallOffer: true,
+        status: TransactionStatusType.COMPLETE,
+    },
 ];
 
 // Seed Runner
@@ -218,7 +710,7 @@ async function main() {
     await prisma.business.deleteMany();
     await prisma.subscription.deleteMany();
 
-    // Business and its main branch
+    // Business and branches
     const business = await prisma.business.create({
         data: {
             name: "BuyBuyIn Trading Corp.",
@@ -226,13 +718,18 @@ async function main() {
         },
     });
 
-    const branch = await prisma.branch.create({
-        data: {
-            location: "Main Branch - Quezon City",
-            accountLimit: 20,
-            businessId: business.id,
-        },
-    });
+    const branches = await Promise.all(
+        branchSeeds.map((branch) =>
+            prisma.branch.create({
+                data: {
+                    location: branch.location,
+                    accountLimit: branch.accountLimit,
+                    businessId: business.id,
+                },
+            })
+        )
+    );
+    const branchIdByKey = new Map(branchSeeds.map((seed, index) => [seed.key, branches[index]!.id]));
 
     // Suppliers
     const suppliers = await prisma.supplier.createManyAndReturn({
@@ -266,72 +763,168 @@ async function main() {
         })),
     });
 
-    // Branch inventory
-    await prisma.branchInventoryItem.createMany({
-        data: inventorySeeds.map((item) => ({
-            branchId: branch.id,
-            productId: productIdByName.get(item.productName)!,
-            quantity: item.quantity,
-            reorderThreshold: item.reorderThreshold,
-        })),
-    });
+    // Branch inventory (per branch, varied quantities)
+    for (const branchSeed of branchSeeds) {
+        const branchId = branchIdByKey.get(branchSeed.key)!;
+        const inventorySeeds = inventoryByBranch[branchSeed.key] ?? [];
+        await prisma.branchInventoryItem.createMany({
+            data: inventorySeeds.map((item) => ({
+                branchId,
+                productId: productIdByName.get(item.productName)!,
+                quantity: item.quantity,
+                reorderThreshold: item.reorderThreshold,
+            })),
+        });
+    }
 
     // Users
     const hashedPassword = await HashUtil.hashPassword("password123");
-    const userSeeds: UserSeed[] = [
-        {
-            email: "superadmin@gmail.com",
-            role: "SUPERADMIN",
-            businessId: null,
-            branchId: null,
-            accountStatus: "ACTIVE",
-        },
-        {
-            email: "hqadmin@gmail.com",
-            role: "HQADMIN",
-            businessId: business.id,
-            branchId: null,
-            accountStatus: "ACTIVE",
-        },
-        {
-            email: "branchmanager@gmail.com",
-            role: "BRANCHMANAGER",
-            businessId: business.id,
-            branchId: branch.id,
-            accountStatus: "ACTIVE",
-        },
-        {
-            email: "cashier@gmail.com",
-            role: "CASHIER",
-            businessId: business.id,
-            branchId: branch.id,
-            accountStatus: "ACTIVE",
-        },
-    ];
-
     await prisma.user.createMany({
         data: userSeeds.map((user) => ({
             email: user.email,
             password: hashedPassword,
-            firstName: "John",
-            lastName: "Doe",
+            firstName: user.firstName,
+            lastName: user.lastName,
             role: user.role,
-            businessId: user.businessId,
-            branchId: user.branchId,
+            businessId: user.role === "SUPERADMIN" ? null : business.id,
+            branchId: user.branchKey ? branchIdByKey.get(user.branchKey)! : null,
             accountStatus: user.accountStatus,
         })),
     });
 
+    // Offers (dates are relative to the seed run so the offers are always active)
+    const now = new Date();
+    const dayInMs = 24 * 60 * 60 * 1000;
+    const offerStartDate = new Date(now.getTime() - 30 * dayInMs);
+    const offerEndDate = new Date(now.getTime() + 30 * dayInMs);
+
+    const overallOffer = await prisma.branchWideOffer.create({
+        data: {
+            businessId: business.id,
+            offerName: overallOfferSeed.offerName,
+            description: overallOfferSeed.description,
+            offerType: overallOfferSeed.offerType,
+            offerStatus: overallOfferSeed.offerStatus,
+            discountType: overallOfferSeed.discountType,
+            overallDiscountValue: overallOfferSeed.overallDiscountValue,
+            startDate: offerStartDate,
+            endDate: offerEndDate,
+        },
+    });
+
+    // Attach overall offer to all branches so each branch can have discounted transactions
+    await prisma.branchWideOfferBranch.createMany({
+        data: branchSeeds.map((branchSeed) => ({
+            branchId: branchIdByKey.get(branchSeed.key)!,
+            branchWideOfferId: overallOffer.id,
+        })),
+    });
+
+    const individualOffer = await prisma.branchWideOffer.create({
+        data: {
+            businessId: business.id,
+            offerName: individualOfferSeed.offerName,
+            description: individualOfferSeed.description,
+            offerType: individualOfferSeed.offerType,
+            offerStatus: individualOfferSeed.offerStatus,
+            startDate: offerStartDate,
+            endDate: offerEndDate,
+        },
+    });
+
+    await prisma.branchWideOfferBranch.create({
+        data: { branchId: branchIdByKey.get("main")!, branchWideOfferId: individualOffer.id },
+    });
+
+    await prisma.branchWideOfferProduct.create({
+        data: {
+            branchWideOfferId: individualOffer.id,
+            productId: productIdByName.get("Canvas Tote Bag (Eco Cream)")!,
+            unitDiscountValue: 25,
+            requiredQuantity: 1,
+            discountType: DiscountType.FIXED_VALUE,
+        },
+    });
+
+    // Cashier lookup for pricing validation / transaction ownership
+    const users = await prisma.user.findMany({
+        where: { businessId: business.id },
+        select: { id: true, email: true, role: true, businessId: true, branchId: true },
+    });
+    const userByEmail = new Map(users.map((user) => [user.email, user]));
+
+    const resolveProductId = (productName: string): number => {
+        const productId = productIdByName.get(productName);
+        if (productId === undefined) {
+            throw new Error(`Seed failed: product "${productName}" is missing from the product map`);
+        }
+        return productId;
+    };
+
+    // Transactions priced through the shared pricing service
+    for (const seed of transactionSeeds) {
+        const branchId = branchIdByKey.get(seed.branchKey);
+        if (branchId === undefined) {
+            throw new Error(`Seed failed: branch "${seed.branchKey}" is missing from the branch map`);
+        }
+
+        const cashier = userByEmail.get(seed.cashierEmail);
+        if (!cashier || cashier.branchId !== branchId) {
+            throw new Error(`Seed failed: cashier "${seed.cashierEmail}" not found for branch "${seed.branchKey}"`);
+        }
+
+        const items: PricingItem[] = seed.productNames.map((productName) => ({
+            productId: resolveProductId(productName),
+            branchWideOfferId: null,
+            quantity: seed.quantity,
+        }));
+
+        if (seed.withOverallOffer) {
+            items.push({
+                productId: null,
+                branchWideOfferId: overallOffer.id,
+                quantity: 1,
+                isBundle: true,
+            });
+        }
+
+        const priced = await priceItems(items, cashier);
+
+        const transaction = await prisma.transaction.create({
+            data: {
+                branchId,
+                userId: cashier.id,
+                dateofTransaction: new Date(now.getTime() - seed.daysAgo * dayInMs),
+                paymentMethod: seed.paymentMethod,
+                status: seed.status,
+                discount: priced.discount,
+                totalPrice: priced.totalPrice,
+            },
+        });
+
+        await prisma.transactionItem.createMany({
+            data: priced.rows.map((row) => ({ ...row, transactionId: transaction.id })),
+        });
+    }
+
     // Summary
     const [
         businesses,
-        branches,
+        branchesCount,
         suppliersCount,
         categoriesCount,
         productsCount,
         productCategories,
         branchInventoryItems,
-        users,
+        usersCount,
+        offers,
+        offerBranches,
+        offerProducts,
+        transactions,
+        transactionItems,
+        completeTransactions,
+        voidTransactions,
+        refundedTransactions,
     ] = await Promise.all([
         prisma.business.count(),
         prisma.branch.count(),
@@ -341,17 +934,35 @@ async function main() {
         prisma.productCategory.count(),
         prisma.branchInventoryItem.count(),
         prisma.user.count(),
+        prisma.branchWideOffer.count(),
+        prisma.branchWideOfferBranch.count(),
+        prisma.branchWideOfferProduct.count(),
+        prisma.transaction.count(),
+        prisma.transactionItem.count(),
+        prisma.transaction.count({ where: { status: TransactionStatusType.COMPLETE } }),
+        prisma.transaction.count({ where: { status: TransactionStatusType.VOID } }),
+        prisma.transaction.count({ where: { status: TransactionStatusType.REFUNDED } }),
     ]);
 
     console.log("Seed complete:", {
         businesses,
-        branches,
+        branches: branchesCount,
         suppliers: suppliersCount,
         categories: categoriesCount,
         products: productsCount,
         productCategories,
         branchInventoryItems,
-        users,
+        users: usersCount,
+        offers,
+        offerBranches,
+        offerProducts,
+        transactions,
+        transactionItems,
+        transactionStatusBreakdown: {
+            complete: completeTransactions,
+            void: voidTransactions,
+            refunded: refundedTransactions,
+        },
     });
 }
 

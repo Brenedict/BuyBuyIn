@@ -58,10 +58,12 @@ export default function TextAreaInput({
                 className={`
                     block rounded-xl text-description! xl:text-medium! font-medium px-4 py-3 scroll-px-4 scroll-py-3 border border-slate-dark
                     bg-off-white w-full min-h-20 resize-none placeholder-slate-light  
-                    focus:outline-none focus:ring-1 focus:ring-slate-dark focus:border-slate-dark 
+                    transition-[box-shadow,border-color,background-color] duration-150
+                    focus:outline-none focus:ring-2 focus:ring-slate-dark/20 focus:border-slate-dark
+                    focus-visible:ring-crimson/30 focus-visible:border-crimson
                     ${errorStyle} 
                     ${disabledStyle} 
-                    ${className}
+                    ${className ?? ""}
                     `}
             ></textarea>
             <ErrorMessage error={error} />

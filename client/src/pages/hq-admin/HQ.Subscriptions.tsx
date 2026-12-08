@@ -1,6 +1,6 @@
 // General Import
 import { useMemo } from "react";
-import { Form } from "react-router";
+import { Form, Outlet } from "react-router";
 
 // Components
 import { Card } from "../../components/Card";
@@ -8,12 +8,12 @@ import { Text } from "../../components/Text";
 import { Button } from "../../components/Button";
 import Table from "../../components/Table";
 import SearchInput from "../../components/inputs/SearchInput";
+import { PageHeader } from "../../components/PageHeader";
 
 // Material UI Icons
 import AddIcon from "@mui/icons-material/Add";
 import FilterListIcon from "@mui/icons-material/FilterList";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import CancelIcon from "@mui/icons-material/Cancel";
 import StorefrontIcon from "@mui/icons-material/Storefront";
 
 // Utils
@@ -22,7 +22,6 @@ import { formatFullDate } from "../../utils/dateUtils";
 // Test Data
 import { HQ_SUBSCRIPTION, HQ_BRANCH_SUBSCRIPTIONS } from "../../TESTINGDATA/subscriptionsData";
 import type { BranchSubscription } from "../../TESTINGDATA/subscriptionsData";
-import { Outlet } from "react-router";
 
 // Hooks
 import { useFormSearchParams } from "../../hooks/useFormSearchParams";
@@ -43,32 +42,21 @@ interface StatCardProps {
 export default function HQ_SubscriptionDetails() {
     return (
         <Card isGlass={true} dropShadow={true} className="w-full">
-            <Card.Body className="flex flex-col gap-6">
-                <SubscriptionHeaderSection />
+            <Card.Body className="ui-stagger flex flex-col gap-6 py-6 px-10">
+                <PageHeader
+                    headerText="Subscription Details"
+                    descriptionText="Monitor and manage branch subscriptions."
+                />
                 <CurrentPlanSection />
 
-                <div className="flex gap-6 items-start">
+                <div className="flex items-start gap-6">
                     <BranchSubscriptionSection />
                     <BranchStatsSection />
                 </div>
             </Card.Body>
+
+            <Outlet />
         </Card>
-    );
-}
-
-function SubscriptionHeaderSection() {
-    return (
-        <div className="flex justify-between items-start">
-            <div className="flex flex-col gap-1">
-                <Text align="left" font="default" size="larger" variant="crimson" weight="extraBold">
-                    SUBSCRIPTION DETAILS
-                </Text>
-
-                <Text align="left" font="default" size="mediumBig" variant="slate-medium" weight="medium">
-                    Monitor and manage branch subscriptions
-                </Text>
-            </div>
-        </div>
     );
 }
 
@@ -78,7 +66,7 @@ function CurrentPlanSection() {
 
     return (
         <Card isGlass={false} dropShadow={false} className="w-full">
-            <Card.Body className="flex justify-between items-start">
+            <Card.Body className="flex items-start justify-between gap-6">
                 <div className="flex flex-col gap-2">
                     <Text align="left" font="default" size="bigger" variant="crimson" weight="medium">
                         HQ CURRENT PLAN
@@ -91,26 +79,26 @@ function CurrentPlanSection() {
                             {testPlan?.planName}
                         </Text>
 
-                        <div className="bg-crimson text-cream font-bold px-3 py-1 rounded-xl text-small-description">
+                        <div className="rounded-xl bg-crimson px-3 py-1 text-small-description font-bold text-cream">
                             {testPlan?.billingCycle}
                         </div>
                     </div>
                 </div>
 
                 <div className="flex flex-col gap-2 text-right">
-                    <div className="flex gap-8 justify-end">
+                    <div className="flex justify-end gap-8">
                         <Text variant="slate-light">Next Billing Date</Text>
                         <Text weight="bold">{formatFullDate(new Date(testPlan?.nextBillingDate))}</Text>
                     </div>
 
-                    <div className="flex gap-8 justify-end">
+                    <div className="flex justify-end gap-8">
                         <Text variant="slate-light">Payment Method</Text>
                         <Text weight="bold">{testPlan?.paymentMethod}</Text>
                     </div>
 
                     <a
                         href="#"
-                        className="border-none shadow-none bg-transparent p-0 text-larger-description font-larger text-crimson hover:underline mt-5 "
+                        className="mt-5 border-none bg-transparent p-0 text-larger-description font-larger text-crimson shadow-none hover:underline "
                     >
                         MANAGE BILLING
                     </a>
@@ -133,11 +121,11 @@ function BranchSubscriptionSection() {
     );
 
     return (
-        <Card dropShadow={false} className="w-[70%]">
+        <Card isGlass={false} dropShadow={false} className="w-[70%]">
             <Card.Header
                 toggleRightButton
                 rightButton={
-                    <Button size="normal" variant="main" leftIcon={AddIcon} className="border-none shadow-none">
+                    <Button size="medium" variant="main" leftIcon={AddIcon} className="border-none shadow-none">
                         Add Branch
                     </Button>
                 }
@@ -166,7 +154,7 @@ function BranchSubscriptionSection() {
                     variant="grey"
                     leftIcon={FilterListIcon}
                     className="h-full border-none shadow-none"
-                    size="normal"
+                    size="medium"
                 >
                     Filter Status
                 </Button>
@@ -206,10 +194,6 @@ function BranchSubscriptionSection() {
                     </Table.Row>
                 ))}
             </Table>
-            {
-                // Displays all global and page popups
-                <Outlet />
-            }
         </Card>
     );
 }
@@ -221,7 +205,7 @@ function BranchStatusBadge({ status }: BranchStatusProps) {
     };
 
     return (
-        <div className={`w-fit px-4 py-1 rounded-full font-bold text-small-description ${statusClass[status]}`}>
+        <div className={`w-fit rounded-full px-4 py-1 text-small-description font-bold ${statusClass[status]}`}>
             {status === "active" ? "Active" : "Inactive"}
         </div>
     );
@@ -238,7 +222,7 @@ function BranchStatsSection() {
     const inactiveBranches = totalBranches - activeBranches;
 
     return (
-        <div className="w-[30%] flex flex-col gap-4">
+        <div className="flex w-[30%] flex-col gap-4">
             <StatCard
                 icon={StorefrontIcon}
                 badgeIcon={CheckCircleIcon}
@@ -271,7 +255,7 @@ function StatCard({ icon: Icon, badgeIcon: BadgeIcon, badgeVariant, count, label
         <Card isGlass={false} dropShadow={false} className="relative">
             <Card.Body className="flex flex-col gap-2">
                 <div className="flex items-center justify-between">
-                    <div className="flex items-center justify-center w-10 h-10 rounded-full bg-cream">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-cream">
                         <Icon className="text-crimson" fontSize="medium" />
                     </div>
 
@@ -283,7 +267,7 @@ function StatCard({ icon: Icon, badgeIcon: BadgeIcon, badgeVariant, count, label
                 </div>
 
                 {BadgeIcon && badgeVariant && (
-                    <BadgeIcon className={`absolute top-2 right-2 ${badgeClass[badgeVariant]}`} fontSize="small" />
+                    <BadgeIcon className={`absolute right-2 top-2 ${badgeClass[badgeVariant]}`} fontSize="small" />
                 )}
 
                 <Text weight="extraBold" size="larger" variant="crimson">

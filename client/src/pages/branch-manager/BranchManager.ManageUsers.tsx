@@ -11,6 +11,7 @@ import SelectInput from "../../components/inputs/SelectInput";
 import { Button } from "../../components/Button";
 import Table from "../../components/Table";
 import Icon from "../../components/Icon";
+import { ActionButtons, EditManageButtons } from "../../components/partials/TablePartials";
 
 // Icons
 import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
@@ -18,9 +19,8 @@ import HowToRegOutlinedIcon from "@mui/icons-material/HowToRegOutlined";
 import PauseCircleOutlinedIcon from "@mui/icons-material/PauseCircleOutlined";
 import PersonOffOutlinedIcon from "@mui/icons-material/PersonOffOutlined";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
-import ManageAccountsOutlinedIcon from "@mui/icons-material/ManageAccountsOutlined";
-import DriveFileRenameOutlineOutlinedIcon from "@mui/icons-material/DriveFileRenameOutlineOutlined";
 import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
+import AddIcon from "@mui/icons-material/Add";
 
 // Hooks & Routes
 import useNavigatePage from "../../hooks/useNavigatePage";
@@ -120,7 +120,7 @@ function ControlsSection({ searchQuery, setSearchQuery, setStatusFilter, uniqueS
                         />
                     </div>
 
-                    <Button variant="main" size="medium" className="whitespace-nowrap" onClick={onAddUser}>
+                    <Button variant="main" size="medium" className="whitespace-nowrap" onClick={onAddUser} leftIcon={AddIcon}>
                         + Register User
                     </Button>
                 </div>
@@ -176,35 +176,24 @@ function EmployeeListSection({
                             <Table.Data text={user.branch?.location ?? "—"} />
                             <Table.Data text={user.accountStatus} />
                             <Table.Data>
-                                <div className="flex justify-center gap-2">
-                                    <Button
-                                        variant="secondary"
-                                        size="small"
-                                        leftIcon={DriveFileRenameOutlineOutlinedIcon}
-                                        className="rounded-3xl! px-4!"
-                                        onClick={handleEdit(user.id)}
-                                    >
-                                        Edit
-                                    </Button>
-                                    <Button
-                                        variant="secondary"
-                                        size="small"
-                                        leftIcon={ManageAccountsOutlinedIcon}
-                                        className="rounded-3xl! px-4!"
-                                        onClick={handleManage(user.id)}
-                                    >
-                                        Manage
-                                    </Button>
+                                <div className="flex items-center justify-center gap-2">
+                                    <EditManageButtons
+                                        id={user.id}
+                                        handleEdit={(id) => handleEdit(Number(id))}
+                                        handleManage={(id) => handleManage(Number(id))}
+                                    />
                                     {canResendVerification(user) && (
-                                        <Button
-                                            variant="main"
-                                            size="small"
-                                            leftIcon={SendOutlinedIcon}
-                                            className="rounded-3xl! px-4!"
-                                            onClick={handleResendVerification(user.id)}
-                                        >
-                                            Resend Verification
-                                        </Button>
+                                        <ActionButtons
+                                            id={user.id}
+                                            actions={[
+                                                {
+                                                    text: "Resend Verification",
+                                                    variant: "main",
+                                                    leftIcon: SendOutlinedIcon,
+                                                    handleClick: (id) => handleResendVerification(Number(id)),
+                                                },
+                                            ]}
+                                        />
                                     )}
                                 </div>
                             </Table.Data>
@@ -245,37 +234,32 @@ export default function BranchManager_ManageUsers() {
     });
 
     return (
-        <main className="flex flex-col w-full">
-            <Card>
-                <Card.Body className="py-6 px-10 flex flex-col gap-6">
-                    <PageHeader
-                        headerText="MANAGE USERS"
-                        descriptionText="Register user and give roles and permission"
-                    />
+        <Card className="w-full">
+            <Card.Body className="flex flex-col gap-6 py-6 px-10">
+                <PageHeader
+                    headerText="Manage Users"
+                    descriptionText="Register users and manage roles and permissions."
+                />
 
-                    <StatCardsSection users={cashiers} />
+                <StatCardsSection users={cashiers} />
 
-                    <ControlsSection
-                        searchQuery={searchQuery}
-                        setSearchQuery={setSearchQuery}
-                        setStatusFilter={setStatusFilter}
-                        uniqueStatuses={uniqueStatuses}
-                        onAddUser={handleAddUser}
-                    />
+                <ControlsSection
+                    searchQuery={searchQuery}
+                    setSearchQuery={setSearchQuery}
+                    setStatusFilter={setStatusFilter}
+                    uniqueStatuses={uniqueStatuses}
+                    onAddUser={handleAddUser}
+                />
 
-                    <EmployeeListSection
-                        users={filteredUsers}
-                        handleEdit={handleEditUser}
-                        handleManage={handleManageUser}
-                        handleResendVerification={handleResendVerificationUser}
-                    />
-                </Card.Body>
-            </Card>
+                <EmployeeListSection
+                    users={filteredUsers}
+                    handleEdit={handleEditUser}
+                    handleManage={handleManageUser}
+                    handleResendVerification={handleResendVerificationUser}
+                />
+            </Card.Body>
 
-            {
-                // Displays all global and page popups
-                <Outlet />
-            }
-        </main>
+            <Outlet />
+        </Card>
     );
 }

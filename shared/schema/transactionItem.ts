@@ -8,7 +8,7 @@ export const TransactionItemSchema = z
         productId: z.number().int().positive().optional(),
         branchWideOfferId: z.number().int().positive().optional(),
         quantity: z.number().int().positive(),
-        currentPrice: z.number().nonnegative(),
+        currentPrice: z.number().nonnegative().optional(),
         isBundle: z.boolean().default(false),
     })
     .refine(

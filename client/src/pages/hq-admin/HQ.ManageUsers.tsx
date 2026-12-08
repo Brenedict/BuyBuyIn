@@ -232,8 +232,14 @@ function BranchesSection({
                 </div>
             </Card.Body>
 
-            <Card.Body className="flex flex-col gap-4 pb-6 px-10">
-                <Table pagination={{ maxItems: 3 }} rounded={true} bordered={true}>
+            <Card.Body removePadding bordered={false}>
+                <Table
+                    pagination={{ maxItems: 3 }}
+                    bordered={false}
+                    rounded={false}
+                    shadow={false}
+                    className="rounded-b-2xl"
+                >
                     <Table.Row borderedBottom>
                         <Table.Header text="Branch ID" />
                         <Table.Header text="Location" />
@@ -325,8 +331,14 @@ function BranchManagersSection({
                 </div>
             </Card.Body>
 
-            <Card.Body className="flex flex-col gap-4 pb-6 px-10">
-                <Table pagination={{ maxItems: 5 }} rounded={true} bordered={true}>
+            <Card.Body removePadding bordered={false}>
+                <Table
+                    pagination={{ maxItems: 5 }}
+                    bordered={false}
+                    rounded={false}
+                    shadow={false}
+                    className="rounded-b-2xl"
+                >
                     <Table.Row borderedBottom>
                         <Table.Header text="User ID" />
                         <Table.Header text="Location" />

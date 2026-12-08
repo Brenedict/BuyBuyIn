@@ -89,13 +89,15 @@ export function BranchManager_Dashboard() {
                 </div>
 
                 <Card isGlass={false}>
-                    <Card.Body className="flex flex-col gap-4 py-6 px-10">
+                    <Card.Body>
                         <Text variant="crimson" size="bigger" weight="extraBold">
                             Recent Transactions
                         </Text>
+                    </Card.Body>
 
+                    <Card.Body removePadding bordered={false}>
                         <Table
-                            bordered
+                            bordered={false}
                             pagination={{
                                 bgVariant: "cream-muted",
                                 borderVariant: "brown",
@@ -106,8 +108,9 @@ export function BranchManager_Dashboard() {
                                 textWeight: "medium",
                             }}
                             pageKey="transaction_page"
-                            rounded
+                            rounded={false}
                             shadow
+                            className="rounded-b-2xl"
                         >
                             <Table.Row borderedBottom>
                                 <Table.Header text="Transaction ID" />
@@ -168,6 +171,7 @@ export function BranchManager_Dashboard() {
                             pageKey="employee_page"
                             rounded={false}
                             shadow
+                            className="rounded-b-2xl"
                         >
                             <Table.Row borderedBottom>
                                 <Table.Header text="User ID" />

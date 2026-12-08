@@ -17,6 +17,9 @@ export const ROUTES = {
             transactionsEdit: (id?: string) => (id ? `${base}/transactions/${id}/edit` : `${base}/transactions/edit`),
             pointOfSale: `${base}/point-of-sale`,
             xRead: `${base}/x-read`,
+            xReadView: (receiptNo: string) => `${base}/x-read/${encodeURIComponent(receiptNo)}/view`,
+            xReadEndShift: `${base}/x-read/end-shift`,
+            xReadPrint: `${base}/x-read/print`,
         };
     })(),
 

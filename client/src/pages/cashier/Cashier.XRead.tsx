@@ -7,10 +7,16 @@ import SearchInput from "../../components/inputs/SearchInput";
 import SelectInput from "../../components/inputs/SelectInput";
 import Table from "../../components/Table";
 
+// Hooks
+import useNavigatePage from "../../hooks/useNavigatePage";
+
+// Routes
+import { ROUTES } from "../../routes/Routes";
+
 //Mock Data
 import { TABLE_XREAD } from "../../TESTINGDATA/xreadData";
 
-function Date_Section() {
+function Date_Section({ onPrint }: { onPrint: () => void }) {
     const gap = "gap-[0.8rem]";
     const margin = "m-[1rem]";
     const paymentMethods = { option1: "Cash", option2: "Card", option3: "E-Cash" };
@@ -60,7 +66,7 @@ function Date_Section() {
                                 defaultValue={paymentMethods.option1}
                             ></SelectInput>
                         </div>
-                        <Button size="medium" className="self-end">
+                        <Button size="medium" className="self-end" onClick={onPrint}>
                             Print
                         </Button>
                     </div>
@@ -70,7 +76,7 @@ function Date_Section() {
     );
 }
 
-function XREAD_Table() {
+function XREAD_Table({ onView }: { onView: (receiptNo: string) => void }) {
     return (
         <Card>
             <Card.Header>
@@ -101,16 +107,26 @@ function XREAD_Table() {
                         <Table.Header text="Reference No." />
                         <Table.Header text="Payment Method" />
                         <Table.Header text="Amount" />
+                        <Table.Header text="Action" />
                     </Table.Row>
-                    {TABLE_XREAD.map((entry, index) => (
-                        <Table.Row key={index}>
+                    {TABLE_XREAD.map((entry) => (
+                        <Table.Row key={entry.receiptNo}>
                             <Table.Data text={entry.date} />
                             <Table.Data text={entry.time} />
                             <Table.Data text={entry.receiptNo} />
                             <Table.Data text={entry.refNo} />
                             <Table.Data text={entry.paymentMethod} />
-
                             <Table.Data text={"₱ " + entry.amount} />
+                            <Table.Data>
+                                <Button
+                                    type="button"
+                                    variant="secondary"
+                                    size="small"
+                                    onClick={() => onView(entry.receiptNo)}
+                                >
+                                    View
+                                </Button>
+                            </Table.Data>
                         </Table.Row>
                     ))}
                 </Table>
@@ -120,6 +136,8 @@ function XREAD_Table() {
 }
 
 export function Cashier_XRead() {
+    const navigate = useNavigatePage();
+
     return (
         <Card>
             <Card.Body className="flex flex-col gap-6">
@@ -127,14 +145,19 @@ export function Cashier_XRead() {
                     <Text size="bigger" variant="crimson" weight="bold">
                         X-Read
                     </Text>
-                    <Button variant="main" size="medium">
+                    <Button
+                        type="button"
+                        variant="main"
+                        size="medium"
+                        onClick={() => navigate(ROUTES.CASHIER.xReadEndShift)}
+                    >
                         End Shift
                     </Button>
                 </div>
             </Card.Body>
             <Card.Body className="flex flex-col gap-[2.7rem]">
-                <Date_Section></Date_Section>
-                <XREAD_Table></XREAD_Table>
+                <Date_Section onPrint={() => navigate(ROUTES.CASHIER.xReadPrint)} />
+                <XREAD_Table onView={(receiptNo) => navigate(ROUTES.CASHIER.xReadView(receiptNo))} />
             </Card.Body>
 
             {

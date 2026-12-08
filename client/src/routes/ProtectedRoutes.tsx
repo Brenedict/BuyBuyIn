@@ -101,6 +101,11 @@ import Cashier_Dashboard from "../pages/cashier/Cashier.Dashboard";
 import Cashier_PointOfSale from "../pages/cashier/Cashier.PointOfSale";
 import Cashier_Transactions from "../pages/cashier/Cashier.Transactions";
 import Cashier_XRead from "../pages/cashier/Cashier.XRead";
+import {
+    XReadEndShiftPopup,
+    XReadPrintPopup,
+    XReadViewPopup,
+} from "../components/popups/cashier/XReadPopups";
 
 // HQ Admin Pages and Popups
 import HQ_BranchWideOffers from "../pages/hq-admin/HQ.BranchWideOffers";
@@ -298,7 +303,12 @@ export const protectedRoutes: RouteObject[] = [
                             {
                                 path: ROUTES.CASHIER.xRead,
                                 element: <Cashier_XRead />,
-                                children: [...globalPopups],
+                                children: [
+                                    { path: ":receiptNo/view", element: <XReadViewPopup /> },
+                                    { path: "end-shift", element: <XReadEndShiftPopup /> },
+                                    { path: "print", element: <XReadPrintPopup /> },
+                                    ...globalPopups,
+                                ],
                             },
                         ],
                     },

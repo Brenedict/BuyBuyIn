@@ -18,6 +18,12 @@ import { AnalyticsCard, PerformanceCard, SalesOverviewCard } from "../../compone
 import { useFormSearchParams } from "../../hooks/useFormSearchParams";
 import { formatShortDate } from "../../utils/dateUtils";
 
+// Hooks
+import useNavigatePage from "../../hooks/useNavigatePage";
+
+// Routes & Utils
+import { ROUTES } from "../../routes/Routes";
+
 // Material UI Icons
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import { Outlet } from "react-router";
@@ -42,8 +48,9 @@ export function BranchManager_Dashboard() {
         };
     });
 
+    const navigate = useNavigatePage();
     const handleView = (id: string | number) => () => {
-        alert(`View: ${id}`);
+        navigate(ROUTES.BRANCH_MANAGER.dashboardTransactionView(String(id)));
     };
 
     return (
@@ -113,9 +120,9 @@ export function BranchManager_Dashboard() {
                                 <Table.Header text="Payment Method" />
                                 <Table.Header text="Action" />
                             </Table.Row>
-                            {TABLE_TRANSACTIONS.map((transaction, index) => (
-                                <Table.Row key={index}>
-                                    <Table.Data text={transaction.branchId} wrapWords />
+                            {TABLE_TRANSACTIONS.map((transaction) => (
+                                <Table.Row key={transaction.id}>
+                                    <Table.Data text={transaction.id} wrapWords />
                                     <Table.Data text={transaction.cashierId} wrapWords />
                                     <Table.Data text={NumberFormat(transaction.quantity)} />
                                     <Table.Data text={NumberFormat(transaction.price, "₱")} />
@@ -124,7 +131,7 @@ export function BranchManager_Dashboard() {
 
                                     <Table.Data>
                                         <ActionButtons
-                                            id={index}
+                                            id={transaction.id}
                                             actions={[
                                                 {
                                                     text: "View",

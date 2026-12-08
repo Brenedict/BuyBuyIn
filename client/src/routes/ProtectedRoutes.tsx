@@ -81,6 +81,7 @@ import {
     InventoryItemDeletePopup,
     InventoryItemAddPopup,
 } from "../components/popups/branch-manager/InventoryPopups";
+import { BranchManagerTransactionPopup } from "../components/popups/branch-manager/TransactionPopup";
 import { CashierAddEditPopup, CashierDeletePopup } from "../components/popups/branch-manager/CashierAccountsPopups";
 
 // Cashier Pages
@@ -162,7 +163,13 @@ export const protectedRoutes: RouteObject[] = [
                             {
                                 path: ROUTES.BRANCH_MANAGER.dashboard,
                                 element: <BranchManager_Dashboard />,
-                                children: [...globalPopups],
+                                children: [
+                                    {
+                                        path: "transactions/:transactionId/view",
+                                        element: <BranchManagerTransactionPopup returnTo={ROUTES.BRANCH_MANAGER.dashboard} />,
+                                    },
+                                    ...globalPopups,
+                                ],
                             },
                             {
                                 path: ROUTES.BRANCH_MANAGER.inventory,
@@ -244,7 +251,17 @@ export const protectedRoutes: RouteObject[] = [
                             {
                                 path: ROUTES.BRANCH_MANAGER.transactions,
                                 element: <BranchManager_Transactions />,
-                                children: [...globalPopups],
+                                children: [
+                                    {
+                                        path: ":transactionId/view",
+                                        element: (
+                                            <BranchManagerTransactionPopup
+                                                returnTo={ROUTES.BRANCH_MANAGER.transactions}
+                                            />
+                                        ),
+                                    },
+                                    ...globalPopups,
+                                ],
                             },
                         ],
                     },

@@ -14,11 +14,13 @@ type PopUpSize = "sm" | "md" | "lg";
 
 type PopUpProps = {
     className?: string;
+    bodyClassName?: string;
     title?: string;
     subtitle?: ReactNode;
     children?: ReactNode;
     size?: PopUpSize;
     handleCloseProp?: () => void;
+    fill?: boolean;
 };
 
 const PopUpWidthClasses: Record<PopUpSize, string> = {
@@ -29,11 +31,13 @@ const PopUpWidthClasses: Record<PopUpSize, string> = {
 
 export function PopUp({
     className,
+    bodyClassName,
     title = "Add a title",
     subtitle,
     children = "Insert Body",
     size = "md",
     handleCloseProp,
+    fill = false,
 }: PopUpProps) {
     // Used for redirecting
     const navigate = useNavigatePage();
@@ -152,9 +156,9 @@ export function PopUp({
                 onPointerDown={handleOnPress}
                 onClick={(e) => e.stopPropagation()}
             >
-                <Card className="bg-off-white">
+                <Card className={`bg-off-white ${fill ? "flex h-full flex-col" : ""}`}>
                     <Card.Header
-                        className="bg-crimson"
+                        className={`bg-crimson ${fill ? "shrink-0" : ""}`}
                         toggleRightButton
                         rightButton={
                             <div className="flex justify-center items-center">
@@ -182,7 +186,11 @@ export function PopUp({
                             )}
                         </div>
                     </Card.Header>
-                    <Card.Body className="bg-off-white">{children}</Card.Body>
+                    <Card.Body
+                        className={`${bodyClassName ?? "bg-off-white"} ${fill ? "min-h-0 flex-1" : ""}`}
+                    >
+                        {children}
+                    </Card.Body>
                 </Card>
             </div>
         </div>,

@@ -38,6 +38,8 @@ export const ROUTES = {
             manageUsersDeleteCashier: (id?: string) => `${base}/manage-users/cashier/${id}/delete`,
             branchOffers: `${base}/branch-offers`,
             transactions: `${base}/transactions`,
+            dashboardTransactionView: (id?: string) => `${base}/dashboard/transactions/${id}/view`,
+            transactionView: (id?: string) => `${base}/transactions/${id}/view`,
         };
     })(),
 

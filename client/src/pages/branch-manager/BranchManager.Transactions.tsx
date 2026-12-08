@@ -15,7 +15,13 @@ import Icon from "../../components/Icon";
 // Mock Data
 import { SAMPLE_TRANSACTIONS } from "../../TESTINGDATA/manageTransactionsData";
 
-// Icons
+// Hooks
+import useNavigatePage from "../../hooks/useNavigatePage";
+
+// Routes & Utils
+import { ROUTES } from "../../routes/Routes";
+
+// Material UI Icons
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import PointOfSaleOutlinedIcon from "@mui/icons-material/PointOfSaleOutlined";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
@@ -189,13 +195,10 @@ function ControlsSection({
 // Transaction List
 interface TransactionListProps {
     transactions: typeof SAMPLE_TRANSACTIONS;
+    onView: (id: string) => void;
 }
 
-function TransactionListSection({ transactions }: TransactionListProps) {
-    const handleView = (id: string) => {
-        console.log(`View transaction: ${id}`);
-    };
-
+function TransactionListSection({ transactions, onView }: TransactionListProps) {
     return (
         <Card isGlass={false}>
             <Card.Body>
@@ -238,7 +241,7 @@ function TransactionListSection({ transactions }: TransactionListProps) {
                                         variant="secondary"
                                         size="small"
                                         className="rounded-3xl! px-4!"
-                                        onClick={() => handleView(txn.id)}
+                                        onClick={() => onView(txn.id)}
                                         leftIcon={VisibilityOutlinedIcon}
                                     >
                                         View
@@ -255,10 +258,12 @@ function TransactionListSection({ transactions }: TransactionListProps) {
 
 // MAIN COMPONENT
 export default function BranchManager_Transactions() {
+    const navigate = useNavigatePage();
     const [searchQuery, setSearchQuery] = useState("");
     const [timeframeFilter, setTimeframeFilter] = useState("Today");
     const [paymentFilter, setPaymentFilter] = useState("All Methods");
     const [quantityFilter, setQuantityFilter] = useState("All Quantities");
+    const handleView = (id: string) => navigate(ROUTES.BRANCH_MANAGER.transactionView(id));
 
     // filtering logic
     const filteredTransactions = SAMPLE_TRANSACTIONS.filter((txn) => {
@@ -303,7 +308,7 @@ export default function BranchManager_Transactions() {
                         setQuantityFilter={setQuantityFilter}
                     />
 
-                    <TransactionListSection transactions={filteredTransactions} />
+                    <TransactionListSection transactions={filteredTransactions} onView={handleView} />
                 </Card.Body>
             </Card>
 

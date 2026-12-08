@@ -9,14 +9,23 @@ import GeneralInput from "../../components/inputs/GeneralInput";
 import { Button } from "../../components/Button";
 import { LoginNotifPopup } from "../../components/popups/global/AccountPopups";
 import { AppBackground } from "../../components/AppBackground";
+import { Text } from "../../components/Text";
+
+import introWordmarkSvg from "../../assets/buybuyin-wordmark-intro.svg?raw";
 
 type IntroPhase = "intro" | "settle" | "done";
 
-const TAGLINE = 'Where every "buy" is accounted for and every "bye" is a happy customer.';
-const INTRO_HOLD_MS = 11000;
+const TAGLINE = "A Centralized Point of Sale Management System";
+const INTRO_HOLD_MS = 8000;
 const SETTLE_MS = 1100;
-const TYPE_START_MS = 900;
+const TYPE_START_MS = 1500;
 const TYPE_INTERVAL_MS = 45;
+
+const INTRO_LOGO = (
+    <div className="login-intro-brand w-[min(34rem,82vw)]">
+        <div className="login-intro-wordmark" dangerouslySetInnerHTML={{ __html: introWordmarkSvg }} />
+    </div>
+);
 
 // MAIN COMPONENT
 export function Login() {
@@ -95,13 +104,17 @@ export function Login() {
             <AppBackground />
 
             {introVisible && (
-                <div className={`login-intro ${introPhase === "settle" ? "login-intro--settle" : ""}`} aria-hidden="true">
+                <div
+                    className={`login-intro ${introPhase === "settle" ? "login-intro--settle" : ""}`}
+                    aria-hidden="true"
+                >
+                    <div className="login-intro-curtain" />
                     <div className="login-intro-wordmark-wrap">
-                        <BuyBuyInWordmark className="login-intro-wordmark w-[min(34rem,82vw)]" />
-                        <p className="login-intro-tag">
+                        {INTRO_LOGO}
+                        <Text className="login-intro-tag italic" size="medium" weight="bold" variant="slate-medium">
                             <span>{typedTagline}</span>
                             {showCaret && <span className="login-type-caret" aria-hidden="true" />}
-                        </p>
+                        </Text>
                     </div>
                 </div>
             )}

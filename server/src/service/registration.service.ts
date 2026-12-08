@@ -210,8 +210,15 @@ export default {
         const data: { branchId?: number | null; businessId?: number | null } = {};
 
         if (branchId !== undefined) {
+            if (branchId === null) {
+                throw new HttpError(400, "Manager must be assigned to a branch in your business");
+            }
+            const resolvedBusinessId = await this.resolveBranchBusiness(branchId);
+            if (requestorBusinessId !== undefined && requestorBusinessId !== null && resolvedBusinessId !== requestorBusinessId) {
+                throw new HttpError(400, "Branch does not belong to your business");
+            }
             data.branchId = branchId;
-            data.businessId = branchId === null ? null : ((await this.resolveBranchBusiness(branchId)) ?? null);
+            data.businessId = resolvedBusinessId;
         }
 
         return UserModel.updateUser(userId, { ...fields, ...data });

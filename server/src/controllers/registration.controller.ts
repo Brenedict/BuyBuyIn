@@ -202,6 +202,11 @@ export default {
         requireAccessLevel("HQADMIN", "exclusive"),
         validateSchema("body", AccountRegistrationSchema),
         async (req: Request, res: Response) => {
+            const requestor = req.user as User;
+            if (!requestor.businessId) {
+                return res.status(400).json({ message: "HQ admin is not attached to a business." });
+            }
+
             // Payload from the request
             const accountDataPayload: AccountRegistrationSchemaType = req.body;
 
@@ -211,21 +216,35 @@ export default {
                 return res.status(400).json({ message: "Email already registered" });
             }
 
+            // Force manager to be in the requestor's business and validate branch belongs to it
+            const enforcedPayload: AccountRegistrationSchemaType = {
+                ...accountDataPayload,
+                businessId: requestor.businessId,
+            };
+            if (enforcedPayload.branchId) {
+                const resolvedBusinessId = await RegistrationService.resolveBranchBusiness(enforcedPayload.branchId);
+                if (resolvedBusinessId !== requestor.businessId) {
+                    return res.status(400).json({ message: "Branch does not belong to your business" });
+                }
+            } else {
+                return res.status(400).json({ message: "Branch is required" });
+            }
+
             // Result of the service response
-            const user = await RegistrationService.createNewAccount(accountDataPayload, RoleType.BRANCHMANAGER);
+            const user = await RegistrationService.createNewAccount(enforcedPayload, RoleType.BRANCHMANAGER);
 
             if (!!user) {
                 // Generates hashed token for reset password URL query (e.g. /reset-password?token=209NF903H)
                 const hashedToken = HashUtil.generateRandomHashedToken();
 
-                const emailSent = await EmailService.sendRegistrationConfirmationEmal(
+                await EmailService.sendRegistrationConfirmationEmal(
                     RoleType.BRANCHMANAGER,
                     hashedToken,
                     user.fullName as string,
                     user.email
                 );
 
-                const result = await RegistrationService.registerResetToken(
+                await RegistrationService.registerResetToken(
                     user.id,
                     hashedToken,
                     process.env.SMTP_ACCOUNT_REGISTRATION_EXPIRATION || FALLBACK_REGISTRATION_TOKEN_EXPIRATION
@@ -405,9 +424,11 @@ export default {
             const branchId = parseEntityId(req.params.branchId, "Branch not found");
             const payload = req.body as BranchEntityUpdateSchemaType;
 
+            const existing = await RegistrationService.getBranchById(branchId);
+            if (!existing) return res.status(404).json({ message: "Branch not found" });
+            RegistrationService.assertSameBusiness(existing.businessId, requestor.businessId);
+
             await RegistrationService.updateBranchEntity(branchId, payload);
-            const updated = await RegistrationService.getBranchById(branchId);
-            RegistrationService.assertSameBusiness(updated?.businessId, requestor.businessId);
 
             return res.json({ message: "Branch updated" });
         },

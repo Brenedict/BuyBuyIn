@@ -136,7 +136,7 @@ function StatCardsSection({
     const totalBranches = branches.length;
     const totalManagers = managers.length;
     const totalAccountLimits = branches.reduce((sum, branch) => sum + branch.accountLimit, 0);
-    const activeManagers = managers.length;
+    const activeManagers = managers.filter((manager) => manager.accountStatus === AccountStatusType.ACTIVE).length;
 
     const StatCard = ({ title, value, icon, iconColor }: any) => (
         <Card isGlass={false} className="flex-1 min-w-[230px]">

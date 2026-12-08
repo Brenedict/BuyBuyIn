@@ -14,6 +14,7 @@ import Forbidden from "../pages/shared/Forbidden";
 
 // API Services
 import { primaryAuthLoader, homeRedirectLoader } from "../api/authService";
+import { getBranchManagerDashboard, getHqAdminDashboard } from "../api/dashboardService";
 import {
     createProduct,
     deleteProduct,
@@ -193,6 +194,7 @@ export const protectedRoutes: RouteObject[] = [
                             {
                                 path: ROUTES.BRANCH_MANAGER.dashboard,
                                 element: <BranchManager_Dashboard />,
+                                loader: getBranchManagerDashboard,
                                 children: [...globalPopups],
                             },
                             {
@@ -355,6 +357,7 @@ export const protectedRoutes: RouteObject[] = [
                             {
                                 path: ROUTES.HQ_ADMIN.dashboard,
                                 element: <HQ_Dashboard />,
+                                loader: getHqAdminDashboard,
                                 children: [...globalPopups],
                             },
                             {

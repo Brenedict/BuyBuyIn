@@ -29,7 +29,7 @@ interface SalesOverviewCardProps {
     title?: string;
     labels: string[];
     data: number[];
-    color?: ChartColorName;
+    color?: ChartColorName | ChartColorName[];
 }
 
 interface PerformanceCardProps {
@@ -42,7 +42,7 @@ interface InterBranchPerformanceCardProps {
     title?: string;
     labels: string[];
     data: number[];
-    color?: ChartColorName;
+    color?: ChartColorName | ChartColorName[];
 }
 
 interface BranchLegendCardProps {

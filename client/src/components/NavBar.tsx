@@ -172,7 +172,7 @@ export function NavBar({ role }: NavBarProps) {
     }, []);
 
     const handleLogout = async () => {
-        navigate(logoutPath);
+        navigate(logoutPath, true);
     };
 
     return (

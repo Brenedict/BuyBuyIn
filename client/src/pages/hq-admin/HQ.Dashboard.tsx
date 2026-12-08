@@ -111,6 +111,7 @@ export function HQ_Dashboard() {
                             title="Sales Overview"
                             labels={data.salesOverview.labels}
                             data={data.salesOverview.data}
+                            color={branchLegend.map((branch) => branch.color)}
                         />
                         <PerformanceCard
                             title="Performance"
@@ -124,6 +125,7 @@ export function HQ_Dashboard() {
                             title="Inter-branch Performance"
                             labels={data.interBranchPerformance.labels}
                             data={data.interBranchPerformance.data}
+                            color={branchLegend.map((branch) => branch.color)}
                         />
                     </div>
                 </div>

@@ -9,6 +9,8 @@ import { ROUTES } from "./Routes";
 
 const PROTECTED_ROOT = "/";
 
+const WELCOME_FLAG_KEY = "buybuyin:welcome";
+
 export const loginAction = async ({ request }: ActionFunctionArgs) => {
     const formData = await request.formData();
     const result = LoginSchema.safeParse(formData);
@@ -30,6 +32,9 @@ export const loginAction = async ({ request }: ActionFunctionArgs) => {
         const payload = (await res.json().catch(() => null)) as { accessToken?: string } | null;
         if (payload?.accessToken) {
             InMemoryStore.setAccessToken(payload.accessToken);
+            if (typeof window !== "undefined") {
+                sessionStorage.setItem(WELCOME_FLAG_KEY, "1");
+            }
             return redirect(PROTECTED_ROOT);
         }
     }

@@ -1002,3 +1002,135 @@
         transform: translateY(-2px);
     }
 }
+
+/* Post-login welcome overlay */
+@layer components {
+    .welcome-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding-top: 7rem;
+        pointer-events: none;
+        background: radial-gradient(ellipse at 50% 0%, rgba(254, 252, 237, 0.35) 0%, rgba(68, 45, 29, 0.08) 100%);
+        animation: welcome-overlay-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .welcome-overlay--leave {
+        animation: welcome-overlay-out 320ms cubic-bezier(0.4, 0, 0.2, 1) both;
+        pointer-events: none;
+    }
+
+    .welcome-card {
+        position: relative;
+        min-width: min(28rem, calc(100vw - 3rem));
+        padding: 1.5rem 2rem 1.25rem;
+        border-radius: 1rem;
+        background: linear-gradient(135deg, rgba(254, 252, 237, 0.96) 0%, rgba(244, 237, 229, 0.96) 100%);
+        border: 1px solid rgba(200, 58, 36, 0.18);
+        box-shadow:
+            0 20px 48px rgba(68, 45, 29, 0.16),
+            0 2px 0 rgba(200, 58, 36, 0.12) inset;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        text-align: center;
+        pointer-events: auto;
+        cursor: pointer;
+        animation: welcome-card-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .welcome-overlay--leave .welcome-card {
+        animation: welcome-card-out 280ms cubic-bezier(0.4, 0, 0.2, 1) both;
+    }
+
+    .welcome-eyebrow {
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        margin-bottom: 0.5rem;
+    }
+
+    .welcome-title {
+        line-height: 1.15;
+        margin: 0;
+    }
+
+    .welcome-name {
+        color: #c83a24;
+    }
+
+    .welcome-role {
+        margin-top: 0.55rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .welcome-bar {
+        margin: 1rem auto 0;
+        width: min(12rem, 60%);
+        height: 3px;
+        border-radius: 999px;
+        background: rgba(200, 58, 36, 0.12);
+        overflow: hidden;
+    }
+
+    .welcome-bar-fill {
+        display: block;
+        height: 100%;
+        width: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #c83a24 0%, #712f21 100%);
+        transform-origin: left;
+        animation: welcome-bar-run 2000ms linear both;
+    }
+}
+
+@keyframes welcome-overlay-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes welcome-overlay-out {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes welcome-card-in {
+    from {
+        opacity: 0;
+        transform: translateY(-14px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes welcome-card-out {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.98);
+    }
+}
+
+@keyframes welcome-bar-run {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}

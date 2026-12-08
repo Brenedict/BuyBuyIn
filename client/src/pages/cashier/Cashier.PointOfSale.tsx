@@ -1,13 +1,12 @@
 // General Imports
 import { Outlet } from "react-router";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 // Components
 import { Card } from "../../components/Card";
 import { Text } from "../../components/Text";
 import { Button } from "../../components/Button";
 import Table from "../../components/Table";
-import Icon from "../../components/Icon";
 import useNavigatePage from "../../hooks/useNavigatePage";
 import type { BranchInventoryProduct } from "@buybuyin/shared/schema/branchInventory";
 import { createPosTransaction, searchPosInventory } from "../../api/posService";
@@ -18,9 +17,7 @@ import {
     type SuspendedPosSale,
 } from "../../context/PosContext";
 
-// Material UI Icons
-import AccountCircleIcon from "@mui/icons-material/AccountCircle";
-import { AccessTime, Add, CalendarMonth, Remove } from "@mui/icons-material";
+import { Add, Remove } from "@mui/icons-material";
 
 type PaymentMethod = "CASH" | "ECASH" | "CARD";
 
@@ -119,16 +116,12 @@ function SideBar({ isRetail, onToggleRetail }: { isRetail: boolean; onToggleReta
             <Button variant="grey" size="medium">
                 CASHOUT
             </Button>
-            <Button variant="main" size="medium">
-                SUBTOTAL
-            </Button>
         </nav>
     );
 }
 export function Cashier_PointOfSale() {
     //TODO: Temporary search workaround to be changed once pop ups are approved
     const navigate = useNavigatePage();
-    const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString());
     const [isRetail, setIsRetail] = useState(true);
     const [cart, setCart] = useState<PosCartLine[]>([]);
     const [quantityProduct, setQuantityProduct] = useState<BranchInventoryProduct | null>(null);
@@ -138,20 +131,6 @@ export function Cashier_PointOfSale() {
     const [checkoutError, setCheckoutError] = useState("");
     const [lastTransactionId, setLastTransactionId] = useState<number | null>(null);
 
-    useEffect(() => {
-        const timer = setInterval(() => {
-            setCurrentTime(new Date().toLocaleTimeString());
-        }, 1000);
-
-        // Clean up the timer when the component unmounts
-        return () => clearInterval(timer);
-    }, []);
-
-    const date = new Date();
-    const current = date.toDateString();
-
-    const terminalNumber: number = 1;
-    const cashierNum: number = 1;
     const getPrice = (product: BranchInventoryProduct) => (isRetail ? product.shelfPrice : product.basePrice);
     const itemCount = cart.reduce((total, line) => total + line.quantity, 0);
     const subtotal = cart.reduce((total, line) => total + getPrice(line.product) * line.quantity, 0);
@@ -298,7 +277,7 @@ export function Cashier_PointOfSale() {
         navigate(`payment/${paymentMethod.toLowerCase()}`);
     };
 
-    const buttonSize = "min-w-[125px] flex-1";
+    const buttonSize = "min-w-[100px] flex-1";
     const spacing = "p-2 gap-3 m-2";
 
     return (
@@ -321,234 +300,197 @@ export function Cashier_PointOfSale() {
                 voidCurrentSale,
             }}
         >
-            <div className="flex flex-col h-full">
-                <section className={`flex flex-col h-full ${spacing}`}>
-                    {/* top section */}
-                    <div className="flex flex-row justify-end w-full">
-                        <div className="flex flex-row">
-                            <Icon icon={AccountCircleIcon} size="large" variant="cream" />
-                            <Text size="bigger" variant="cream" weight="extraBold">
-                                Cashier {cashierNum}
-                            </Text>
-                        </div>
-                    </div>
-
-                    {/* calendar and time */}
-                    <div className={`flex flex-col h-full mt-3 relative`}>
-                        <div className="flex flex-row gap-7 items-center justify-center">
-                            <Text size="big" variant="crimson" weight="bold">
-                                Cashier POS
-                            </Text>
-                            <div className="flex flex-row">
-                                <Icon icon={CalendarMonth} size="bigger" variant="crimson"></Icon>
-                                {/*TODO make the date and time actually track current date and time*/}
-                                <Text size="big" variant="crimson" weight="bold">
-                                    {current}
-                                </Text>
-                            </div>
-
-                            <div className="flex flex-row">
-                                <Icon icon={AccessTime} size="bigger" variant="crimson"></Icon>
-                                <Text size="big" variant="crimson" weight="bold">
-                                    {currentTime}
-                                </Text>
-                            </div>
-
-                            {/*Separator line*/}
-                            <div className="h-[2px] w-[20%] flex-1 bg-brown"></div>
-                            <Text size="big" variant="crimson" weight="bold">
-                                POS Terminal {terminalNumber}
-                            </Text>
-                        </div>
-                        {/* Amount Due Display */}
-                        <div className={`flex flex-row w-full h-full px-0! ${spacing}`}>
-                            <div className={`flex flex-col flex-1 gap-2 h-full`}>
-                                <Card isGlass={false} dropShadow className="flex-1 h-fit! bg-off-white">
-                                    <Card.Body>
-                                        <Text variant="crimson" weight="bold" size="big">
-                                            TOTAL AMOUNT DUE
+            <div className="flex min-h-[calc(100dvh-8rem)] flex-col">
+                <section className={`flex min-h-0 flex-1 flex-col ${spacing}`}>
+                    <div
+                        className={`grid min-h-0 flex-1 w-full items-stretch gap-3 ${spacing} md:grid-cols-[minmax(0,1fr)_clamp(10rem,18vw,14rem)]`}
+                    >
+                        <div className="flex min-w-0 min-h-0 flex-col gap-2">
+                            {/* Amount Due Display */}
+                            <Card isGlass={false} dropShadow className="flex-1 h-fit! bg-off-white">
+                                <Card.Body>
+                                    <Text variant="crimson" weight="bold" size="big">
+                                        TOTAL AMOUNT DUE
+                                    </Text>
+                                    <Text variant="crimson" weight="extraBold" size="large">
+                                        {formatCurrency(total)}
+                                    </Text>
+                                    <div className="flex flex-row items-center justify-between">
+                                        <Text variant="crimson" weight="medium" size="normal">
+                                            Transaction #: {lastTransactionId ?? "Not saved"}
                                         </Text>
-                                        <Text variant="crimson" weight="extraBold" size="large">
-                                            {formatCurrency(total)}
+                                        <Text variant="crimson" weight="medium" size="small">
+                                            Discount: {formatCurrency(appliedDiscount)}
                                         </Text>
-                                        <div className="flex flex-row items-center justify-between">
-                                            <Text variant="crimson" weight="medium" size="normal">
-                                                Transaction #: {lastTransactionId ?? "Not saved"}
-                                            </Text>
-                                            <Text variant="crimson" weight="medium" size="small">
-                                                Discount: {formatCurrency(appliedDiscount)}
-                                            </Text>
-                                            <Text variant="crimson" weight="medium" size="small">
-                                                VAT 12%: {formatCurrency(vatAmount)}
-                                            </Text>
-                                            <Text variant="crimson" weight="medium" size="small">
-                                                Items: {itemCount}
-                                            </Text>
-                                        </div>
-                                    </Card.Body>
-                                </Card>
-
-                                {/* transactions table */}
-                                <div className="h-2/5 min-h-0 max-h-[44vh] justify-center items-center overflow-auto flex-2">
-                                    <Table rounded shadow pagination={{ maxItems: 10 }}>
-                                        <Table.Row borderedBottom>
-                                            <Table.Header textVariant="cream" text="Quantity" />
-                                            <Table.Header textVariant="cream" text="Description" />
-                                            <Table.Header textVariant="cream" text="Price" />
-                                            <Table.Header textVariant="cream" text="Amount" />
-                                        </Table.Row>
-                                        {cart.map((line) => (
-                                            <Table.Row key={line.product.id}>
-                                                <Table.Data>
-                                                    <div className="flex flex-row justify-center gap-[10%] items-center">
-                                                        {/*TODO: Change the quantity buttons and add yung basta pwede maedit yung number yeah*/}
-                                                        <Button
-                                                            size="smallest"
-                                                            leftIcon={Add}
-                                                            aria-label={`Add one ${line.product.productName}`}
-                                                            onClick={() => changeQuantity(line.product.id, 1)}
-                                                        />
-                                                        {line.quantity}
-                                                        <Button
-                                                            size="smallest"
-                                                            variant="grey"
-                                                            leftIcon={Remove}
-                                                            aria-label={`Remove one ${line.product.productName}`}
-                                                            onClick={() => changeQuantity(line.product.id, -1)}
-                                                        />
-                                                    </div>
-                                                </Table.Data>
-                                                <Table.Data>
-                                                    <button
-                                                        type="button"
-                                                        className="text-brown underline-offset-2 hover:underline"
-                                                        onClick={() => openQuantityPopup(line.product)}
-                                                    >
-                                                        {line.product.productName}
-                                                    </button>
-                                                </Table.Data>
-                                                <Table.Data
-                                                    text={formatCurrency(getPrice(line.product))}
-                                                    className="cursor-pointer"
-                                                    onClick={() => openQuantityPopup(line.product)}
-                                                />
-                                                <Table.Data
-                                                    text={formatCurrency(line.quantity * getPrice(line.product))}
-                                                    className="cursor-pointer"
-                                                    onClick={() => openQuantityPopup(line.product)}
-                                                />
-                                            </Table.Row>
-                                        ))}
-                                        {!cart.length && (
-                                            <Table.Row>
-                                                <Table.Data colSpan={4}>
-                                                    <Text align="center" variant="brown">
-                                                        Search and select a product to start a sale.
-                                                    </Text>
-                                                </Table.Data>
-                                            </Table.Row>
-                                        )}
-                                    </Table>
-                                </div>
-
-                                {/* Actions panel */}
-                                <Card className="flex flex-col flex-1 justify-center items-center px-10">
-                                    <Card.Body className="flex flex-row justify-between w-full">
-                                        <div className="flex flex-col items-center justify-center w-[45%] gap-2">
-                                            <div className="flex flex-row w-full items-center justify-center gap-2">
-                                                <div className="bg-brown h-[2px] w-full flex-1"></div>
-                                                <Text className="" variant="crimson" size="medium" weight="bold">
-                                                    SELECT MODE OF PAYMENT
-                                                </Text>
-                                                <div className="bg-brown h-[2px] w-full flex-1"></div>
-                                            </div>
-
-                                            <div className="flex flex-row gap-3 items-center  w-full">
-                                                <Button
-                                                    className={`${buttonSize}`}
-                                                    variant={paymentMethod === "CASH" ? "main" : "transparent"}
-                                                    size="medium"
-                                                    onClick={() => setPaymentMethod("CASH")}
-                                                >
-                                                    Cash
-                                                </Button>
-                                                <Button
-                                                    className={`${buttonSize}`}
-                                                    variant={paymentMethod === "ECASH" ? "main" : "transparent"}
-                                                    size="medium"
-                                                    onClick={() => setPaymentMethod("ECASH")}
-                                                >
-                                                    E-Cash
-                                                </Button>
-                                                <Button
-                                                    className={`${buttonSize}`}
-                                                    variant={paymentMethod === "CARD" ? "main" : "transparent"}
-                                                    size="medium"
-                                                    onClick={() => setPaymentMethod("CARD")}
-                                                >
-                                                    Card
-                                                </Button>
-                                            </div>
-                                        </div>
-                                        <div className="flex flex-col items-center justify-center w-[45%] gap-2 ">
-                                            <div className="flex flex-row w-full items-center justify-center gap-2">
-                                                <div className="bg-brown h-[2px] w-full flex-1"></div>
-                                                <Text className="" variant="crimson" size="medium" weight="bold">
-                                                    Transaction Actions
-                                                </Text>
-                                                <div className="bg-brown h-[2px] w-full flex-1"></div>
-                                            </div>
-                                            <div className="flex flex-row gap-3 items-center w-full">
-                                                <Button
-                                                    className={`${buttonSize}`}
-                                                    variant="transparent"
-                                                    size="medium"
-                                                    onClick={suspendCurrentSale}
-                                                    disabled={!cart.length}
-                                                >
-                                                    Suspend
-                                                </Button>
-                                                <Button
-                                                    className={`${buttonSize}`}
-                                                    variant="transparent"
-                                                    size="medium"
-                                                    onClick={() => navigate("suspended")}
-                                                >
-                                                    Resume
-                                                </Button>
-                                                <Button
-                                                    className={`${buttonSize}`}
-                                                    variant="transparent"
-                                                    size="medium"
-                                                    onClick={() => navigate("void")}
-                                                    disabled={!cart.length}
-                                                >
-                                                    Void
-                                                </Button>
-                                            </div>
-                                        </div>
-                                    </Card.Body>
-                                    <Card.Body></Card.Body>
-                                    <div className="w-full mb-3">
-                                        {checkoutError && (
-                                            <Text className="mb-2" variant="crimson" role="alert">
-                                                {checkoutError}
-                                            </Text>
-                                        )}
-                                        <Button
-                                            className="w-full!"
-                                            variant="main"
-                                            size="medium"
-                                            onClick={openPaymentPopup}
-                                            disabled={!cart.length || isSubmitting}
-                                        >
-                                            {isSubmitting ? "Processing..." : "Pay"}
-                                        </Button>
+                                        <Text variant="crimson" weight="medium" size="small">
+                                            VAT 12%: {formatCurrency(vatAmount)}
+                                        </Text>
+                                        <Text variant="crimson" weight="medium" size="small">
+                                            Items: {itemCount}
+                                        </Text>
                                     </div>
-                                </Card>
+                                </Card.Body>
+                            </Card>
+
+                            {/* transactions table */}
+                            <div className="min-h-0 max-h-[48vh] flex-[2.3]">
+                                <Table rounded shadow pagination={{ maxItems: 10 }}>
+                                    <Table.Row borderedBottom>
+                                        <Table.Header textVariant="cream" text="Quantity" />
+                                        <Table.Header textVariant="cream" text="Description" />
+                                        <Table.Header textVariant="cream" text="Price" />
+                                        <Table.Header textVariant="cream" text="Amount" />
+                                    </Table.Row>
+                                    {cart.map((line) => (
+                                        <Table.Row key={line.product.id}>
+                                            <Table.Data>
+                                                <div className="flex flex-row justify-center gap-[10%] items-center">
+                                                    {/*TODO: Change the quantity buttons and add yung basta pwede maedit yung number yeah*/}
+                                                    <Button
+                                                        size="smallest"
+                                                        leftIcon={Add}
+                                                        aria-label={`Add one ${line.product.productName}`}
+                                                        onClick={() => changeQuantity(line.product.id, 1)}
+                                                    />
+                                                    {line.quantity}
+                                                    <Button
+                                                        size="smallest"
+                                                        variant="grey"
+                                                        leftIcon={Remove}
+                                                        aria-label={`Remove one ${line.product.productName}`}
+                                                        onClick={() => changeQuantity(line.product.id, -1)}
+                                                    />
+                                                </div>
+                                            </Table.Data>
+                                            <Table.Data>
+                                                <button
+                                                    type="button"
+                                                    className="text-brown underline-offset-2 hover:underline"
+                                                    onClick={() => openQuantityPopup(line.product)}
+                                                >
+                                                    {line.product.productName}
+                                                </button>
+                                            </Table.Data>
+                                            <Table.Data
+                                                text={formatCurrency(getPrice(line.product))}
+                                                className="cursor-pointer"
+                                                onClick={() => openQuantityPopup(line.product)}
+                                            />
+                                            <Table.Data
+                                                text={formatCurrency(line.quantity * getPrice(line.product))}
+                                                className="cursor-pointer"
+                                                onClick={() => openQuantityPopup(line.product)}
+                                            />
+                                        </Table.Row>
+                                    ))}
+                                    {!cart.length && (
+                                        <Table.Row>
+                                            <Table.Data colSpan={4}>
+                                                <Text align="center" variant="brown">
+                                                    Search and select a product to start a sale.
+                                                </Text>
+                                            </Table.Data>
+                                        </Table.Row>
+                                    )}
+                                </Table>
                             </div>
-                            <SideBar isRetail={isRetail} onToggleRetail={() => setIsRetail((current) => !current)} />
+
+                            {/* Actions panel */}
+                            <Card className="flex min-h-fit flex-1 flex-col items-center justify-center px-4 py-4 md:px-6 xl:px-8">
+                                <Card.Body className="flex w-full flex-col gap-4 xl:flex-row xl:justify-between">
+                                    <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-2">
+                                        <div className="flex flex-row w-full items-center justify-center gap-2">
+                                            <div className="bg-brown h-[2px] w-full flex-1"></div>
+                                            <Text className="text-center" variant="crimson" size="medium" weight="bold">
+                                                SELECT MODE OF PAYMENT
+                                            </Text>
+                                            <div className="bg-brown h-[2px] w-full flex-1"></div>
+                                        </div>
+
+                                        <div className="flex w-full flex-wrap items-center justify-center gap-2">
+                                            <Button
+                                                className={`${buttonSize}`}
+                                                variant={paymentMethod === "CASH" ? "main" : "transparent"}
+                                                size="medium"
+                                                onClick={() => setPaymentMethod("CASH")}
+                                            >
+                                                Cash
+                                            </Button>
+                                            <Button
+                                                className={`${buttonSize}`}
+                                                variant={paymentMethod === "ECASH" ? "main" : "transparent"}
+                                                size="medium"
+                                                onClick={() => setPaymentMethod("ECASH")}
+                                            >
+                                                E-Cash
+                                            </Button>
+                                            <Button
+                                                className={`${buttonSize}`}
+                                                variant={paymentMethod === "CARD" ? "main" : "transparent"}
+                                                size="medium"
+                                                onClick={() => setPaymentMethod("CARD")}
+                                            >
+                                                Card
+                                            </Button>
+                                        </div>
+                                    </div>
+                                    <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-2">
+                                        <div className="flex flex-row w-full items-center justify-center gap-2">
+                                            <div className="bg-brown h-[2px] w-full flex-1"></div>
+                                            <Text className="text-center" variant="crimson" size="medium" weight="bold">
+                                                Transaction Actions
+                                            </Text>
+                                            <div className="bg-brown h-[2px] w-full flex-1"></div>
+                                        </div>
+                                        <div className="flex w-full flex-wrap items-center justify-center gap-2">
+                                            <Button
+                                                className={`${buttonSize}`}
+                                                variant="transparent"
+                                                size="medium"
+                                                onClick={suspendCurrentSale}
+                                                disabled={!cart.length}
+                                            >
+                                                Suspend
+                                            </Button>
+                                            <Button
+                                                className={`${buttonSize}`}
+                                                variant="transparent"
+                                                size="medium"
+                                                onClick={() => navigate("suspended")}
+                                            >
+                                                Resume
+                                            </Button>
+                                            <Button
+                                                className={`${buttonSize}`}
+                                                variant="transparent"
+                                                size="medium"
+                                                onClick={() => navigate("void")}
+                                                disabled={!cart.length}
+                                            >
+                                                Void
+                                            </Button>
+                                        </div>
+                                    </div>
+                                </Card.Body>
+                                <div className="w-full mb-3">
+                                    {checkoutError && (
+                                        <Text className="mb-2" variant="crimson" role="alert">
+                                            {checkoutError}
+                                        </Text>
+                                    )}
+                                    <Button
+                                        className="w-full!"
+                                        variant="main"
+                                        size="medium"
+                                        onClick={openPaymentPopup}
+                                        disabled={!cart.length || isSubmitting}
+                                    >
+                                        {isSubmitting ? "Processing..." : "Pay"}
+                                    </Button>
+                                </div>
+                            </Card>
                         </div>
+                        <SideBar isRetail={isRetail} onToggleRetail={() => setIsRetail((current) => !current)} />
                     </div>
                 </section>
 

@@ -6,6 +6,7 @@ import { PopUp } from "../../PopUp";
 import { Button } from "../../Button";
 import { Text } from "../../Text";
 import GeneralInput from "../../inputs/GeneralInput";
+import { Label } from "../../inputs/InputLabel";
 import type { BranchInventoryProduct } from "@buybuyin/shared/schema/branchInventory";
 import { formatMoney, toCents } from "../../../utils/moneyUtils";
 // Hooks
@@ -232,6 +233,80 @@ export function DiscountPopUp() {
                     </Button>
                     <Button type="button" size="medium" variant="grey" onClick={() => navigate()}>
                         Cancel
+                    </Button>
+                </div>
+            </form>
+        </PopUp>
+    );
+}
+
+export function CashOutPopup() {
+    const navigate = useNavigatePage();
+    const [reason, setReason] = useState("");
+    const [amount, setAmount] = useState("");
+    const [confirmed, setConfirmed] = useState(false);
+
+    const numericAmount = Number(amount);
+    const isValidAmount = amount.trim() !== "" && Number.isFinite(numericAmount) && toCents(numericAmount) > 0;
+
+    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (!reason.trim() || !isValidAmount) return;
+        setReason(reason.trim());
+        setConfirmed(true);
+    };
+
+    if (confirmed) {
+        return (
+            <PopUp title="Cashout Details Confirmed">
+                <div className="flex flex-col gap-4" data-no-drag>
+                    <Text variant="brown">Reason: {reason}</Text>
+                    <Text variant="brown">Amount: PHP {formatMoney(numericAmount)}</Text>
+                    <Text size="small" variant="crimson" role="status">
+                        This confirmation is not saved to a register ledger.
+                    </Text>
+                    <Button type="button" size="medium" onClick={() => navigate()}>
+                        Finish
+                    </Button>
+                </div>
+            </PopUp>
+        );
+    }
+
+    return (
+        <PopUp title="Cashout">
+            <form className="flex flex-col gap-4" data-no-drag onSubmit={handleSubmit}>
+                <div className="w-full">
+                    <Label htmlFor="cashout-reason" label="Reason" isRequired />
+                    <textarea
+                        id="cashout-reason"
+                        name="reason"
+                        className="min-h-24 w-full resize-y rounded-xl border border-brown/40 bg-off-white px-4 py-3 text-brown focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson"
+                        value={reason}
+                        onChange={(event) => setReason(event.target.value)}
+                        maxLength={250}
+                        required
+                    />
+                </div>
+                <GeneralInput
+                    id="cashout-amount"
+                    name="amount"
+                    label="Amount to remove from register"
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    inputMode="decimal"
+                    placeholder="0.00"
+                    value={amount}
+                    onChange={(event) => setAmount(event.target.value)}
+                    required
+                />
+                <div className="flex flex-col-reverse gap-2 sm:flex-row">
+                    <Button type="button" size="medium" variant="grey" className="flex-1" onClick={() => navigate()}>
+                        Cancel
+                    </Button>
+                    <Button type="submit" size="medium" className="flex-1" disabled={!reason.trim() || !isValidAmount}>
+                        Confirm cashout
                     </Button>
                 </div>
             </form>

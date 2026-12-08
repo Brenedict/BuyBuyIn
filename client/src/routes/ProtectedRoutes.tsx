@@ -107,6 +107,7 @@ import Cashier_XRead from "../pages/cashier/Cashier.XRead";
 import {
     QtyPopUp,
     DiscountPopUp,
+    CashOutPopup,
     CashPaymentPopup,
     ECashPaymentPopup,
     CardPaymentPopup,
@@ -324,6 +325,7 @@ export const protectedRoutes: RouteObject[] = [
                                     { path: "item", element: <SearchItemPopup /> },
                                     { path: "search", element: <SearchItemPopup /> },
                                     { path: "discount", element: <DiscountPopUp /> },
+                                    { path: "cashout", element: <CashOutPopup /> },
                                     { path: "checkprice", element: <CheckPricePopup /> },
                                     { path: "suspended", element: <ResumeTransactionsPopup /> },
                                     { path: "reprint", element: <ReprintTransactionsPopup /> },

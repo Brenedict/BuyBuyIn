@@ -113,7 +113,7 @@ function SideBar({ isRetail, onToggleRetail }: { isRetail: boolean; onToggleReta
             <Button variant="grey" size="medium" onClick={() => navigate("suspended")}>
                 SUSPENDED
             </Button>
-            <Button variant="grey" size="medium">
+            <Button variant="grey" size="medium" onClick={() => navigate("cashout")}>
                 CASHOUT
             </Button>
         </nav>

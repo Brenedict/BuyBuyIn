@@ -44,6 +44,9 @@ type UserSeed = {
     businessId: number | null;
     branchKey: string | null;
     accountStatus: AccountStatusType;
+    // Optional fields for testing resend/status flows (reset tokens are placeholders in dev seed)
+    resetToken?: string | null;
+    resetTokenExpiresAt?: Date | null;
 };
 
 type OfferSeed = {
@@ -297,6 +300,15 @@ const individualOfferSeed: OfferSeed = {
 };
 
 // User Data (keeps existing dev credential emails working)
+// --- Manage Users (Phase 4) test accounts (password for all seeded dev users: "password123") ---
+// SUPERADMIN: superadmin@gmail.com (ACTIVE)
+// HQ Admin: hqadmin@gmail.com (ACTIVE)
+// Branch Managers: branchmanager@gmail.com (Main, ACTIVE), bm.north@buybuyin.com (North, ACTIVE),
+//   bm.south@buybuyin.com (South, ACTIVE). Optional test: bm.unverified.north@buybuyin.com (North, UNVERIFIED, expired reset token -> resend allowed per client logic).
+// Cashiers (Main): cashier@gmail.com (ACTIVE), cashier2.main@buybuyin.com (ACTIVE), cashier.unverified.main@buybuyin.com (UNVERIFIED, expired reset token -> resend allowed).
+// Cashiers (North): cashier.north@buybuyin.com (ACTIVE), cashier2.north@buybuyin.com (ACTIVE)
+// Cashiers (South): cashier.south@buybuyin.com (ACTIVE), cashier2.south@buybuyin.com (ACTIVE)
+// Notes: UNVERIFIED examples set resetToken to a non-empty placeholder and resetTokenExpiresAt to a past Date (expired) so client resend logic treats them as resendable.
 const userSeeds: UserSeed[] = [
     {
         email: "superadmin@gmail.com",
@@ -379,6 +391,20 @@ const userSeeds: UserSeed[] = [
         branchKey: "south",
         accountStatus: "ACTIVE",
     },
+    // Optional test accounts for Manage Users flows (Phase 4)
+    {
+        email: "bm.unverified.north@buybuyin.com",
+        firstName: "Noel",
+        lastName: "Bautista",
+        role: "BRANCHMANAGER",
+        businessId: 0,
+        branchKey: "north",
+        accountStatus: "UNVERIFIED",
+        // Expired reset token -> client canResendVerification allows resend (UNVERIFIED + token + expired)
+        resetToken: "seed-expired-reset-token-bm-north",
+        resetTokenExpiresAt: new Date("2020-01-01T00:00:00.000Z"),
+    },
+
     {
         email: "cashier.south@buybuyin.com",
         firstName: "Carlo",
@@ -397,6 +423,19 @@ const userSeeds: UserSeed[] = [
         branchKey: "south",
         accountStatus: "ACTIVE",
     },
+    {
+        email: "cashier.unverified.main@buybuyin.com",
+        firstName: "Uma",
+        lastName: "Dela Cruz",
+        role: "CASHIER",
+        businessId: 0,
+        branchKey: "main",
+        accountStatus: "UNVERIFIED",
+        // Expired reset token -> client canResendVerification allows resend (UNVERIFIED + token + expired)
+        resetToken: "seed-expired-reset-token-cashier-main",
+        resetTokenExpiresAt: new Date("2020-01-01T00:00:00.000Z"),
+    },
+
 ];
 
 // Transaction Data (spread across branches, cashiers, time ranges, and statuses)
@@ -789,6 +828,8 @@ async function main() {
             businessId: user.role === "SUPERADMIN" ? null : business.id,
             branchId: user.branchKey ? branchIdByKey.get(user.branchKey)! : null,
             accountStatus: user.accountStatus,
+            resetToken: user.resetToken ?? null,
+            resetTokenExpiresAt: user.resetTokenExpiresAt ?? null,
         })),
     });
 

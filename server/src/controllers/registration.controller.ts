@@ -244,38 +244,47 @@ export default {
         requireAccessLevel("BRANCHMANAGER", "exclusive"),
         validateSchema("body", AccountRegistrationSchema),
         async (req: Request, res: Response) => {
-            // Payload from the request
+            const requestor = req.user as User;
+            if (!requestor.businessId) {
+                return res.status(400).json({ message: "Branch manager is not attached to a business." });
+            }
             const accountDataPayload: AccountRegistrationSchemaType = req.body;
 
             const isRegistered = await RegistrationService.emailAlreadyRegistered(accountDataPayload.email);
-
             if (isRegistered) {
                 return res.status(400).json({ message: "Email already registered" });
             }
 
-            // Result of the service response
-            const user = await RegistrationService.createNewAccount(accountDataPayload, RoleType.CASHIER);
+            // Force cashier to be in the requestor's business and validate branch belongs to it
+            const enforcedPayload: AccountRegistrationSchemaType = {
+                ...accountDataPayload,
+                businessId: requestor.businessId,
+            };
+            if (enforcedPayload.branchId) {
+                const resolvedBusinessId = await RegistrationService.resolveBranchBusiness(enforcedPayload.branchId);
+                if (resolvedBusinessId !== requestor.businessId) {
+                    return res.status(400).json({ message: "Branch does not belong to your business" });
+                }
+            } else {
+                enforcedPayload.branchId = null;
+            }
 
+            const user = await RegistrationService.createNewAccount(enforcedPayload, RoleType.CASHIER);
             if (!!user) {
-                // Generates hashed token for reset password URL query (e.g. /reset-password?token=209NF903H)
                 const hashedToken = HashUtil.generateRandomHashedToken();
-
                 const emailSent = await EmailService.sendRegistrationConfirmationEmal(
                     RoleType.CASHIER,
                     hashedToken,
                     user.fullName as string,
                     user.email
                 );
-
-                const result = await RegistrationService.registerResetToken(
+                await RegistrationService.registerResetToken(
                     user.id,
                     hashedToken,
                     process.env.SMTP_ACCOUNT_REGISTRATION_EXPIRATION || FALLBACK_REGISTRATION_TOKEN_EXPIRATION
                 );
-
                 return res.status(201).end();
             }
-
             return res.status(400).end();
         },
     ],

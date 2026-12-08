@@ -269,7 +269,7 @@ function TransactionListSection({ transactions, onView }: TransactionListProps) 
                                     <Button
                                         variant="secondary"
                                         size="small"
-                                        className="rounded-3xl! px-4!"
+                                        className="border-0! shadow!"
                                         onClick={() => onView(txn.id)}
                                         leftIcon={VisibilityOutlinedIcon}
                                     >

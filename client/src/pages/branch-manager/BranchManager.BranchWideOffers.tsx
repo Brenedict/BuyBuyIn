@@ -82,7 +82,7 @@ function OfferCard({ offer }: { offer: BranchWideOfferEntry }) {
                         size="small"
                         variant="main"
                         leftIcon={VisibilityOutlinedIcon}
-                        className="rounded-full px-6"
+                        className="border-0! shadow!"
                         onClick={handleView}
                     >
                         View
@@ -110,7 +110,6 @@ function PaginationFooter({
                 type="button"
                 variant="secondary"
                 size="small"
-                className="rounded-full!"
                 disabled={page <= 1}
                 onClick={() => onPageChange(page - 1)}
             >
@@ -123,7 +122,6 @@ function PaginationFooter({
                     type="button"
                     variant={pageNumber === page ? "main" : "secondary"}
                     size="small"
-                    className="rounded-full! px-4!"
                     onClick={() => onPageChange(pageNumber)}
                 >
                     {pageNumber}
@@ -134,7 +132,6 @@ function PaginationFooter({
                 type="button"
                 variant="secondary"
                 size="small"
-                className="rounded-full!"
                 disabled={page >= totalPages}
                 onClick={() => onPageChange(page + 1)}
             >

@@ -63,7 +63,7 @@ function ItemRowActions({ id }: { id: string }) {
     return (
         <div className="flex items-center gap-2 justify-center">
             <Button
-                size="smallest"
+                size="small"
                 variant="secondary"
                 className="border-0! shadow!"
                 leftIcon={AddShoppingCartOutlinedIcon}
@@ -72,7 +72,7 @@ function ItemRowActions({ id }: { id: string }) {
                 Restock
             </Button>
             <Button
-                size="smallest"
+                size="small"
                 variant="main"
                 className="border-0! shadow!"
                 leftIcon={DeleteForeverOutlinedIcon}

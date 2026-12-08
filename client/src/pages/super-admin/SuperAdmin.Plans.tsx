@@ -14,6 +14,11 @@ import { MOCK_PLANS } from "../../TESTINGDATA/subscriptionPlans";
 import useNavigatePage from "../../hooks/useNavigatePage";
 import { ROUTES } from "../../routes/Routes";
 
+// Icons
+import DriveFileRenameOutlineOutlinedIcon from "@mui/icons-material/DriveFileRenameOutlineOutlined";
+import DeleteForeverOutlinedIcon from "@mui/icons-material/DeleteForeverOutlined";
+import AddIcon from "@mui/icons-material/Add";
+
 /* ---------- Helpers ---------- */
 
 function formatPrice(n: number) {
@@ -63,7 +68,7 @@ export function SuperAdmin_Plans() {
                     <Card.Header
                         toggleRightButton
                         rightButton={
-                            <Button onClick={handleAdd} size="medium">
+                            <Button onClick={handleAdd} size="medium" leftIcon={AddIcon}>
                                 Add Plan
                             </Button>
                         }
@@ -128,10 +133,15 @@ export function SuperAdmin_Plans() {
                                                     className="flex-1"
                                                     onClick={() => handleEdit(String(plan.id))}
                                                     variant="secondary"
+                                                    leftIcon={DriveFileRenameOutlineOutlinedIcon}
                                                 >
                                                     Edit
                                                 </Button>
-                                                <Button className="flex-1" onClick={() => handleDelete(String(plan.id))}>
+                                                <Button
+                                                    className="flex-1"
+                                                    onClick={() => handleDelete(String(plan.id))}
+                                                    leftIcon={DeleteForeverOutlinedIcon}
+                                                >
                                                     Delete
                                                 </Button>
                                             </div>

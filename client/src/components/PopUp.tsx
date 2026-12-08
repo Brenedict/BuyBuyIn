@@ -27,6 +27,8 @@ const PopUpWidthClasses: Record<PopUpSize, string> = {
     lg: "max-w-[720px]",
 };
 
+const CLOSE_DURATION_MS = 260;
+
 export function PopUp({
     className,
     title = "Add a title",
@@ -37,17 +39,53 @@ export function PopUp({
 }: PopUpProps) {
     // Used for redirecting
     const navigate = useNavigatePage();
+    const [isClosing, setIsClosing] = useState(false);
+    const closingRef = useRef(false);
+    const closeTimeoutRef = useRef<number | null>(null);
 
     // Default close: go up one level, exiting the popup.
     // handleCloseProp is only really necessary when it is provided (meaning you want to navigate somewhere specific or trigger a state)
-    const handleClose = () => (handleCloseProp ? handleCloseProp() : navigate());
+    const doClose = () => (handleCloseProp ? handleCloseProp() : navigate());
 
-    // The escape listener is registered once, so it would otherwise close with a stale handleCloseProp
-    const handleCloseRef = useRef(handleClose);
+    // Keep latest close action without retriggering listeners.
+    const doCloseRef = useRef(doClose);
 
     useEffect(() => {
-        handleCloseRef.current = handleClose;
+        doCloseRef.current = doClose;
     });
+
+    const requestClose = () => {
+        if (closingRef.current) return;
+        closingRef.current = true;
+
+        const prefersReducedMotion =
+            typeof window !== "undefined" &&
+            window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+        if (prefersReducedMotion) {
+            doCloseRef.current();
+            return;
+        }
+
+        setIsClosing(true);
+        closeTimeoutRef.current = window.setTimeout(() => {
+            doCloseRef.current();
+        }, CLOSE_DURATION_MS);
+    };
+
+    const requestCloseRef = useRef(requestClose);
+
+    useEffect(() => {
+        requestCloseRef.current = requestClose;
+    });
+
+    useEffect(() => {
+        return () => {
+            if (closeTimeoutRef.current !== null) {
+                window.clearTimeout(closeTimeoutRef.current);
+            }
+        };
+    }, []);
 
     const modalRef = useRef<HTMLDivElement>(null);
 
@@ -66,7 +104,7 @@ export function PopUp({
     useEffect(() => {
         const handleEscapeKey = (e: KeyboardEvent) => {
             if (e.key === "Escape") {
-                handleCloseRef.current();
+                requestCloseRef.current();
             }
         };
 
@@ -128,10 +166,12 @@ export function PopUp({
 
     return createPortal(
         <div
-            className="fixed inset-0 z-9999 bg-slate-dark/50 ui-animate-fade-in"
+            className={`fixed inset-0 z-9999 bg-slate-dark/50 ${
+                isClosing ? "ui-animate-fade-out" : "ui-animate-fade-in"
+            }`}
             onPointerMove={handlePointerMove}
             onPointerUp={handleOnRelease}
-            onClick={handleClose}
+            onClick={requestClose}
         >
             <div
                 ref={modalRef}
@@ -152,7 +192,7 @@ export function PopUp({
                 onPointerDown={handleOnPress}
                 onClick={(e) => e.stopPropagation()}
             >
-                <Card className="bg-off-white ui-animate-scale-in">
+                <Card className={`bg-off-white ${isClosing ? "ui-animate-scale-out" : "ui-animate-scale-in"}`}>
                     <Card.Header
                         className="bg-crimson"
                         toggleRightButton
@@ -164,7 +204,7 @@ export function PopUp({
                                     variant="popup"
                                     size="medium"
                                     className="aspect-square! p-0! w-10! h-10!"
-                                    onClick={handleClose}
+                                    onClick={requestClose}
                                 >
                                     <span className="font-bold">✕</span>
                                 </Button>

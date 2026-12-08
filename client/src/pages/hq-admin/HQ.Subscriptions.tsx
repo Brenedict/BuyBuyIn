@@ -125,7 +125,7 @@ function BranchSubscriptionSection() {
             <Card.Header
                 toggleRightButton
                 rightButton={
-                    <Button size="normal" variant="main" leftIcon={AddIcon} className="border-none shadow-none">
+                    <Button size="medium" variant="main" leftIcon={AddIcon} className="border-none shadow-none">
                         Add Branch
                     </Button>
                 }
@@ -154,7 +154,7 @@ function BranchSubscriptionSection() {
                     variant="grey"
                     leftIcon={FilterListIcon}
                     className="h-full border-none shadow-none"
-                    size="normal"
+                    size="medium"
                 >
                     Filter Status
                 </Button>

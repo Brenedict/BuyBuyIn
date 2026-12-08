@@ -10,6 +10,9 @@ import SelectInput from "../../components/inputs/SelectInput";
 import { PageHeader } from "../../components/PageHeader";
 import { TABLE_CASHIER_TRANSACTIONS } from "../../TESTINGDATA/cashierTransactionData";
 
+// Icons
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+
 export function Cashier_Transactions() {
     const auditTotals = {
         totalSales: "125,430.00",
@@ -91,7 +94,7 @@ export function Cashier_Transactions() {
                                         onChange={(e) => setSummaryBy(e.target.value)}
                                     ></SelectInput>
                                 </div>
-                                <Button variant="main" onClick={handleView} className="shrink-0">
+                                <Button variant="main" onClick={handleView} className="shrink-0" leftIcon={VisibilityOutlinedIcon}>
                                     VIEW
                                 </Button>
                             </div>

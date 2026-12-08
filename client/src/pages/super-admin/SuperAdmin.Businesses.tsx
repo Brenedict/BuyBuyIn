@@ -9,6 +9,9 @@ import { PageHeader } from "../../components/PageHeader";
 import Table from "../../components/Table";
 import { EditDeleteButtons } from "../../components/partials/TablePartials";
 
+// Icons
+import AddIcon from "@mui/icons-material/Add";
+
 // Routes
 import { ROUTES } from "../../routes/Routes";
 
@@ -37,7 +40,7 @@ export function SuperAdmin_Businesses() {
                     <Card.Header
                         toggleRightButton
                         rightButton={
-                            <Button size="medium" variant="main" onClick={handleAdd}>
+                            <Button size="medium" variant="main" onClick={handleAdd} leftIcon={AddIcon}>
                                 Add Business
                             </Button>
                         }

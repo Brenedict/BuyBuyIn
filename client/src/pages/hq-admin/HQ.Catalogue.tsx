@@ -65,7 +65,7 @@ function ProductRowActions({ id }: { id: string }) {
         navigate(ROUTES.HQ_ADMIN.catalogueProductDelete(String(itemId)), true);
     };
 
-    return <EditDeleteButtons id={id} handleEdit={handleEdit} handleDelete={handleDelete} size="smallest" />;
+    return <EditDeleteButtons id={id} handleEdit={handleEdit} handleDelete={handleDelete} />;
 }
 
 function renderCatalogueRow(product: CatalogueProduct) {
@@ -193,7 +193,7 @@ export function HQ_Catalogue() {
                 <Card isGlass={false}>
                     <Card.Header
                         toggleRightButton
-                        rightButton={<Button leftIcon={AddIcon} onClick={handleAddSupplier} size="normal" />}
+                        rightButton={<Button leftIcon={AddIcon} onClick={handleAddSupplier} size="medium" />}
                         bordered
                     >
                         <Text variant="crimson" size="bigger" weight="extraBold">
@@ -239,7 +239,6 @@ export function HQ_Catalogue() {
                                             id={supplier.id}
                                             handleEdit={handleEditSupplier}
                                             handleDelete={handleDeleteSupplier}
-                                            size="smallest"
                                         />
                                     </Table.Data>
                                 </Table.Row>

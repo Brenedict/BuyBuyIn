@@ -21,6 +21,7 @@ import { EditManageButtons } from "../../components/partials/TablePartials";
 
 // Icons
 import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
+import AddIcon from "@mui/icons-material/Add";
 
 // Returns true only when the account is unverified and its verification token has actually expired.
 // Brand-new accounts (with a live token) and accounts without a token do not get a resend option.
@@ -61,6 +62,7 @@ export function SuperAdmin_SubscriberAccounts() {
                                 variant="main"
                                 onClick={handleAdd}
                                 className="border-none outline-none ring-0 shadow-none"
+                                leftIcon={AddIcon}
                             >
                                 Add Subscriber
                             </Button>
@@ -100,9 +102,9 @@ export function SuperAdmin_SubscriberAccounts() {
                                             {canResendVerification(sub) && (
                                                 <Button
                                                     variant="main"
-                                                    size="smallest"
+                                                    size="small"
                                                     leftIcon={SendOutlinedIcon}
-                                                    className="rounded-3xl! px-4!"
+                                                    className="border-0! shadow!"
                                                     onClick={handleResend(sub.id)}
                                                 >
                                                     Resend

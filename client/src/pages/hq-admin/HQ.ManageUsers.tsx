@@ -11,6 +11,7 @@ import Table from "../../components/Table";
 import SearchInput from "../../components/inputs/SearchInput";
 import SelectInput from "../../components/inputs/SelectInput";
 import Icon from "../../components/Icon";
+import { ActionButtons, EditDeleteButtons, EditManageButtons } from "../../components/partials/TablePartials";
 
 // Icons
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
@@ -19,6 +20,7 @@ import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalance
 import HowToRegOutlinedIcon from "@mui/icons-material/HowToRegOutlined";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
+import AddIcon from "@mui/icons-material/Add";
 
 // Hooks
 import useNavigatePage from "../../hooks/useNavigatePage";
@@ -226,7 +228,7 @@ function BranchesSection({
                             }}
                         />
                     </div>
-                    <Button variant="main" size="medium" className="whitespace-nowrap" onClick={handleAdd}>
+                    <Button variant="main" size="medium" className="whitespace-nowrap" onClick={handleAdd} leftIcon={AddIcon}>
                         + Add Branch
                     </Button>
                 </div>
@@ -253,24 +255,11 @@ function BranchesSection({
                                 <Table.Data text={branch.location} />
                                 <Table.Data text={branch.accountLimit.toString()} />
                                 <Table.Data>
-                                    <div className="flex justify-center gap-2">
-                                        <Button
-                                            variant="secondary"
-                                            size="small"
-                                            className="rounded-3xl! px-4!"
-                                            onClick={handleEdit(branch.id)}
-                                        >
-                                            Edit
-                                        </Button>
-                                        <Button
-                                            variant="main"
-                                            size="small"
-                                            className="rounded-3xl! px-4!"
-                                            onClick={handleDelete(branch.id)}
-                                        >
-                                            Delete
-                                        </Button>
-                                    </div>
+                                    <EditDeleteButtons
+                                        id={branch.id}
+                                        handleEdit={handleEdit}
+                                        handleDelete={handleDelete}
+                                    />
                                 </Table.Data>
                             </Table.Row>
                         ))
@@ -325,7 +314,7 @@ function BranchManagersSection({
                             }}
                         />
                     </div>
-                    <Button variant="main" size="medium" className="whitespace-nowrap" onClick={handleAdd}>
+                    <Button variant="main" size="medium" className="whitespace-nowrap" onClick={handleAdd} leftIcon={AddIcon}>
                         + Register Manager
                     </Button>
                 </div>
@@ -358,33 +347,24 @@ function BranchManagersSection({
                                 <Table.Data text={manager.email} />
                                 <Table.Data text={manager.accountStatus} />
                                 <Table.Data>
-                                    <div className="flex justify-center gap-2">
-                                        <Button
-                                            variant="secondary"
-                                            size="small"
-                                            className="rounded-3xl! px-4!"
-                                            onClick={handleEdit(manager.id)}
-                                        >
-                                            Edit
-                                        </Button>
-                                        <Button
-                                            variant="secondary"
-                                            size="small"
-                                            className="rounded-3xl! px-4!"
-                                            onClick={handleManage(manager.id)}
-                                        >
-                                            Manage
-                                        </Button>
+                                    <div className="flex items-center justify-center gap-2">
+                                        <EditManageButtons
+                                            id={manager.id}
+                                            handleEdit={handleEdit}
+                                            handleManage={handleManage}
+                                        />
                                         {canResendVerification(manager) && (
-                                            <Button
-                                                variant="main"
-                                                size="small"
-                                                leftIcon={SendOutlinedIcon}
-                                                className="rounded-3xl! px-4!"
-                                                onClick={handleResendVerification(manager.id)}
-                                            >
-                                                Resend Verification
-                                            </Button>
+                                            <ActionButtons
+                                                id={manager.id}
+                                                actions={[
+                                                    {
+                                                        text: "Resend Verification",
+                                                        variant: "main",
+                                                        leftIcon: SendOutlinedIcon,
+                                                        handleClick: (id) => handleResendVerification(String(id)),
+                                                    },
+                                                ]}
+                                            />
                                         )}
                                     </div>
                                 </Table.Data>

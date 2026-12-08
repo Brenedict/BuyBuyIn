@@ -23,6 +23,9 @@ import SelectInput from "../../components/inputs/SelectInput";
 import AddIcon from "@mui/icons-material/Add";
 import CreateIcon from "@mui/icons-material/Create";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
+import DriveFileRenameOutlineOutlinedIcon from "@mui/icons-material/DriveFileRenameOutlineOutlined";
+import DeleteForeverOutlinedIcon from "@mui/icons-material/DeleteForeverOutlined";
+import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
 
 // ROUTES
 import { ROUTES } from "../../routes/Routes";
@@ -463,6 +466,7 @@ function IncludedProductsSection({
                                                     type="button"
                                                     variant="secondary"
                                                     size="small"
+                                                    leftIcon={DriveFileRenameOutlineOutlinedIcon}
                                                     onClick={() => handleOpenEdit(index)}
                                                 >
                                                     Edit
@@ -471,6 +475,7 @@ function IncludedProductsSection({
                                                     type="button"
                                                     variant="main"
                                                     size="small"
+                                                    leftIcon={DeleteForeverOutlinedIcon}
                                                     onClick={() => handleOpenDelete(index)}
                                                 >
                                                     Delete
@@ -574,11 +579,13 @@ function OfferConfigurationSection({
                     rightButton={
                         <div className="flex gap-2">
                             {isEdit && (
-                                <Button type="button" variant="secondary" onClick={handleAddOffer}>
+                                <Button type="button" variant="secondary" leftIcon={AddIcon} onClick={handleAddOffer}>
                                     Add Offer
                                 </Button>
                             )}
-                            <Button type="submit">Save Offer</Button>
+                            <Button type="submit" leftIcon={SaveOutlinedIcon}>
+                                Save Offer
+                            </Button>
                         </div>
                     }
                     bordered

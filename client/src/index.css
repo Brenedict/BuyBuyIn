@@ -106,6 +106,14 @@
         animation-delay: var(--ui-delay, 0ms);
     }
 
+    .ui-animate-fade-out {
+        animation: ui-fade-out 260ms ease-in both;
+    }
+
+    .ui-animate-scale-out {
+        animation: ui-scale-out 260ms cubic-bezier(0.4, 0, 1, 1) both;
+    }
+
     .page-enter {
         animation: page-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
@@ -425,6 +433,26 @@
     }
 }
 
+@keyframes ui-fade-out {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes ui-scale-out {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(10px) scale(0.94);
+    }
+}
+
 @keyframes page-enter {
     from {
         opacity: 0;
@@ -518,6 +546,8 @@
     .ui-animate-fade-up,
     .ui-animate-scale-in,
     .ui-animate-fade-in,
+    .ui-animate-fade-out,
+    .ui-animate-scale-out,
     .page-enter,
     .abg-drift-a,
     .abg-drift-b,

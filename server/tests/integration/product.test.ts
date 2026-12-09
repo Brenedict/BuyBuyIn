@@ -92,7 +92,9 @@ describe("Product routes", () => {
                 businessId: business.id,
             },
         });
-        const category = await prisma.category.create({ data: { categoryName: "Foreign Category" } });
+        const category = await prisma.category.create({
+            data: { categoryName: "Foreign Category", businessId: business.id },
+        });
 
         const product = await prisma.product.create({
             data: buildMockProduct({
@@ -481,7 +483,7 @@ describe("Product routes", () => {
                     isExclusive: false,
                     offerStatus: OfferStatusType.ENABLED,
                     offerType: OfferType.INDIVIDUAL,
-                    discountType: DiscountType.FIXEDVALUE,
+                    discountType: DiscountType.FIXED_VALUE,
                     overallDiscountValue: 10,
                 },
             });

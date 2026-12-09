@@ -20,19 +20,25 @@ export default {
     },
 
     sendRefreshCookie(res: Response, refreshToken: string) {
+        const isProduction = env.NODE_ENV === "production";
+
+        // The client runs locally (http://localhost:5173) while the API is hosted
+        // on Vercel, so the refresh cookie is cross-site in production.
         res.cookie("refreshToken", refreshToken, {
             httpOnly: true,
-            secure: env.NODE_ENV === "production",
-            sameSite: "lax",
+            secure: isProduction,
+            sameSite: isProduction ? "none" : "lax",
             maxAge: ms(env.JWT_REFRESH_EXPIRES_IN as ms.StringValue),
         });
     },
 
     clearRefreshCookie(res: Response) {
+        const isProduction = env.NODE_ENV === "production";
+
         res.clearCookie("refreshToken", {
             httpOnly: true,
-            secure: env.NODE_ENV === "production",
-            sameSite: "lax",
+            secure: isProduction,
+            sameSite: isProduction ? "none" : "lax",
         });
     },
 };

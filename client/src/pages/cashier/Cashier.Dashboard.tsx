@@ -15,7 +15,7 @@ import { useGlobalContext } from "../shared/AccessValidator";
 export function Cashier_Dashboard() {
     const { user } = useGlobalContext();
 
-    const cashierName = `${user?.username}`;
+    const cashierName = `${user?.firstName ?? ""}`;
     const syncTime = "67";
     const totalSales = "8500";
     const todayTransactions = "18";
@@ -31,9 +31,9 @@ export function Cashier_Dashboard() {
     ];
 
     return (
-        <Card className="p-6">
-            <Card.Header className="flex flex-col gap-6">
-                <div className="flex flex-row justify-between">
+        <Card className="w-full">
+            <Card.Body className="ui-stagger flex flex-col gap-6 py-6 px-10">
+                <div className="flex flex-row items-start justify-between gap-4">
                     <Text weight="bold" size="bigger">
                         Hey, {cashierName}!
                     </Text>
@@ -41,17 +41,15 @@ export function Cashier_Dashboard() {
                         Last Sync: {syncTime} min ago
                     </Text>
                 </div>
-            </Card.Header>
 
-            <Card.Body>
-                <div className="flex flex-row gap-10 justify-center">
-                    <Card className="p-[8px] bg-off-white" isGlass={false} dropShadow={false}>
+                <div className="flex flex-row flex-wrap justify-center gap-6">
+                    <Card className="min-w-[220px] flex-1 bg-off-white p-[8px]" isGlass={false} dropShadow={false} interactive>
                         <Card.Body className="flex flex-col gap-4">
                             <Text weight="regular" size="medium" variant="crimson">
                                 Today's Total Sales
                             </Text>
 
-                            <div className="flex flex-row justify-center gap-4">
+                            <div className="flex flex-row items-center justify-center gap-4">
                                 <Icon icon={LocalOffer} size="bigger" variant="crimson"></Icon>
                                 <Text weight="extraBold" size="bigger">
                                     ₱ {totalSales}
@@ -60,13 +58,13 @@ export function Cashier_Dashboard() {
                         </Card.Body>
                     </Card>
 
-                    <Card className="p-[8px] bg-off-white" isGlass={false} dropShadow={false}>
+                    <Card className="min-w-[220px] flex-1 bg-off-white p-[8px]" isGlass={false} dropShadow={false} interactive>
                         <Card.Body className="flex flex-col gap-4">
                             <Text weight="regular" size="medium" variant="crimson">
                                 Today's Transactions
                             </Text>
 
-                            <div className="flex flex-row justify-center gap-4">
+                            <div className="flex flex-row items-center justify-center gap-4">
                                 <Icon icon={Paid} size="bigger" variant="crimson"></Icon>
                                 <Text weight="extraBold" size="bigger">
                                     {todayTransactions}
@@ -75,13 +73,13 @@ export function Cashier_Dashboard() {
                         </Card.Body>
                     </Card>
 
-                    <Card className="p-[8px] bg-off-white" isGlass={false} dropShadow={false}>
+                    <Card className="min-w-[220px] flex-1 bg-off-white p-[8px]" isGlass={false} dropShadow={false} interactive>
                         <Card.Body className="flex flex-col gap-4">
                             <Text weight="regular" size="medium" variant="crimson">
-                                Today's Total Sales
+                                Products Sold
                             </Text>
 
-                            <div className="flex flex-row justify-center gap-4">
+                            <div className="flex flex-row items-center justify-center gap-4">
                                 <Icon icon={ShoppingCartCheckout} size="bigger" variant="crimson"></Icon>
                                 <Text weight="extraBold" size="bigger">
                                     {productSold}
@@ -90,13 +88,13 @@ export function Cashier_Dashboard() {
                         </Card.Body>
                     </Card>
 
-                    <Card className="p-[8px] bg-off-white" isGlass={false} dropShadow={false}>
+                    <Card className="min-w-[220px] flex-1 bg-off-white p-[8px]" isGlass={false} dropShadow={false} interactive>
                         <Card.Body className="flex flex-col gap-4">
                             <Text weight="regular" size="medium" variant="crimson">
-                                Today's Total Sales
+                                Refunds & Voids
                             </Text>
 
-                            <div className="flex flex-row justify-center gap-4">
+                            <div className="flex flex-row items-center justify-center gap-4">
                                 <Icon icon={Block} size="bigger" variant="crimson"></Icon>
                                 <Text weight="extraBold" size="bigger">
                                     {refundsVoid}
@@ -105,19 +103,17 @@ export function Cashier_Dashboard() {
                         </Card.Body>
                     </Card>
                 </div>
-            </Card.Body>
 
-            <Card.Body>
-                <div>
+                <div className="flex flex-col gap-3">
                     <div className="flex flex-row items-center gap-6">
-                        <div className="flex flex-row">
+                        <div className="flex flex-row items-center gap-2">
                             <Icon icon={Campaign} size="iconHero" variant="crimson"></Icon>
                             <Text size="mediumBig" weight="extraBold">
                                 Announcement:
                             </Text>
                         </div>
 
-                        <div className="flex-1 h-[1px] bg-crimson"></div>
+                        <div className="h-[1px] flex-1 bg-crimson"></div>
                     </div>
                     <Text weight="regular" size="description" variant="black" className="px-10">
                         The 12% off Independence Day Sale starts this Friday! Please ensure your local terminal caches
@@ -125,57 +121,56 @@ export function Cashier_Dashboard() {
                         render on screen.
                     </Text>
                 </div>
-            </Card.Body>
 
-            <Card.Body className="flex flex-row gap-5">
-                <Card className="w-7/10 p-2 bg-off-white">
-                    <Card.Body className="flex flex-row justify-center">
-                        <div className="flex flex-row items-center w-3/10">
-                            <Icon icon={Whatshot} size="iconHero" variant="crimson" className="justify-center"></Icon>
-                            <Text weight="bold" size="medium" variant="crimson" className="justify-center">
-                                Best Selling Products:
-                            </Text>
-                        </div>
-
-                        <div className="w-7/10">
-                            {bestSellingProducts.map((product) => (
-                                <div className="pl-10">
-                                    <Text weight="regular" size="medium" variant="crimson">
-                                        {product[0]}
-                                    </Text>
-                                    <Text weight="regular" size="medium" variant="black">
-                                        {product[1]}
-                                    </Text>
-                                </div>
-                            ))}
-                        </div>
-                    </Card.Body>
-                </Card>
-
-                <Card className="w-3/10 p-2 bg-off-white">
-                    <Card.Body>
-                        <div className="flex flex-row">
-                            <Text weight="bold" size="medium" variant="crimson">
-                                Low-Stock Products:
-                            </Text>
-                            <Icon icon={PriorityHigh} size="iconHero" variant="crimson"></Icon>
-                        </div>
-
-                        {lowStockProducts.map((product) => (
-                            <div>
-                                <Text weight="regular" size="medium" variant="crimson">
-                                    {product[0]} [{product[1]} left]
+                <div className="flex flex-row flex-wrap gap-5">
+                    <Card className="min-w-[320px] flex-[7] bg-off-white p-2" isGlass={false} interactive>
+                        <Card.Body className="flex flex-row flex-wrap items-start gap-4">
+                            <div className="flex min-w-[220px] flex-row items-center gap-2">
+                                <Icon icon={Whatshot} size="iconHero" variant="crimson"></Icon>
+                                <Text weight="bold" size="medium" variant="crimson">
+                                    Best Selling Products:
                                 </Text>
                             </div>
-                        ))}
-                    </Card.Body>
-                </Card>
+
+                            <div className="flex-1 space-y-3">
+                                {bestSellingProducts.map((product) => (
+                                    <div key={`${product[0]}-${product[1]}`} className="pl-2">
+                                        <Text weight="regular" size="medium" variant="crimson">
+                                            {product[0]}
+                                        </Text>
+                                        <Text weight="regular" size="medium" variant="black">
+                                            {product[1]}
+                                        </Text>
+                                    </div>
+                                ))}
+                            </div>
+                        </Card.Body>
+                    </Card>
+
+                    <Card className="min-w-[260px] flex-[3] bg-off-white p-2" isGlass={false} interactive>
+                        <Card.Body className="space-y-3">
+                            <div className="flex flex-row items-center justify-between gap-2">
+                                <Text weight="bold" size="medium" variant="crimson">
+                                    Low-Stock Products:
+                                </Text>
+                                <Icon icon={PriorityHigh} size="iconHero" variant="crimson"></Icon>
+                            </div>
+
+                            <div className="space-y-2">
+                                {lowStockProducts.map((product) => (
+                                    <div key={`${product[0]}-${product[1]}`}>
+                                        <Text weight="regular" size="medium" variant="crimson">
+                                            {product[0]} [{product[1]} left]
+                                        </Text>
+                                    </div>
+                                ))}
+                            </div>
+                        </Card.Body>
+                    </Card>
+                </div>
             </Card.Body>
 
-            {
-                // Displays all global and page popups
-                <Outlet />
-            }
+            <Outlet />
         </Card>
     );
 }

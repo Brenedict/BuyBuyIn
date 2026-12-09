@@ -21,7 +21,7 @@ export const SAMPLE_USERS = [
         contact: "090123123123",
         role: "Cashier",
         branch: "Branch West, Pasig",
-        status: "Suspended",
+        status: "Deactivated",
     },
     { id: 4, name: "Mark", contact: "090123123124", role: "Cashier", branch: "Branch West, Pasig", status: "Offline" },
     {

@@ -26,6 +26,22 @@ function formatThreshold(reorderThreshold: number) {
     return `≤ ${reorderThreshold} units`;
 }
 
+// Case-insensitive "contains" match across the given fields. Empty query matches everything.
+function matchesQuery(query: string, fields: Array<string | number | null | undefined>) {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return true;
+    return fields.some((field) => String(field ?? "").toLowerCase().includes(needle));
+}
+
+function matchesItem(item: BranchInventoryEntry, query: string) {
+    return matchesQuery(query, [
+        item.product.productName,
+        item.product.sku,
+        item.product.category?.categoryName,
+        item.product.supplier?.supplierName,
+    ]);
+}
+
 // Page-local components
 interface StatCardProps {
     icon: MaterialIcon;
@@ -36,7 +52,7 @@ interface StatCardProps {
 
 function InventoryStatCard({ icon, title, value, subtitle }: StatCardProps) {
     return (
-        <Card className="grow">
+        <Card className="grow" isGlass={false}>
             <Card.Body className="flex flex-col gap-1">
                 <Text
                     size="normal"
@@ -63,7 +79,7 @@ function ItemRowActions({ id }: { id: string }) {
     return (
         <div className="flex items-center gap-2 justify-center">
             <Button
-                size="smallest"
+                size="small"
                 variant="secondary"
                 className="border-0! shadow!"
                 leftIcon={AddShoppingCartOutlinedIcon}
@@ -72,7 +88,7 @@ function ItemRowActions({ id }: { id: string }) {
                 Restock
             </Button>
             <Button
-                size="smallest"
+                size="small"
                 variant="main"
                 className="border-0! shadow!"
                 leftIcon={DeleteForeverOutlinedIcon}
@@ -104,10 +120,18 @@ function renderOutOfStockRow(item: BranchInventoryEntry) {
 // Main page
 export function BranchManager_Inventory() {
     const { items, summary } = useLoaderData<BranchInventoryListResponse>();
-    const { values, handleChange } = useFormSearchParams({ search: "" });
+    // One query param per table so searching one table does not filter the others.
+    const { values, handleChange } = useFormSearchParams({
+        outOfStockSearch: "",
+        stockSearch: "",
+    });
 
-    const outOfStock = items.filter((item) => item.status === "OUT_OF_STOCK");
-    const currentStock = items.filter((item) => item.status !== "OUT_OF_STOCK");
+    const outOfStock = items.filter(
+        (item) => item.status === "OUT_OF_STOCK" && matchesItem(item, values.outOfStockSearch)
+    );
+    const currentStock = items.filter(
+        (item) => item.status !== "OUT_OF_STOCK" && matchesItem(item, values.stockSearch)
+    );
 
     // Used for redirecting
     const navigate = useNavigatePage();
@@ -122,30 +146,22 @@ export function BranchManager_Inventory() {
     };
 
     return (
-        <Card>
-            <Card.Body className="flex flex-col gap-8 py-6 px-10 overflow-scroll">
+        <Card className="w-full">
+            <Card.Body className="flex flex-col gap-8 py-6 px-10">
                 {/* Header */}
                 <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div>
+                    <div className="space-y-1">
                         <Text variant="crimson" size="large" weight="extraBold">
-                            INVENTORY TRACKING
+                            Inventory Tracking
                         </Text>
-                        <Text variant="brown" size="normal" weight="light">
+                        <Text variant="brown" size="big" weight="light" className="leading-snug">
                             Monitor stock and stay ahead of restocking
                         </Text>
                     </div>
 
-                    <Form onChange={handleChange} className="flex items-center gap-3">
-                        <SearchInput
-                            name="search"
-                            placeholder="Search products, category & suppliers..."
-                            defaultValue={values.search}
-                            className="w-100"
-                        />
-                        <Button type="button" leftIcon={AddIcon} onClick={handleAddItem}>
-                            Add Item
-                        </Button>
-                    </Form>
+                    <Button type="button" leftIcon={AddIcon} onClick={handleAddItem}>
+                        Add Item
+                    </Button>
                 </div>
 
                 {/* Stat Cards */}
@@ -177,13 +193,23 @@ export function BranchManager_Inventory() {
                 </div>
 
                 {/* Out of Stock Table */}
-                <Card>
+                <Card isGlass={false}>
                     <Card.Header centerContent bordered>
                         <Text variant="crimson" size="bigger" weight="extraBold">
                             Out of Stock
                         </Text>
                     </Card.Header>
                     <Card.Body removePadding>
+                        <div className="px-4 py-3 border-b border-brown/20">
+                            <Form onChange={handleChange}>
+                                <SearchInput
+                                    name="outOfStockSearch"
+                                    placeholder="Search out of stock items..."
+                                    defaultValue={values.outOfStockSearch}
+                                    className="w-80"
+                                />
+                            </Form>
+                        </div>
                         <Table
                             bordered={false}
                             shadow={false}
@@ -202,16 +228,8 @@ export function BranchManager_Inventory() {
                             <Table.Row borderedBottom>
                                 <Table.Header text="Item" size="big" />
                                 <Table.Header text="Category" size="big" />
-                                <Table.Header
-                                    text="Reorder Threshold"
-
-                                    size="big"
-                                />
-                                <Table.Header
-                                    text="Unit Price"
-
-                                    size="big"
-                                />
+                                <Table.Header text="Reorder Threshold" size="big" />
+                                <Table.Header text="Unit Price" size="big" />
                                 <Table.Header text="Supplier" size="big" />
                                 <Table.Header text="Actions" size="big" />
                             </Table.Row>
@@ -221,13 +239,23 @@ export function BranchManager_Inventory() {
                 </Card>
 
                 {/* Current Stock Levels Table */}
-                <Card>
+                <Card isGlass={false}>
                     <Card.Header centerContent bordered>
                         <Text variant="crimson" size="bigger" weight="extraBold">
                             Current Stock Levels
                         </Text>
                     </Card.Header>
                     <Card.Body removePadding>
+                        <div className="px-4 py-3 border-b border-brown/20">
+                            <Form onChange={handleChange}>
+                                <SearchInput
+                                    name="stockSearch"
+                                    placeholder="Search current stock..."
+                                    defaultValue={values.stockSearch}
+                                    className="w-80"
+                                />
+                            </Form>
+                        </div>
                         <Table
                             bordered={false}
                             shadow={false}

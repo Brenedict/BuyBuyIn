@@ -137,6 +137,13 @@ import {
     ManagerDeletePopup,
 } from "../components/popups/hq-admin/BranchManagerAccountsPopups";
 import { ProductFormPopup, ProductDeletePopup } from "../components/popups/hq-admin/CataloguePopups";
+import {
+    ManageBillingPopup,
+    NewPaymentMethodPopup,
+    ChangeSubscriptionPopup,
+    AddBranchPopup,
+    FilterStatusPopup,
+} from "../components/popups/hq-admin/SubscriptionsPopups";
 import { SupplierFormPopup, SupplierDeletePopup } from "../components/popups/hq-admin/SupplierPopups";
 import { CategoryFormPopup, CategoryDeletePopup } from "../components/popups/hq-admin/CategoryPopups";
 import { ManageAccountPopup } from "../components/popups/shared/ManageAccountPopup";
@@ -499,7 +506,29 @@ export const protectedRoutes: RouteObject[] = [
                             {
                                 path: ROUTES.HQ_ADMIN.subscriptions,
                                 element: <HQ_Subscriptions />,
-                                children: [...globalPopups],
+                                children: [
+                                    {
+                                        path: "billing",
+                                        element: <ManageBillingPopup />,
+                                    },
+                                    {
+                                        path: "billing/payment-method",
+                                        element: <NewPaymentMethodPopup />,
+                                    },
+                                    {
+                                        path: "billing/change-subscription",
+                                        element: <ChangeSubscriptionPopup />,
+                                    },
+                                    {
+                                        path: "branch/add",
+                                        element: <AddBranchPopup />,
+                                    },
+                                    {
+                                        path: "filter-status",
+                                        element: <FilterStatusPopup />,
+                                    },
+                                    ...globalPopups,
+                                ],
                             },
                             {
                                 path: ROUTES.HQ_ADMIN.branchOffers,

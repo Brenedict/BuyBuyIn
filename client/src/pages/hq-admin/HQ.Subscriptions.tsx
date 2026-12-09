@@ -25,6 +25,10 @@ import type { BranchSubscription } from "../../TESTINGDATA/subscriptionsData";
 
 // Hooks
 import { useFormSearchParams } from "../../hooks/useFormSearchParams";
+import useNavigatePage from "../../hooks/useNavigatePage";
+
+// Routes
+import { ROUTES } from "../../routes/Routes";
 
 interface BranchStatusProps {
     status: "active" | "inactive";
@@ -61,6 +65,8 @@ export default function HQ_SubscriptionDetails() {
 }
 
 function CurrentPlanSection() {
+    const navigate = useNavigatePage();
+
     // Test data containing the current HQ subscription plan
     const testPlan = HQ_SUBSCRIPTION;
 
@@ -96,12 +102,13 @@ function CurrentPlanSection() {
                         <Text weight="bold">{testPlan?.paymentMethod}</Text>
                     </div>
 
-                    <a
-                        href="#"
-                        className="mt-5 border-none bg-transparent p-0 text-larger-description font-larger text-crimson shadow-none hover:underline "
+                    <button
+                        type="button"
+                        onClick={() => navigate(ROUTES.HQ_ADMIN.subscriptionsManageBilling, true)}
+                        className="mt-5 cursor-pointer self-end border-none bg-transparent p-0 text-larger-description font-larger text-crimson shadow-none hover:underline "
                     >
                         MANAGE BILLING
-                    </a>
+                    </button>
                 </div>
             </Card.Body>
         </Card>
@@ -109,15 +116,18 @@ function CurrentPlanSection() {
 }
 
 function BranchSubscriptionSection() {
-    const { values, handleChange } = useFormSearchParams({ search: "" });
+    const navigate = useNavigatePage();
+    const { values, handleChange } = useFormSearchParams({ search: "", status: "" });
 
-    // Filters the branch list based on the search param
+    // Filters the branch list based on the search and status params
     const filteredBranches = useMemo(
         () =>
-            HQ_BRANCH_SUBSCRIPTIONS.filter((branch: BranchSubscription) =>
-                branch.branchName.toLowerCase().includes(values.search.toLowerCase())
+            HQ_BRANCH_SUBSCRIPTIONS.filter(
+                (branch: BranchSubscription) =>
+                    branch.branchName.toLowerCase().includes(values.search.toLowerCase()) &&
+                    (values.status === "" || values.status === "all" || branch.status === values.status)
             ),
-        [values.search]
+        [values.search, values.status]
     );
 
     return (
@@ -125,7 +135,14 @@ function BranchSubscriptionSection() {
             <Card.Header
                 toggleRightButton
                 rightButton={
-                    <Button size="medium" variant="main" leftIcon={AddIcon} className="border-none shadow-none">
+                    <Button
+                        type="button"
+                        size="medium"
+                        variant="main"
+                        leftIcon={AddIcon}
+                        className="border-none shadow-none"
+                        onClick={() => navigate(ROUTES.HQ_ADMIN.subscriptionsBranchAdd, true)}
+                    >
                         Add Branch
                     </Button>
                 }
@@ -151,10 +168,12 @@ function BranchSubscriptionSection() {
                 </Form>
 
                 <Button
+                    type="button"
                     variant="grey"
                     leftIcon={FilterListIcon}
                     className="h-full border-none shadow-none"
                     size="medium"
+                    onClick={() => navigate(ROUTES.HQ_ADMIN.subscriptionsFilterStatus, true)}
                 >
                     Filter Status
                 </Button>

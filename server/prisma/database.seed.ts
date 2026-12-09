@@ -778,7 +778,7 @@ async function main() {
 
     // Categories
     const categories = await prisma.category.createManyAndReturn({
-        data: categorySeeds,
+        data: categorySeeds.map((category) => ({ ...category, businessId: business.id })),
     });
     const categoryIdByName = new Map(categories.map((category) => [category.categoryName, category.id]));
 

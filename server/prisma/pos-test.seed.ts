@@ -40,9 +40,13 @@ async function main() {
             });
         }
 
-        let category = await prisma.category.findFirst({ where: { categoryName: fixture.category } });
+        let category = await prisma.category.findFirst({
+            where: { categoryName: fixture.category, businessId: business.id },
+        });
         if (!category) {
-            category = await prisma.category.create({ data: { categoryName: fixture.category } });
+            category = await prisma.category.create({
+                data: { categoryName: fixture.category, businessId: business.id },
+            });
         }
 
         let product = await prisma.product.findFirst({

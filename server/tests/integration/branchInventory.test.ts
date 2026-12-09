@@ -153,7 +153,9 @@ describe("Branch inventory routes", () => {
                 businessId: business.id,
             },
         });
-        const category = await prisma.category.create({ data: { categoryName: "Foreign Category" } });
+        const category = await prisma.category.create({
+            data: { categoryName: "Foreign Category", businessId: business.id },
+        });
 
         const product = await prisma.product.create({
             data: buildMockProduct({

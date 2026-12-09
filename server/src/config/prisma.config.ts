@@ -1,6 +1,5 @@
 import "dotenv/config";
 import { Pool } from "pg";
-import { attachDatabasePool } from "@vercel/functions";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@buybuyin/shared/prisma/client";
 
@@ -11,7 +10,11 @@ const connectionString = process.env.NODE_ENV === "test" ? process.env.TEST_DATA
 const pool = new Pool({ connectionString, max: 1 });
 
 // Releases idle connections before Vercel suspends the function instance.
-attachDatabasePool(pool);
+if (process.env.VERCEL) {
+    void import("@vercel/functions").then(({ attachDatabasePool }) => {
+        attachDatabasePool(pool);
+    });
+}
 
 const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({

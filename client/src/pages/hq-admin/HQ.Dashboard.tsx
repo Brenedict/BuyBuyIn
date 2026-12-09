@@ -1,5 +1,5 @@
 // General Imports
-import type { ChangeEvent } from "react";
+import { useState, type ChangeEvent } from "react";
 import { Outlet, useLoaderData, useSearchParams } from "react-router";
 
 // BuyBuyIn Shared Imports
@@ -18,6 +18,7 @@ import {
     PerformanceCard,
     SalesOverviewCard,
 } from "../../components/partials/DashboardPartials";
+import { TableFilterBar } from "../../components/TableFilterBar";
 import { type ChartColorName } from "../../utils/chartColors";
 
 export function NumberFormat(value: number, symbol?: string) {
@@ -28,6 +29,10 @@ export function HQ_Dashboard() {
     const data = useLoaderData<HqAdminDashboardResponse>();
     const [searchParams, setSearchParams] = useSearchParams();
     const timeframe = searchParams.get("timeframe") ?? "today";
+
+    const [searchBranch, setSearchBranch] = useState("");
+    const [locationFilter, setLocationFilter] = useState("All Locations");
+    const [employeeFilter, setEmployeeFilter] = useState("All Employees");
 
     const handleTimeframeChange = (e: ChangeEvent<HTMLSelectElement>) => {
         const next = new URLSearchParams(searchParams);
@@ -49,6 +54,26 @@ export function HQ_Dashboard() {
         color: branch.color as ChartColorName,
     }));
 
+    const uniqueLocations = Array.from(new Set(data.branches.map((branch) => branch.location)));
+
+    const filteredBranches = data.branches.filter((branch) => {
+        const matchesSearch = `${branch.id} ${branch.branchName} ${branch.location}`
+            .toLowerCase()
+            .includes(searchBranch.toLowerCase());
+
+        const matchesLocation = locationFilter === "All Locations" || branch.location === locationFilter;
+
+        const matchesEmployees =
+            employeeFilter === "All Employees" ||
+            (employeeFilter === "1-10" && branch.employees >= 1 && branch.employees <= 10) ||
+            (employeeFilter === "11-20" && branch.employees >= 11 && branch.employees <= 20) ||
+            (employeeFilter === "21-30" && branch.employees >= 21 && branch.employees <= 30) ||
+            (employeeFilter === "31-40" && branch.employees >= 31 && branch.employees <= 40) ||
+            (employeeFilter === "41+" && branch.employees >= 41);
+
+        return matchesSearch && matchesLocation && matchesEmployees;
+    });
+
     return (
         <Card className="w-full">
             <Card.Body className="ui-stagger flex flex-col gap-8 py-6 px-10">
@@ -68,7 +93,7 @@ export function HQ_Dashboard() {
                             name="timeframe"
                             defaultValue={timeframe}
                             onChange={handleTimeframeChange}
-                            className="border-0! py-1.5! text-normal!"
+                            className="border-0! py-1.5! text-normal! w-max"
                             options={{
                                 Today: "today",
                                 "Last Week": "lastweek",
@@ -137,6 +162,51 @@ export function HQ_Dashboard() {
                         </Text>
                     </Card.Body>
 
+                    {/* TABLE FILTER */}
+                    <Card.Body>
+                        <TableFilterBar
+                            isComplex={false}
+                            searchValue={searchBranch}
+                            onSearchChange={(e) => setSearchBranch(e.target.value)}
+                            searchPlaceholder="Search branch ID or location..."
+                            filters={
+                                <>
+                                    <div className="w-48">
+                                        <SelectInput
+                                            name="locationFilter"
+                                            defaultValue={locationFilter}
+                                            onChange={(e) => setLocationFilter(e.target.value)}
+                                            className="py-1!"
+                                            options={{
+                                                "All Locations": "All Locations",
+                                                ...Object.fromEntries(
+                                                    uniqueLocations.map((location) => [location, location])
+                                                ),
+                                            }}
+                                        />
+                                    </div>
+
+                                    <div className="w-48">
+                                        <SelectInput
+                                            name="employeeFilter"
+                                            defaultValue={employeeFilter}
+                                            onChange={(e) => setEmployeeFilter(e.target.value)}
+                                            className="py-1!"
+                                            options={{
+                                                "All Employees": "All Employees",
+                                                "1–10 Employees": "1-10",
+                                                "11–20 Employees": "11-20",
+                                                "21–30 Employees": "21-30",
+                                                "31–40 Employees": "31-40",
+                                                "41+ Employees": "41+",
+                                            }}
+                                        />
+                                    </div>
+                                </>
+                            }
+                        />
+                    </Card.Body>
+
                     <Card.Body removePadding bordered={false}>
                         <Table
                             bordered={false}
@@ -158,15 +228,15 @@ export function HQ_Dashboard() {
                                 <Table.Header text="No. of Employees" />
                                 <Table.Header text="Total Sales" />
                             </Table.Row>
-                            {data.branches.length === 0 ? (
+                            {filteredBranches.length === 0 ? (
                                 <Table.Row>
-                                    <Table.Data text="No branches yet." />
+                                    <Table.Data text="No branches found." />
                                     <Table.Data text="" />
                                     <Table.Data text="" />
                                     <Table.Data text="" />
                                 </Table.Row>
                             ) : (
-                                data.branches.map((branch) => (
+                                filteredBranches.map((branch) => (
                                     <Table.Row key={branch.id}>
                                         <Table.Data text={`BR-${branch.id}`} />
                                         <Table.Data>

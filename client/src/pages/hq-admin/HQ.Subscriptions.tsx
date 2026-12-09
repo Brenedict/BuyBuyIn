@@ -7,12 +7,11 @@ import { Card } from "../../components/Card";
 import { Text } from "../../components/Text";
 import { Button } from "../../components/Button";
 import Table from "../../components/Table";
-import SearchInput from "../../components/inputs/SearchInput";
+import { TableFilterBar } from "../../components/TableFilterBar";
 import { PageHeader } from "../../components/PageHeader";
 
 // Material UI Icons
 import AddIcon from "@mui/icons-material/Add";
-import FilterListIcon from "@mui/icons-material/FilterList";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import StorefrontIcon from "@mui/icons-material/Storefront";
 
@@ -136,28 +135,15 @@ function BranchSubscriptionSection() {
                 </Text>
             </Card.Header>
 
-            <Card.Body className="flex gap-4">
-                <Form onChange={handleChange} className="grow">
-                    <SearchInput
-                        disabled={false}
-                        hidden={false}
-                        id="hq_brName_search"
-                        label=""
-                        name="search"
-                        defaultValue={values.search}
-                        onChange={() => {}}
-                        placeholder="Search Branch Name"
+            <Card.Body className="py-6 px-4">
+                <Form onChange={handleChange}>
+                    <TableFilterBar
+                        isComplex={false}
+                        searchName="search"
+                        searchDefaultValue={values.search}
+                        searchPlaceholder="Search Branch Name"
                     />
                 </Form>
-
-                <Button
-                    variant="grey"
-                    leftIcon={FilterListIcon}
-                    className="h-full border-none shadow-none"
-                    size="medium"
-                >
-                    Filter Status
-                </Button>
             </Card.Body>
 
             <Table
@@ -182,9 +168,9 @@ function BranchSubscriptionSection() {
 
                 {filteredBranches.map((branch: BranchSubscription) => (
                     <Table.Row key={branch.id}>
-                        <Table.Data text={branch.branchName} className="w-[25%]"></Table.Data>
+                        <Table.Data text={branch.branchName} className="w-[25%]" />
 
-                        <Table.Data text={branch.branchAddress} className="w-[50%]"></Table.Data>
+                        <Table.Data text={branch.branchAddress} className="w-[50%]" />
 
                         <Table.Data className="w-[25%]">
                             <div className="flex justify-center">
@@ -194,6 +180,7 @@ function BranchSubscriptionSection() {
                     </Table.Row>
                 ))}
             </Table>
+
         </Card>
     );
 }

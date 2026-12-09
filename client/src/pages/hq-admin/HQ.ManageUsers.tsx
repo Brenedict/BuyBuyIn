@@ -8,9 +8,9 @@ import { Card } from "../../components/Card";
 import { Text } from "../../components/Text";
 import { Button } from "../../components/Button";
 import Table from "../../components/Table";
-import SearchInput from "../../components/inputs/SearchInput";
 import SelectInput from "../../components/inputs/SelectInput";
 import Icon from "../../components/Icon";
+import { TableFilterBar } from "../../components/TableFilterBar";
 import { ActionButtons, EditDeleteButtons, EditManageButtons } from "../../components/partials/TablePartials";
 
 // Icons
@@ -33,6 +33,7 @@ import { AccountStatusType } from "@buybuyin/shared/prisma/enums";
 /* MAIN COMPONENT */
 export default function HQAdmin_ManageUsers() {
     const navigate = useNavigatePage();
+
 
     const { branches, managers } = useLoaderData<ManageUsersPageData>();
 
@@ -97,6 +98,7 @@ export default function HQAdmin_ManageUsers() {
                     onSearchChange={setBranchSearch}
                     locationFilter={branchLocationFilter}
                     onLocationChange={setBranchLocationFilter}
+                    limitFilter={branchLimitFilter}
                     onLimitChange={setBranchLimitFilter}
                     uniqueLocations={uniqueLocations}
                     uniqueLimits={uniqueLimits}
@@ -196,7 +198,10 @@ function BranchesSection({
     onSearchChange,
     locationFilter,
     onLocationChange,
+    limitFilter,
+    onLimitChange,
     uniqueLocations,
+    uniqueLimits,
     filteredBranches,
     handleAdd,
     handleEdit,
@@ -210,37 +215,47 @@ function BranchesSection({
                 </Text>
             </Card.Body>
 
-            <Card.Body className="flex flex-wrap items-center justify-between gap-6 py-6 px-10 overflow-visible!">
-                <div className="flex-1 min-w-[300px]">
-                    <SearchInput
-                        placeholder="Search by Branch ID"
-                        value={search}
-                        onChange={(e) => onSearchChange(e.target.value)}
-                        className="w-full!"
-                    />
-                </div>
-                <div className="flex flex-wrap items-center gap-4">
-                    <div className="w-48">
-                        <SelectInput
-                            name="branchLocationFilter"
-                            defaultValue={locationFilter}
-                            className="py-1!"
-                            onChange={(e: any) => onLocationChange(e.target.value)}
-                            options={{
-                                "All Locations": "All Locations",
-                                ...Object.fromEntries(uniqueLocations.map((loc: string) => [loc, loc] as const)),
-                            }}
-                        />
-                    </div>
-                    <Button
-                        variant="main"
-                        size="medium"
-                        className="whitespace-nowrap"
-                        onClick={handleAdd}
-                        leftIcon={AddIcon}
-                    >
-                        Add Branch                    </Button>
-                </div>
+            <Card.Body className="py-6 px-10 overflow-visible!">
+                <TableFilterBar
+                    isComplex={false}
+                    searchValue={search}
+                    onSearchChange={(e) => onSearchChange(e.target.value)}
+                    searchPlaceholder="Search by Branch ID"
+                    filters={
+                        <>
+                            <div className="w-48">
+                                <SelectInput
+                                    name="branchLocationFilter"
+                                    defaultValue={locationFilter}
+                                    className="py-1!"
+                                    onChange={(e: any) => onLocationChange(e.target.value)}
+                                    options={{
+                                        "All Locations": "All Locations",
+                                        ...Object.fromEntries(uniqueLocations.map((loc: string) => [loc, loc] as const)),
+                                    }}
+                                />
+                            </div>
+
+                            <div className="w-48">
+                                <SelectInput
+                                    name="branchLimitFilter"
+                                    defaultValue={limitFilter}
+                                    className="py-1!"
+                                    onChange={(e: any) => onLimitChange(e.target.value)}
+                                    options={{
+                                        "All Limits": "All Limits",
+                                        ...Object.fromEntries(uniqueLimits.map((limit: number) => [`${limit} Limits`, String(limit)] as const)),
+                                    }}
+                                />
+                            </div>
+                        </>
+                    }
+                    actions={
+                        <Button variant="main" size="medium" className="whitespace-nowrap" onClick={handleAdd} leftIcon={AddIcon}>
+                            Add Branch
+                        </Button>
+                    }
+                />
             </Card.Body>
 
             <Card.Body removePadding bordered={false}>
@@ -301,37 +316,32 @@ function BranchManagersSection({
                 </Text>
             </Card.Body>
 
-            <Card.Body className="flex flex-wrap items-center justify-between gap-6 py-6 px-10 overflow-visible!">
-                <div className="flex-1 min-w-[300px]">
-                    <SearchInput
-                        placeholder="Search Name, ID, or Email"
-                        value={search}
-                        onChange={(e) => onSearchChange(e.target.value)}
-                        className="w-full!"
-                    />
-                </div>
-                <div className="flex flex-wrap items-center gap-4">
-                    <div className="w-48">
-                        <SelectInput
-                            name="managerLocationFilter"
-                            defaultValue={locationFilter}
-                            className="py-1!"
-                            onChange={(e: any) => onLocationChange(e.target.value)}
-                            options={{
-                                "All Locations": "All Locations",
-                                ...Object.fromEntries(uniqueLocations.map((loc: string) => [loc, loc] as const)),
-                            }}
-                        />
-                    </div>
-                    <Button
-                        variant="main"
-                        size="medium"
-                        className="whitespace-nowrap"
-                        onClick={handleAdd}
-                        leftIcon={AddIcon}
-                    >
-                        Register Manager                    </Button>
-                </div>
+            <Card.Body className="py-6 px-10 overflow-visible!">
+                <TableFilterBar
+                    isComplex={false}
+                    searchValue={search}
+                    onSearchChange={(e) => onSearchChange(e.target.value)}
+                    searchPlaceholder="Search Name, ID, or Email"
+                    filters={
+                        <div className="w-48">
+                            <SelectInput
+                                name="managerLocationFilter"
+                                defaultValue={locationFilter}
+                                className="py-1!"
+                                onChange={(e: any) => onLocationChange(e.target.value)}
+                                options={{
+                                    "All Locations": "All Locations",
+                                    ...Object.fromEntries(uniqueLocations.map((loc: string) => [loc, loc] as const)),
+                                }}
+                            />
+                        </div>
+                    }
+                    actions={
+                        <Button variant="main" size="medium" className="whitespace-nowrap" onClick={handleAdd} leftIcon={AddIcon}>
+                            Register Manager
+                        </Button>
+                    }
+                />
             </Card.Body>
 
             <Card.Body removePadding bordered={false}>

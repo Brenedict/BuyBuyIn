@@ -24,8 +24,12 @@ import errorMiddleware from "./middlewares/error.middleware";
 const app = express();
 const port = env.PORT;
 
+const databaseUrl = env.NODE_ENV === "test" ? process.env.TEST_DATABASE_URL : process.env.DATABASE_URL;
+const isLocalDatabase = /localhost|127\.0\.0\.1/.test(databaseUrl ?? "");
+
 const server = app.listen(port, () => {
-    console.log(`Server is listening on port ${port}`);
+    console.log(`\nConnected to the ${isLocalDatabase ? "\x1b[31mLOCAL" : "\x1b[32mPRODUCTION"}\x1b[0m database`);
+    console.log(`\nServer is listening on port ${port}`);
 });
 
 // ----------------- SERVER MIDDLEWARES ------------------------------

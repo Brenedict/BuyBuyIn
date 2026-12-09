@@ -26,7 +26,8 @@
         "studio:prisma": "npm run studio:prisma -w server/",
         "pull:prisma": "npm run pull:prisma -w server/",
         "clean-build-install": "node scripts/clean-build.js",
-        "cbi": "node scripts/clean-build.js"
+        "cbi": "node scripts/clean-build.js",
+        "prod": "node scripts/prod.js"
     },
     "devDependencies": {
         "concurrently": "^8.2.2"

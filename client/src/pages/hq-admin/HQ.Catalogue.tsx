@@ -161,8 +161,7 @@ export function HQ_Catalogue() {
 
                 {/* Catalogue Table */}
                 <Card isGlass={false}>
-                    <Card.Header bordered>
-                        <Text variant="crimson" size="bigger" weight="extraBold">
+                    <Card.Header bordered>                        <Text variant="crimson" size="bigger" weight="extraBold">
                             Products
                         </Text>
                     </Card.Header>

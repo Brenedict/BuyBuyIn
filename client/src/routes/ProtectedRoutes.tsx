@@ -208,8 +208,7 @@ export const protectedRoutes: RouteObject[] = [
                                         loader: getBranchManagerTransaction,
                                     },
                                     ...globalPopups,
-                                ],
-                            },
+                                ],                            },
                             {
                                 path: ROUTES.BRANCH_MANAGER.inventory,
                                 element: <BranchManager_Inventory />,
@@ -307,8 +306,7 @@ export const protectedRoutes: RouteObject[] = [
                                             <BranchManagerTransactionPopup
                                                 returnTo={ROUTES.BRANCH_MANAGER.transactions}
                                             />
-                                        ),
-                                        loader: getBranchManagerTransaction,
+                                        ),                                        loader: getBranchManagerTransaction,
                                     },
                                     ...globalPopups,
                                 ],

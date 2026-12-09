@@ -125,6 +125,7 @@ export default function HQAdmin_ManageUsers() {
     );
 }
 
+
 function StatCardsSection({
     branches,
     managers,
@@ -238,8 +239,7 @@ function BranchesSection({
                         onClick={handleAdd}
                         leftIcon={AddIcon}
                     >
-                        Add Branch
-                    </Button>
+                        Add Branch                    </Button>
                 </div>
             </Card.Body>
 
@@ -330,8 +330,7 @@ function BranchManagersSection({
                         onClick={handleAdd}
                         leftIcon={AddIcon}
                     >
-                        Register Manager
-                    </Button>
+                        Register Manager                    </Button>
                 </div>
             </Card.Body>
 

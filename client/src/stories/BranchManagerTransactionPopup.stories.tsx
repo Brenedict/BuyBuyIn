@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { createMemoryRouter, RouterProvider } from "react-router";
 
-import { BranchManagerTransactionPopup } from "../components/popups/branch-manager/TransactionPopup";
-import type { TransactionEntry } from "../api/transactionService";
+import { BranchManagerTransactionPopup } from "../components/popups/branch-manager/TransactionPopup";import type { TransactionEntry } from "../api/transactionService";
 
 import "../index.css";
 
@@ -60,19 +59,16 @@ function StoryRender() {
 
 const meta = {
     title: "All-Components/BranchManagerTransactionPopup",
-    component: StoryRender,
-    parameters: {
+    component: StoryRender,    parameters: {
         layout: "fullscreen",
         docs: {
             description: {
                 component:
-                    "Popup showing a branch manager transaction's details using real transaction data shape and the print flow.",
-            },
+                    "Popup showing a branch manager transaction's details using real transaction data shape and the print flow.",            },
         },
     },
     tags: ["autodocs"],
 } satisfies Meta<typeof StoryRender>;
-
 export default meta;
 type Story = StoryObj<typeof meta>;
 

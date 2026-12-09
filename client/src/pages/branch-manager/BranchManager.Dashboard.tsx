@@ -14,6 +14,7 @@ import { ActionButtons } from "../../components/partials/TablePartials";
 import { AnalyticsCard, PerformanceCard, SalesOverviewCard } from "../../components/partials/DashboardPartials";
 import { formatShortDate } from "../../utils/dateUtils";
 import { type ChartColorName } from "../../utils/chartColors";
+ 
 
 // Hooks
 import useNavigatePage from "../../hooks/useNavigatePage";

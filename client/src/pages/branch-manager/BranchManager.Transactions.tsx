@@ -293,8 +293,6 @@ export default function BranchManager_Transactions() {
     const [searchQuery, setSearchQuery] = useState("");
     const [paymentFilter, setPaymentFilter] = useState("All Methods");
     const [quantityFilter, setQuantityFilter] = useState("All Quantities");
-
-
     const rows: TransactionRow[] = transactions.map((txn) => ({
         id: txn.id,
         userId: txn.user?.id ?? null,

@@ -127,8 +127,7 @@ function ControlsSection({ searchQuery, setSearchQuery, setStatusFilter, uniqueS
                         onClick={onAddUser}
                         leftIcon={AddIcon}
                     >
-                        Register User
-                    </Button>
+                        Register User                    </Button>
                 </div>
             </Card.Body>
         </Card>

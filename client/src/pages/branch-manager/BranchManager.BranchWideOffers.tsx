@@ -231,8 +231,7 @@ export function BranchManager_BranchWideOffers() {
                             isGlass={false}
                             dropShadow={true}
                             className="flex-1 rounded-2xl bg-off-white py-2"
-                        >
-                            <Card.Body className="flex flex-col gap-2 justify-center h-full">
+                        >                            <Card.Body className="flex flex-col gap-2 justify-center h-full">
                                 <Text size="description" variant="black" className="uppercase">
                                     {stat.label}
                                 </Text>
@@ -248,8 +247,7 @@ export function BranchManager_BranchWideOffers() {
                 </div>
 
                 {/* --- OFFERS SECTION --- */}
-                <Card isGlass={false} dropShadow={true} className="mt-4 flex flex-col">
-                    <Card.Header bordered={false} className="pt-16 px-8">
+                <Card isGlass={false} dropShadow={true} className="mt-4 flex flex-col">                    <Card.Header bordered={false} className="pt-16 px-8">
                         <Text weight="extraBold" size="bigger" variant="crimson" className="uppercase text-3xl">
                             OFFERS
                         </Text>

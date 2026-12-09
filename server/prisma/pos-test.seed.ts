@@ -46,8 +46,7 @@ async function main() {
         if (!category) {
             category = await prisma.category.create({
                 data: { categoryName: fixture.category, businessId: business.id },
-            });
-        }
+            });        }
 
         let product = await prisma.product.findFirst({
             where: { businessId: business.id, productName: fixture.name },

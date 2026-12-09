@@ -26,12 +26,16 @@ export default function SearchInput({
     const searchIconStyle = isDisabled ? "text-slate-light" : "text-brown";
 
     return (
-        <div className={`relative ${className} ${hidden ? "hidden" : ""}`}>
+        <div className={`${className} ${hidden ? "hidden" : ""}`}>
             <Label htmlFor={props.id} label={label} labelVariant={labelVariant} isRequired={isRequired} />
 
-            <BaseInput type="search" className={`pl-10 py-2 px-4 rounded-3xl `} error={error} {...props} />
+            <div className="relative">
+                <BaseInput type="search" className={`pl-10 py-2 px-4 rounded-3xl `} error={error} {...props} />
 
-            <SearchOutlinedIcon className={`text-xs stroke-0 absolute bottom-3.5 left-3.5 ${searchIconStyle}`} />
+                <SearchOutlinedIcon
+                    className={`text-xs stroke-0 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none ${searchIconStyle}`}
+                />
+            </div>
             <ErrorMessage error={error} />
         </div>
     );

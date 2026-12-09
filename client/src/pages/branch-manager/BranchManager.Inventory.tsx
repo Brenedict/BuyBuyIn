@@ -26,6 +26,22 @@ function formatThreshold(reorderThreshold: number) {
     return `≤ ${reorderThreshold} units`;
 }
 
+// Case-insensitive "contains" match across the given fields. Empty query matches everything.
+function matchesQuery(query: string, fields: Array<string | number | null | undefined>) {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return true;
+    return fields.some((field) => String(field ?? "").toLowerCase().includes(needle));
+}
+
+function matchesItem(item: BranchInventoryEntry, query: string) {
+    return matchesQuery(query, [
+        item.product.productName,
+        item.product.sku,
+        item.product.category?.categoryName,
+        item.product.supplier?.supplierName,
+    ]);
+}
+
 // Page-local components
 interface StatCardProps {
     icon: MaterialIcon;
@@ -104,10 +120,18 @@ function renderOutOfStockRow(item: BranchInventoryEntry) {
 // Main page
 export function BranchManager_Inventory() {
     const { items, summary } = useLoaderData<BranchInventoryListResponse>();
-    const { values, handleChange } = useFormSearchParams({ search: "" });
+    // One query param per table so searching one table does not filter the others.
+    const { values, handleChange } = useFormSearchParams({
+        outOfStockSearch: "",
+        stockSearch: "",
+    });
 
-    const outOfStock = items.filter((item) => item.status === "OUT_OF_STOCK");
-    const currentStock = items.filter((item) => item.status !== "OUT_OF_STOCK");
+    const outOfStock = items.filter(
+        (item) => item.status === "OUT_OF_STOCK" && matchesItem(item, values.outOfStockSearch)
+    );
+    const currentStock = items.filter(
+        (item) => item.status !== "OUT_OF_STOCK" && matchesItem(item, values.stockSearch)
+    );
 
     // Used for redirecting
     const navigate = useNavigatePage();
@@ -135,17 +159,9 @@ export function BranchManager_Inventory() {
                         </Text>
                     </div>
 
-                    <Form onChange={handleChange} className="flex items-center gap-3">
-                        <SearchInput
-                            name="search"
-                            placeholder="Search products, category & suppliers..."
-                            defaultValue={values.search}
-                            className="w-100"
-                        />
-                        <Button type="button" leftIcon={AddIcon} onClick={handleAddItem}>
-                            Add Item
-                        </Button>
-                    </Form>
+                    <Button type="button" leftIcon={AddIcon} onClick={handleAddItem}>
+                        Add Item
+                    </Button>
                 </div>
 
                 {/* Stat Cards */}
@@ -184,6 +200,16 @@ export function BranchManager_Inventory() {
                         </Text>
                     </Card.Header>
                     <Card.Body removePadding>
+                        <div className="px-4 py-3 border-b border-brown/20">
+                            <Form onChange={handleChange}>
+                                <SearchInput
+                                    name="outOfStockSearch"
+                                    placeholder="Search out of stock items..."
+                                    defaultValue={values.outOfStockSearch}
+                                    className="w-80"
+                                />
+                            </Form>
+                        </div>
                         <Table
                             bordered={false}
                             shadow={false}
@@ -202,16 +228,8 @@ export function BranchManager_Inventory() {
                             <Table.Row borderedBottom>
                                 <Table.Header text="Item" size="big" />
                                 <Table.Header text="Category" size="big" />
-                                <Table.Header
-                                    text="Reorder Threshold"
-
-                                    size="big"
-                                />
-                                <Table.Header
-                                    text="Unit Price"
-
-                                    size="big"
-                                />
+                                <Table.Header text="Reorder Threshold" size="big" />
+                                <Table.Header text="Unit Price" size="big" />
                                 <Table.Header text="Supplier" size="big" />
                                 <Table.Header text="Actions" size="big" />
                             </Table.Row>
@@ -228,6 +246,16 @@ export function BranchManager_Inventory() {
                         </Text>
                     </Card.Header>
                     <Card.Body removePadding>
+                        <div className="px-4 py-3 border-b border-brown/20">
+                            <Form onChange={handleChange}>
+                                <SearchInput
+                                    name="stockSearch"
+                                    placeholder="Search current stock..."
+                                    defaultValue={values.stockSearch}
+                                    className="w-80"
+                                />
+                            </Form>
+                        </div>
                         <Table
                             bordered={false}
                             shadow={false}

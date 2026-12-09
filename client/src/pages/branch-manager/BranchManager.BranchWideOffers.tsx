@@ -150,6 +150,16 @@ export function BranchManager_BranchWideOffers() {
     const branch = options.branches[0];
     const branchDetails = branch ? `Branch #${branch.branchId}` : "No branch assigned";
 
+    const normalizedQuery = values.search.trim().toLowerCase();
+    const filteredOffers = list.items.filter((offer) => {
+        if (!normalizedQuery) return true;
+        const dateRange = `${formatMonthDay(new Date(offer.startDate))} - ${formatMonthDay(new Date(offer.endDate))}`;
+        return (
+            offer.offerName.toLowerCase().includes(normalizedQuery) ||
+            dateRange.toLowerCase().includes(normalizedQuery)
+        );
+    });
+
     const statCards = [
         {
             label: "Total Offers In This Branch",
@@ -199,28 +209,17 @@ export function BranchManager_BranchWideOffers() {
                         </Text>
                     </div>
 
-                    <div className="flex flex-row flex-wrap items-center gap-4">
-                        <Form onChange={handleChange}>
-                            <SearchInput
-                                name="search"
-                                placeholder="Search Offers"
-                                defaultValue={values.search}
-                                className="w-64"
-                            />
-                        </Form>
-
-                        <Card isGlass={false} dropShadow={true} className="rounded-2xl bg-off-white px-6 py-4">
-                            <Text weight="bold" size="normal" variant="black">
-                                Branch Details
-                            </Text>
-                            <Text weight="extraBold" size="bigger" variant="crimson">
-                                {branch ? branch.location : "No branch assigned"}
-                            </Text>
-                            <Text size="normal" variant="black">
-                                {branchDetails}
-                            </Text>
-                        </Card>
-                    </div>
+                    <Card isGlass={false} dropShadow={true} className="rounded-2xl bg-off-white px-6 py-4">
+                        <Text weight="bold" size="normal" variant="black">
+                            Branch Details
+                        </Text>
+                        <Text weight="extraBold" size="bigger" variant="crimson">
+                            {branch ? branch.location : "No branch assigned"}
+                        </Text>
+                        <Text size="normal" variant="black">
+                            {branchDetails}
+                        </Text>
+                    </Card>
                 </div>
 
                 {/* --- STATS GRID SECTION --- */}
@@ -247,19 +246,31 @@ export function BranchManager_BranchWideOffers() {
                 </div>
 
                 {/* --- OFFERS SECTION --- */}
-                <Card isGlass={false} dropShadow={true} className="mt-4 flex flex-col">                    <Card.Header bordered={false} className="pt-16 px-8">
+                <Card isGlass={false} dropShadow={true} className="mt-4 flex flex-col">
+                    <Card.Header bordered={false} className="flex flex-row flex-wrap items-center justify-between gap-4 px-8 pt-16">
                         <Text weight="extraBold" size="bigger" variant="crimson" className="uppercase text-3xl">
                             OFFERS
                         </Text>
+
+                        <Form onChange={handleChange}>
+                            <SearchInput
+                                name="search"
+                                placeholder="Search offers by title or date..."
+                                defaultValue={values.search}
+                                className="w-80"
+                            />
+                        </Form>
                     </Card.Header>
 
                     <Card.Body className="px-8 pb-4">
                         <div className="border border-gray-400 rounded-3xl p-6">
-                            {list.items.length === 0 ? (
-                                <Text variant="slate-light">No offers found.</Text>
+                            {filteredOffers.length === 0 ? (
+                                <Text variant="slate-light">
+                                    {normalizedQuery ? `No offers match "${values.search}"` : "No offers found."}
+                                </Text>
                             ) : (
                                 <div className="grid grid-cols-2 xl:grid-cols-4 gap-6">
-                                    {list.items.map((offer) => (
+                                    {filteredOffers.map((offer) => (
                                         <OfferCard key={offer.id} offer={offer} />
                                     ))}
                                 </div>

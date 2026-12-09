@@ -19,7 +19,7 @@ const DEFAULT_VARIANT_OFFSET = 0;
 const BUTTON_VARIANT_OFFSET = 4;
 
 interface SelectInputProp extends LabelProp, Omit<React.SelectHTMLAttributes<HTMLSelectElement>, "children"> {
-    name: string;
+    name?: string;
     options: Record<string, string>;
     defaultValue: string;
     variant?: "default" | "button";
@@ -228,12 +228,23 @@ function SelectInputDefaultVariant({
         <section
             ref={triggerRef}
             data-select-trigger
+            role="button"
+            tabIndex={0}
+            aria-haspopup="listbox"
+            aria-expanded={isOpen}
             onClick={onToggle}
+            onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    onToggle();
+                }
+            }}
             className={`
                 flex justify-between items-center px-4 border border-[#cfcabd]
-                bg-off-white w-full min-w-48 placeholder-slate-light hover:bg-off-white-border transition-colors
+                bg-off-white w-full min-w-48 placeholder-slate-light hover:bg-off-white-border transition-colors duration-150
+                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2
                 ${isOpenStyle}
-                ${className}
+                ${className ?? ""}
             `}
         >
             <Text variant="black" size="normal" weight="medium" className="py-3">
@@ -311,19 +322,22 @@ function SelectDropdownPortal({
             }}
         >
             {/* The max-h-41 overflow-auto handles the automatic scrolling when options exceed ~3 items */}
-            <div className="max-h-41 overflow-auto">
+            <div className="max-h-41 overflow-auto" role="listbox">
                 {optionEntries.map(([label, value]) => {
                     const isSelected = selectedValue === value;
                     return (
-                        <div
+                        <button
+                            type="button"
+                            role="option"
+                            aria-selected={isSelected}
                             key={label}
                             onClick={() => onSelect(value)}
-                            className={`cursor-pointer px-4 py-2 hover:bg-off-white-border hover:text-slate-dark hover:font-normal ${
+                            className={`block w-full cursor-pointer px-4 py-2.5 text-left transition-colors duration-150 hover:bg-off-white-border hover:text-slate-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-crimson ${
                                 isSelected ? "bg-crimson font-bold text-cream" : "bg-off-white"
                             }`}
                         >
                             {label}
-                        </div>
+                        </button>
                     );
                 })}
             </div>

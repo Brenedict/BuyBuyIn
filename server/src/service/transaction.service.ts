@@ -1,0 +1,224 @@
+// General Imports
+import type { TransactionUpdateInput, TransactionWhereInput } from "@buybuyin/shared/prisma/models";
+import type { User } from "@buybuyin/shared/prisma/browser";
+import type {
+    TransactionFormCreateType,
+    TransactionFormUpdateType,
+    TransactionQueryType,
+} from "@buybuyin/shared/schema/transaction";
+
+// Models
+import TransactionModel, { TRANSACTION_SELECT } from "../models/transaction.model";
+
+// Prisma config
+import prisma from "../config/prisma.config";
+
+// Services
+import TransactionPricingService, { type PricingItem } from "./transactionPricing.service";
+
+// Utils
+import { HttpError } from "../utils/error.util";
+
+// ----------------------------- TYPES -----------------------------------------------------
+
+type Requestor = Pick<User, "id" | "role" | "businessId" | "branchId">;
+type TransactionRow = NonNullable<Awaited<ReturnType<typeof TransactionModel.getTransactionById>>>;
+
+// ----------------------------- PRIVATE FUNCTIONS -----------------------------------------
+
+const resolveBranchId = (requestor: Requestor): number => {
+    if (requestor.branchId === null || requestor.branchId === undefined) {
+        throw new HttpError(403, "User is not attached to a branch");
+    }
+
+    return requestor.branchId;
+};
+
+const normalizeTransactionItems = (items: TransactionFormCreateType["items"]): PricingItem[] => {
+    return items.map((item) => {
+        const hasProduct = item.productId !== undefined;
+        const hasOffer = item.branchWideOfferId !== undefined;
+
+        if (hasProduct === hasOffer) {
+            throw new HttpError(400, "Each item must reference either a product or a branch-wide offer, not both.");
+        }
+
+        return {
+            productId: item.productId ?? null,
+            branchWideOfferId: item.branchWideOfferId ?? null,
+            quantity: item.quantity,
+            isBundle: item.isBundle,
+        };
+    });
+};
+
+// ----------------------------- PUBLIC FUNCTIONS ------------------------------------------
+
+export default {
+    resolveBranchId,
+
+    async getTransactions(requestor: Requestor, query: TransactionQueryType) {
+        const branchId = resolveBranchId(requestor);
+        const { status, paymentMethod, page, limit } = query;
+
+        const where: TransactionWhereInput = {
+            branchId,
+            ...(status && { status }),
+            ...(paymentMethod && { paymentMethod }),
+        };
+
+        const [transactions, total] = await Promise.all([
+            TransactionModel.getTransactions({
+                where,
+                skip: (page - 1) * limit,
+                take: limit,
+                orderBy: { dateofTransaction: "desc" },
+            }),
+            TransactionModel.count({ where }),
+        ]);
+
+        return {
+            transactions,
+            pagination: {
+                page,
+                limit,
+                total,
+                totalPages: Math.max(1, Math.ceil(total / limit)),
+            },
+        };
+    },
+
+    async getTransaction(requestor: Requestor, transactionId: number): Promise<TransactionRow> {
+        const branchId = resolveBranchId(requestor);
+
+        const [transaction] = await TransactionModel.getTransactions({
+            where: { id: transactionId, branchId },
+            take: 1,
+        });
+
+        if (!transaction) {
+            throw new HttpError(404, "Transaction not found");
+        }
+
+        return transaction;
+    },
+
+    // Deprecated: input.currentPrice (on items) and input.discount are still accepted but ignored.
+    // Unit prices, the discount, and the total are all derived server-side by TransactionPricingService.
+    async createTransaction(requestor: Requestor, input: TransactionFormCreateType): Promise<TransactionRow> {
+        const branchId = resolveBranchId(requestor);
+        const normalizedItems = normalizeTransactionItems(input.items);
+        const priced = await TransactionPricingService.priceItems(normalizedItems, requestor);
+
+        const transaction = await prisma.$transaction(async (tx) => {
+            const created = await tx.transaction.create({
+                data: {
+                    totalPrice: priced.totalPrice,
+                    dateofTransaction: new Date(),
+                    paymentMethod: input.paymentMethod,
+                    status: "COMPLETE",
+                    discount: priced.discount,
+                    branchId,
+                    userId: requestor.id,
+                },
+                select: TRANSACTION_SELECT,
+            });
+
+            await tx.transactionItem.createMany({
+                data: priced.rows.map((item) => ({
+                    ...item,
+                    transactionId: created.id,
+                })),
+            });
+
+            return tx.transaction.findUnique({
+                where: { id: created.id },
+                select: TRANSACTION_SELECT,
+            });
+        });
+
+        if (!transaction) {
+            throw new HttpError(500, "Failed to create transaction");
+        }
+
+        return transaction;
+    },
+
+    async updateTransaction(
+        requestor: Requestor,
+        transactionId: number,
+        input: TransactionFormUpdateType
+    ): Promise<TransactionRow> {
+        const branchId = resolveBranchId(requestor);
+
+        const [existing] = await TransactionModel.getTransactions({
+            where: { id: transactionId, branchId },
+            take: 1,
+        });
+
+        if (!existing) {
+            throw new HttpError(404, "Transaction not found");
+        }
+
+        // Deprecated: input.discount (like item currentPrice) is accepted but ignored; see createTransaction.
+        const { items, discount: _ignoredDiscount, ...fields } = input;
+        const data: TransactionUpdateInput = { ...fields };
+
+        const updated = await prisma.$transaction(async (tx) => {
+            let nextTransaction = existing;
+
+            if (Object.keys(fields).length > 0) {
+                nextTransaction = await tx.transaction.update({
+                    where: { id: transactionId },
+                    data,
+                    select: TRANSACTION_SELECT,
+                });
+            }
+
+            if (items && items.length > 0) {
+                const normalizedItems = normalizeTransactionItems(items);
+                const priced = await TransactionPricingService.priceItems(normalizedItems, requestor, tx);
+
+                await tx.transactionItem.deleteMany({ where: { transactionId } });
+
+                await tx.transactionItem.createMany({
+                    data: priced.rows.map((item) => ({
+                        ...item,
+                        transactionId,
+                    })),
+                });
+
+                nextTransaction = await tx.transaction.update({
+                    where: { id: transactionId },
+                    data: {
+                        totalPrice: priced.totalPrice,
+                        discount: priced.discount,
+                    },
+                    select: TRANSACTION_SELECT,
+                });
+            }
+
+            return nextTransaction;
+        });
+
+        return updated;
+    },
+
+    async deleteTransaction(requestor: Requestor, transactionId: number): Promise<void> {
+        const branchId = resolveBranchId(requestor);
+
+        const [existing] = await TransactionModel.getTransactions({
+            where: { id: transactionId, branchId },
+            take: 1,
+        });
+
+        if (!existing) {
+            throw new HttpError(404, "Transaction not found");
+        }
+
+        await prisma.$transaction([
+            prisma.transactionItem.deleteMany({ where: { transactionId } }),
+            prisma.transaction.delete({ where: { id: transactionId } }),
+        ]);
+    },
+};

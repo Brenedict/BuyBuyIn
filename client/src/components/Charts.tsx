@@ -34,7 +34,7 @@ type BarChartProps = ComponentProps<typeof Bar> & { wrapperClassName?: string };
 export function BarChart({
     options,
     data,
-    wrapperClassName = "relative w-full h-full min-h-[250px]",
+    wrapperClassName = "relative w-full h-full min-h-[250px] ui-animate-fade-in",
     ...props
 }: BarChartProps) {
     const responsiveOptions = {
@@ -54,7 +54,7 @@ type DoughnutChartProps = ComponentProps<typeof Doughnut> & { wrapperClassName?:
 export function DoughnutChart({
     options,
     data,
-    wrapperClassName = "relative w-full h-full min-h-[250px]",
+    wrapperClassName = "relative w-full h-full min-h-[250px] ui-animate-fade-in",
     ...props
 }: DoughnutChartProps) {
     const responsiveOptions = {
@@ -74,7 +74,7 @@ type LineChartProps = ComponentProps<typeof Line> & { wrapperClassName?: string 
 export function LineChart({
     options,
     data,
-    wrapperClassName = "relative w-full h-full min-h-[250px]",
+    wrapperClassName = "relative w-full h-full min-h-[250px] ui-animate-fade-in",
     ...props
 }: LineChartProps) {
     const responsiveOptions = {
@@ -94,7 +94,7 @@ type PieChartProps = ComponentProps<typeof Pie> & { wrapperClassName?: string };
 export function PieChart({
     options,
     data,
-    wrapperClassName = "relative w-full h-full min-h-[250px]",
+    wrapperClassName = "relative w-full h-full min-h-[250px] ui-animate-fade-in",
     ...props
 }: PieChartProps) {
     const responsiveOptions = {
@@ -113,7 +113,7 @@ type ScatterChartProps = ComponentProps<typeof Scatter> & { wrapperClassName?: s
 export function ScatterChart({
     options,
     data,
-    wrapperClassName = "relative w-full h-full min-h-[250px]",
+    wrapperClassName = "relative w-full h-full min-h-[250px] ui-animate-fade-in",
     ...props
 }: ScatterChartProps) {
     const responsiveOptions = {

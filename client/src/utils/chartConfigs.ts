@@ -14,25 +14,30 @@ export function NumberFormat(value: number, symbol?: string) {
     return `${symbol ?? ""} ${value.toLocaleString()}`;
 }
 
+function toColorArray(color: ChartColorName | ChartColorName[]) {
+    return Array.isArray(color) ? color.map((c) => getChartColor(c)) : null;
+}
+
 // ------------------------ SALES OVERVIEW ------------------------
 export function buildSalesOverviewData(
     labels: string[],
     data: number[],
     datasetLabel: string = "Total Sales",
-    color: ChartColorName = "brown"
+    color: ChartColorName | ChartColorName[] = "brown"
 ) {
-    const chartColor = getChartColor(color);
+    const colors = toColorArray(color);
+    const single = colors ? null : getChartColor(color as ChartColorName);
     return {
         labels,
         datasets: [
             {
                 label: datasetLabel,
                 data,
-                backgroundColor: chartColor.bg,
-                borderColor: chartColor.border,
+                backgroundColor: colors ? colors.map((c) => c.bg) : single!.bg,
+                borderColor: colors ? colors.map((c) => c.border) : single!.border,
                 borderWidth: 0,
                 borderRadius: 8,
-                hoverBackgroundColor: chartColor.border,
+                hoverBackgroundColor: colors ? colors.map((c) => c.border) : single!.border,
             },
         ],
     };
@@ -112,20 +117,21 @@ export function buildInterBranchData(
     labels: string[],
     data: number[],
     datasetLabel: string = "Performance",
-    color: ChartColorName = "crimson"
+    color: ChartColorName | ChartColorName[] = "crimson"
 ) {
-    const chartColor = getChartColor(color);
+    const colors = toColorArray(color);
+    const single = colors ? null : getChartColor(color as ChartColorName);
     return {
         labels,
         datasets: [
             {
                 label: datasetLabel,
                 data,
-                backgroundColor: chartColor.bg,
-                borderColor: chartColor.border,
+                backgroundColor: colors ? colors.map((c) => c.bg) : single!.bg,
+                borderColor: colors ? colors.map((c) => c.border) : single!.border,
                 borderWidth: 0,
                 borderRadius: 8,
-                hoverBackgroundColor: chartColor.border,
+                hoverBackgroundColor: colors ? colors.map((c) => c.border) : single!.border,
             },
         ],
     };

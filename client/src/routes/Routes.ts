@@ -16,11 +16,16 @@ export const ROUTES = {
         return {
             root: `${base}/`,
             dashboard: `${base}/dashboard`,
+            dashboardStartShift: `${base}/dashboard/start-shift`,
             transactions: `${base}/transactions`,
             transactionsView: `${base}/transactions/view`,
             transactionsEdit: (id?: string) => (id ? `${base}/transactions/${id}/edit` : `${base}/transactions/edit`),
             pointOfSale: `${base}/point-of-sale`,
             xRead: `${base}/x-read`,
+            xReadEndShift: `${base}/x-read/end-shift`,
+            xReadReport: `${base}/x-read/report`,
+            xReadPrint: `${base}/x-read/print`,
+            xReadTransactionView: (receiptNo?: string) => `${base}/x-read/transactions/${receiptNo}/view`,
         };
     })(),
 

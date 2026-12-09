@@ -1,4 +1,5 @@
 // General Imports
+import { useEffect } from "react";
 import { Outlet } from "react-router";
 
 // Components
@@ -11,9 +12,19 @@ import { Block, Campaign, LocalOffer, Paid, PriorityHigh, ShoppingCartCheckout, 
 
 // Hooks
 import { useGlobalContext } from "../shared/AccessValidator";
+import useNavigatePage from "../../hooks/useNavigatePage";
+import { ROUTES } from "../../routes/Routes";
+import { consumeCashierOpeningCountPending } from "../../utils/cashierShiftSession";
 
 export function Cashier_Dashboard() {
     const { user } = useGlobalContext();
+    const navigate = useNavigatePage();
+
+    useEffect(() => {
+        if (consumeCashierOpeningCountPending()) {
+            navigate(ROUTES.CASHIER.dashboardStartShift);
+        }
+    }, [navigate]);
 
     const cashierName = `${user?.firstName ?? ""}`;
     const syncTime = "67";

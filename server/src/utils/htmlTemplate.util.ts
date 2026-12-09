@@ -14,6 +14,23 @@ import path from "path";
 import DateUtil from "./date.util";
 import type { AssignableRole } from "../service/email.service";
 
+// Locally the server process runs from `server/`, while on Vercel the function
+// bundle runs from the repository root. Resolve the templates in both layouts.
+const readTemplate = (fileName: string): string => {
+    const candidates = [
+        path.join(process.cwd(), "src", "html_templates", fileName),
+        path.join(process.cwd(), "server", "src", "html_templates", fileName),
+    ];
+
+    const templatePath = candidates.find((candidate) => fs.existsSync(candidate));
+
+    if (!templatePath) {
+        throw new Error(`Email template not found: ${fileName}`);
+    }
+
+    return fs.readFileSync(templatePath, "utf-8");
+};
+
 export default {
     formatAccountCreationTemplate(
         recipientRole: AssignableRole,
@@ -36,15 +53,12 @@ export default {
         };
 
         // Retrieves HTML template sent in the email
-        const templatePath = path.join(process.cwd(), "src", "html_templates", roleHtmlTemplates[recipientRole]);
-        const htmlTemplate = fs.readFileSync(templatePath, "utf-8");
+        const htmlTemplate = readTemplate(roleHtmlTemplates[recipientRole]);
 
         // Replaces link in the HTML template
-        let populatedHtml = htmlTemplate;
-
         // Formats email sent
         const confirmationLink = `${baseUrl}/verify-email?token=${hashedToken}`;
-        populatedHtml = htmlTemplate.replaceAll("${resetLink}", () => confirmationLink);
+        let populatedHtml = htmlTemplate.replaceAll("${resetLink}", () => confirmationLink);
 
         const linkDuration = DateUtil.formatResetLinkDurationEmail(smtpExpirationOffset);
         populatedHtml = populatedHtml.replaceAll("${linkDuration}", () => linkDuration);
@@ -56,8 +70,7 @@ export default {
     },
 
     formatAccountRegisteredSuccessTemplate(fullName: string, email: string) {
-        const templatePath = path.join(process.cwd(), "src", "html_templates", "account-registered-success.html");
-        const htmlTemplate = fs.readFileSync(templatePath, "utf-8");
+        const htmlTemplate = readTemplate("account-registered-success.html");
         let populatedHtml = htmlTemplate;
 
         populatedHtml = populatedHtml.replaceAll("${fullName}", () => fullName);

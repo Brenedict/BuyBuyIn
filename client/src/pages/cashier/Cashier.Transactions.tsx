@@ -10,7 +10,10 @@ import SelectInput from "../../components/inputs/SelectInput";
 import { PageHeader } from "../../components/PageHeader";
 import { TABLE_CASHIER_TRANSACTIONS } from "../../TESTINGDATA/cashierTransactionData";
 
-// Icons
+import useNavigatePage from "../../hooks/useNavigatePage";
+
+import { ROUTES } from "../../routes/Routes";
+
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 
 export function Cashier_Transactions() {
@@ -39,8 +42,14 @@ export function Cashier_Transactions() {
         Cashier: "cashier",
     };
 
+    const navigate = useNavigatePage();
+
     const handleView = () => {
-        console.log("View clicked", { dateFrom, dateTo, summaryBy });
+        const query = new URLSearchParams({ summaryBy });
+        if (dateFrom) query.set("from", dateFrom);
+        if (dateTo) query.set("to", dateTo);
+
+        navigate(`${ROUTES.CASHIER.transactionsView}?${query.toString()}`);
     };
 
     return (
@@ -59,8 +68,8 @@ export function Cashier_Transactions() {
                                     <GeneralInput
                                         type="date"
                                         placeholder="MM/DD/YYYY"
-                                        defaultValue={dateFrom}
-                                        onChange={(e) => setDateFrom(e.target.value)}
+                                        defaultValue={dateTo}
+                                        onChange={(e) => setDateTo(e.target.value)}
                                     />
                                 </div>
                                 <Text weight="regular" size="medium" variant="black">
@@ -94,7 +103,13 @@ export function Cashier_Transactions() {
                                         onChange={(e) => setSummaryBy(e.target.value)}
                                     ></SelectInput>
                                 </div>
-                                <Button variant="main" onClick={handleView} className="shrink-0" leftIcon={VisibilityOutlinedIcon}>
+                                <Button
+                                    type="button"
+                                    variant="main"
+                                    onClick={handleView}
+                                    className="shrink-0"
+                                    leftIcon={VisibilityOutlinedIcon}
+                                >
                                     VIEW
                                 </Button>
                             </div>

@@ -17,6 +17,7 @@ export const ROUTES = {
             root: `${base}/`,
             dashboard: `${base}/dashboard`,
             transactions: `${base}/transactions`,
+            transactionsView: `${base}/transactions/view`,
             transactionsEdit: (id?: string) => (id ? `${base}/transactions/${id}/edit` : `${base}/transactions/edit`),
             pointOfSale: `${base}/point-of-sale`,
             xRead: `${base}/x-read`,

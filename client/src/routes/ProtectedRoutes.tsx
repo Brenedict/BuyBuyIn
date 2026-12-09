@@ -121,6 +121,8 @@ import {
     VoidCurrentSalePopup,
 } from "../components/popups/cashier/TransactionPopups";
 
+import { SalesSummaryViewPopup } from "../components/popups/cashier/SalesSummaryPopups";
+
 // HQ Admin Pages and Popups
 import HQ_BranchWideOffers from "../pages/hq-admin/HQ.BranchWideOffers";
 import HQ_Dashboard from "../pages/hq-admin/HQ.Dashboard";
@@ -316,7 +318,7 @@ export const protectedRoutes: RouteObject[] = [
                             {
                                 path: ROUTES.CASHIER.transactions,
                                 element: <Cashier_Transactions />,
-                                children: [...globalPopups],
+                                children: [{ path: "view", element: <SalesSummaryViewPopup /> }, ...globalPopups],
                             },
                             {
                                 path: ROUTES.CASHIER.pointOfSale,

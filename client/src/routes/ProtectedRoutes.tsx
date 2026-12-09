@@ -100,7 +100,7 @@ import {
 } from "../components/popups/branch-manager/InventoryPopups";
 import { CashierAddEditPopup, CashierDeletePopup } from "../components/popups/branch-manager/CashierAccountsPopups";
 import { ViewOfferPopup } from "../components/popups/branch-manager/BranchOffersPopups";
-import { ViewTransactionPopup } from "../components/popups/branch-manager/TransactionItemsPopup";
+import { BranchManagerTransactionPopup } from "../components/popups/branch-manager/TransactionPopup";
 // Cashier Pages
 import Cashier_Dashboard from "../pages/cashier/Cashier.Dashboard";
 import Cashier_PointOfSale from "../pages/cashier/Cashier.PointOfSale";
@@ -197,7 +197,18 @@ export const protectedRoutes: RouteObject[] = [
                                 path: ROUTES.BRANCH_MANAGER.dashboard,
                                 element: <BranchManager_Dashboard />,
                                 loader: getBranchManagerDashboard,
-                                children: [...globalPopups],
+                                children: [
+                                    {
+                                        path: "transactions/:id/view",
+                                        element: (
+                                            <BranchManagerTransactionPopup
+                                                returnTo={ROUTES.BRANCH_MANAGER.dashboard}
+                                            />
+                                        ),
+                                        loader: getBranchManagerTransaction,
+                                    },
+                                    ...globalPopups,
+                                ],
                             },
                             {
                                 path: ROUTES.BRANCH_MANAGER.inventory,
@@ -292,7 +303,11 @@ export const protectedRoutes: RouteObject[] = [
                                 children: [
                                     {
                                         path: ":id/view",
-                                        element: <ViewTransactionPopup />,
+                                        element: (
+                                            <BranchManagerTransactionPopup
+                                                returnTo={ROUTES.BRANCH_MANAGER.transactions}
+                                            />
+                                        ),
                                         loader: getBranchManagerTransaction,
                                     },
                                     ...globalPopups,

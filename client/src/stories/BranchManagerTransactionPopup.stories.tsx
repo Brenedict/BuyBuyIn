@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { MemoryRouter } from "react-router";
+import { createMemoryRouter, RouterProvider } from "react-router";
 
-import { TransactionItemsView } from "../components/popups/branch-manager/TransactionItemsPopup";
+import { BranchManagerTransactionPopup } from "../components/popups/branch-manager/TransactionPopup";
 import type { TransactionEntry } from "../api/transactionService";
 
 import "../index.css";
@@ -43,41 +43,37 @@ const mockTransaction: TransactionEntry = {
     ],
 };
 
+function StoryRender() {
+    const router = createMemoryRouter(
+        [
+            {
+                path: "/",
+                element: <BranchManagerTransactionPopup returnTo="/branch-manager/transactions" />,
+                loader: () => mockTransaction,
+            },
+        ],
+        { initialEntries: ["/"] }
+    );
+
+    return <RouterProvider router={router} />;
+}
+
 const meta = {
     title: "All-Components/BranchManagerTransactionPopup",
-    component: TransactionItemsView,
+    component: StoryRender,
     parameters: {
         layout: "fullscreen",
         docs: {
             description: {
-                component: "Popup content showing a transaction's line items for the branch manager transactions page.",
+                component:
+                    "Popup showing a branch manager transaction's details using real transaction data shape and the print flow.",
             },
         },
     },
     tags: ["autodocs"],
-    decorators: [
-        (Story) => (
-            <MemoryRouter>
-                <div className="min-h-[500px] bg-cream p-6">
-                    <Story />
-                </div>
-            </MemoryRouter>
-        ),
-    ],
-} satisfies Meta<typeof TransactionItemsView>;
+} satisfies Meta<typeof StoryRender>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
-    args: {
-        transaction: mockTransaction,
-    },
-    parameters: {
-        docs: {
-            description: {
-                story: "Shows a transaction summary with two product lines and one branch-wide offer discount line.",
-            },
-        },
-    },
-};
+export const Default: Story = {};

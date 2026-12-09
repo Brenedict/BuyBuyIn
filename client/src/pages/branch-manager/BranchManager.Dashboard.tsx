@@ -15,6 +15,12 @@ import { AnalyticsCard, PerformanceCard, SalesOverviewCard } from "../../compone
 import { formatShortDate } from "../../utils/dateUtils";
 import { type ChartColorName } from "../../utils/chartColors";
 
+// Hooks
+import useNavigatePage from "../../hooks/useNavigatePage";
+
+// Routes & Utils
+import { ROUTES } from "../../routes/Routes";
+
 // Material UI Icons
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 
@@ -52,8 +58,9 @@ export function BranchManager_Dashboard() {
         color: dataset.color as ChartColorName,
     }));
 
+    const navigate = useNavigatePage();
     const handleView = (id: string | number) => () => {
-        alert(`View: ${id}`);
+        navigate(ROUTES.BRANCH_MANAGER.dashboardTransactionView(String(id)));
     };
 
     return (

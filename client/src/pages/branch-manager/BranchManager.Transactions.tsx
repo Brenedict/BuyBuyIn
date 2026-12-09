@@ -22,7 +22,7 @@ import type { PaymentMethodType } from "@buybuyin/shared/prisma/enums";
 // API Services
 import type { TransactionListResponse } from "../../api/transactionService";
 
-// Icons
+// Material UI Icons
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import PointOfSaleOutlinedIcon from "@mui/icons-material/PointOfSaleOutlined";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
@@ -290,11 +290,9 @@ export default function BranchManager_Transactions() {
     const { transactions } = useLoaderData<TransactionListResponse>();
     const navigate = useNavigatePage();
     const { timeframe, setTimeframe, matchesTimeframe } = useTimeframeFilter();
-
     const [searchQuery, setSearchQuery] = useState("");
     const [paymentFilter, setPaymentFilter] = useState("All Methods");
     const [quantityFilter, setQuantityFilter] = useState("All Quantities");
-
     const rows: TransactionRow[] = transactions.map((txn) => ({
         id: txn.id,
         userId: txn.user?.id ?? null,

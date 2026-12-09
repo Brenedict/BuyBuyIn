@@ -56,3 +56,10 @@ export const SAMPLE_TRANSACTIONS = [
         paymentMethod: "Card Payment",
     },
 ];
+
+export const MOCK_TRANSACTION_PRODUCTS = [
+    "Anime T-Shirt (One Piece)",
+    "Male Tee White Clean",
+    "School Socks (White)",
+    "Umbrella (Variant 2)",
+];

@@ -136,7 +136,7 @@ function StatCardsSection({
     const totalBranches = branches.length;
     const totalManagers = managers.length;
     const totalAccountLimits = branches.reduce((sum, branch) => sum + branch.accountLimit, 0);
-    const activeManagers = managers.length;
+    const activeManagers = managers.filter((manager) => manager.accountStatus === AccountStatusType.ACTIVE).length;
 
     const StatCard = ({ title, value, icon, iconColor }: any) => (
         <Card isGlass={false} className="flex-1 min-w-[230px]">
@@ -179,7 +179,11 @@ function StatCardsSection({
 
 // Returns true only when the account is unverified and its verification token has actually expired.
 // Brand-new accounts (with a live token) and accounts without a token do not get a resend option.
-const canResendVerification = (user: { accountStatus: string; resetToken: string | null; resetTokenExpiresAt: string | null }) => {
+const canResendVerification = (user: {
+    accountStatus: string;
+    resetToken: string | null;
+    resetTokenExpiresAt: string | null;
+}) => {
     if (user.accountStatus !== AccountStatusType.UNVERIFIED) return false;
 
     if (!user.resetToken || !user.resetTokenExpiresAt) return false;
@@ -228,9 +232,14 @@ function BranchesSection({
                             }}
                         />
                     </div>
-                    <Button variant="main" size="medium" className="whitespace-nowrap" onClick={handleAdd} leftIcon={AddIcon}>
-                        + Add Branch
-                    </Button>
+                    <Button
+                        variant="main"
+                        size="medium"
+                        className="whitespace-nowrap"
+                        onClick={handleAdd}
+                        leftIcon={AddIcon}
+                    >
+                        Add Branch                    </Button>
                 </div>
             </Card.Body>
 
@@ -314,9 +323,14 @@ function BranchManagersSection({
                             }}
                         />
                     </div>
-                    <Button variant="main" size="medium" className="whitespace-nowrap" onClick={handleAdd} leftIcon={AddIcon}>
-                        + Register Manager
-                    </Button>
+                    <Button
+                        variant="main"
+                        size="medium"
+                        className="whitespace-nowrap"
+                        onClick={handleAdd}
+                        leftIcon={AddIcon}
+                    >
+                        Register Manager                    </Button>
                 </div>
             </Card.Body>
 

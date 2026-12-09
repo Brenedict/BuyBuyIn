@@ -44,6 +44,35 @@ type UserSeed = {
     businessId: number | null;
     branchKey: string | null;
     accountStatus: AccountStatusType;
+    // Optional fields for testing resend/status flows (reset tokens are placeholders in dev seed)
+    resetToken?: string | null;
+    resetTokenExpiresAt?: Date | null;
+};
+
+type OfferSeed = {
+    offerName: string;
+    description: string;
+    offerType: OfferType;
+    offerStatus: OfferStatusType;
+    discountType?: DiscountType;
+    overallDiscountValue?: number;
+};
+
+type TransactionSeed = {
+    branchKey: string;
+    cashierEmail: string;
+    productNames: string[];
+    quantity: number;
+    daysAgo: number;
+    paymentMethod: PaymentMethodType;
+    withOverallOffer: boolean;
+    status: TransactionStatusType;
+};
+
+type BranchSeed = {
+    key: string;
+    location: string;
+    accountLimit: number;
 };
 
 type OfferSeed = {
@@ -297,89 +326,15 @@ const individualOfferSeed: OfferSeed = {
 };
 
 // User Data (keeps existing dev credential emails working)
-const userSeeds: UserSeed[] = [
-    {
-        email: "superadmin@gmail.com",
-        firstName: "John",
-        lastName: "Doe",
-        role: "SUPERADMIN",
-        businessId: null,
-        branchKey: null,
-        accountStatus: "ACTIVE",
-    },
-    {
-        email: "hqadmin@gmail.com",
-        firstName: "John",
-        lastName: "Doe",
-        role: "HQADMIN",
-        businessId: 0,
-        branchKey: null,
-        accountStatus: "ACTIVE",
-    },
-    {
-        email: "branchmanager@gmail.com",
-        firstName: "John",
-        lastName: "Doe",
-        role: "BRANCHMANAGER",
-        businessId: 0,
-        branchKey: "main",
-        accountStatus: "ACTIVE",
-    },
-    {
-        email: "cashier@gmail.com",
-        firstName: "Maria",
-        lastName: "Santos",
-        role: "CASHIER",
-        businessId: 0,
-        branchKey: "main",
-        accountStatus: "ACTIVE",
-    },
-    {
-        email: "cashier2.main@buybuyin.com",
-        firstName: "Kevin",
-        lastName: "Reyes",
-        role: "CASHIER",
-        businessId: 0,
-        branchKey: "main",
-        accountStatus: "ACTIVE",
-    },
-    {
-        email: "bm.north@buybuyin.com",
-        firstName: "Paolo",
-        lastName: "Reyes",
-        role: "BRANCHMANAGER",
-        businessId: 0,
-        branchKey: "north",
-        accountStatus: "ACTIVE",
-    },
-    {
-        email: "cashier.north@buybuyin.com",
-        firstName: "Alyssa",
-        lastName: "Cruz",
-        role: "CASHIER",
-        businessId: 0,
-        branchKey: "north",
-        accountStatus: "ACTIVE",
-    },
-    {
-        email: "cashier2.north@buybuyin.com",
-        firstName: "Daniel",
-        lastName: "Lim",
-        role: "CASHIER",
-        businessId: 0,
-        branchKey: "north",
-        accountStatus: "ACTIVE",
-    },
-    {
-        email: "bm.south@buybuyin.com",
-        firstName: "Leah",
-        lastName: "Garcia",
-        role: "BRANCHMANAGER",
-        businessId: 0,
-        branchKey: "south",
-        accountStatus: "ACTIVE",
-    },
-    {
+// --- Manage Users (Phase 4) test accounts (password for all seeded dev users: "password123") ---
+// SUPERADMIN: superadmin@gmail.com (ACTIVE)
+// HQ Admin: hqadmin@gmail.com (ACTIVE)
+// Branch Managers: branchmanager@gmail.com (Main, ACTIVE), bm.north@buybuyin.com (North, ACTIVE),
+//   bm.south@buybuyin.com (South, ACTIVE). Optional test: bm.unverified.north@buybuyin.com (North, UNVERIFIED, expired reset token -> resend allowed per client logic).
+// Cashiers (Main): cashier@gmail.com (ACTIVE), cashier2.main@buybuyin.com (ACTIVE), cashier.unverified.main@buybuyin.com (UNVERIFIED, expired reset token -> resend allowed).
+// Cashiers (North): cashier.north@buybuyin.com (ACTIVE), cashier2.north@buybuyin.com (ACTIVE)
+// Cashiers (South): cashier.south@buybuyin.com (ACTIVE), cashier2.south@buybuyin.com (ACTIVE)
+// Notes: UNVERIFIED examples set resetToken to a non-empty placeholder and resetTokenExpiresAt to a past Date (expired) so client resend logic treats them as resendable.    {
         email: "cashier.south@buybuyin.com",
         firstName: "Carlo",
         lastName: "Mendoza",
@@ -396,6 +351,18 @@ const userSeeds: UserSeed[] = [
         businessId: 0,
         branchKey: "south",
         accountStatus: "ACTIVE",
+    },
+    {
+        email: "cashier.unverified.main@buybuyin.com",
+        firstName: "Uma",
+        lastName: "Dela Cruz",
+        role: "CASHIER",
+        businessId: 0,
+        branchKey: "main",
+        accountStatus: "UNVERIFIED",
+        // Expired reset token -> client canResendVerification allows resend (UNVERIFIED + token + expired)
+        resetToken: "seed-expired-reset-token-cashier-main",
+        resetTokenExpiresAt: new Date("2020-01-01T00:00:00.000Z"),
     },
 ];
 
@@ -739,7 +706,7 @@ async function main() {
 
     // Categories
     const categories = await prisma.category.createManyAndReturn({
-        data: categorySeeds,
+        data: categorySeeds.map((category) => ({ ...category, businessId: business.id })),
     });
     const categoryIdByName = new Map(categories.map((category) => [category.categoryName, category.id]));
 
@@ -789,6 +756,8 @@ async function main() {
             businessId: user.role === "SUPERADMIN" ? null : business.id,
             branchId: user.branchKey ? branchIdByKey.get(user.branchKey)! : null,
             accountStatus: user.accountStatus,
+            resetToken: user.resetToken ?? null,
+            resetTokenExpiresAt: user.resetTokenExpiresAt ?? null,
         })),
     });
 

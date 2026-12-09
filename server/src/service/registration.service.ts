@@ -210,8 +210,15 @@ export default {
         const data: { branchId?: number | null; businessId?: number | null } = {};
 
         if (branchId !== undefined) {
+            if (branchId === null) {
+                throw new HttpError(400, "Manager must be assigned to a branch in your business");
+            }
+            const resolvedBusinessId = await this.resolveBranchBusiness(branchId);
+            if (requestorBusinessId !== undefined && requestorBusinessId !== null && resolvedBusinessId !== requestorBusinessId) {
+                throw new HttpError(400, "Branch does not belong to your business");
+            }
             data.branchId = branchId;
-            data.businessId = branchId === null ? null : ((await this.resolveBranchBusiness(branchId)) ?? null);
+            data.businessId = resolvedBusinessId;
         }
 
         return UserModel.updateUser(userId, { ...fields, ...data });
@@ -224,14 +231,21 @@ export default {
         this.assertSameBusiness(existing.businessId, requestorBusinessId);
 
         const { businessId: _ignored, branchId, ...fields } = user;
-        const data: { branchId?: number | null; businessId?: number | null } = {};
+        const data: Record<string, unknown> = { ...fields };
 
         if (branchId !== undefined) {
+            if (branchId === null) {
+                throw new HttpError(400, "Cashier must be assigned to a branch in your business");
+            }
+            const resolvedBusinessId = await this.resolveBranchBusiness(branchId);
+            if (requestorBusinessId !== undefined && requestorBusinessId !== null && resolvedBusinessId !== requestorBusinessId) {
+                throw new HttpError(400, "Branch does not belong to your business");
+            }
             data.branchId = branchId;
-            data.businessId = branchId === null ? null : ((await this.resolveBranchBusiness(branchId)) ?? null);
+            data.businessId = resolvedBusinessId;
         }
 
-        return UserModel.updateUser(userId, { ...fields, ...data });
+        return UserModel.updateUser(userId, data as UserUncheckedUpdateInput);
     },
 
     // Deactivates / reactivates an account (used by the Manage radio popup).

@@ -36,7 +36,7 @@ interface StatCardProps {
 
 function InventoryStatCard({ icon, title, value, subtitle }: StatCardProps) {
     return (
-        <Card className="grow">
+        <Card className="grow" isGlass={false}>
             <Card.Body className="flex flex-col gap-1">
                 <Text
                     size="normal"
@@ -63,7 +63,7 @@ function ItemRowActions({ id }: { id: string }) {
     return (
         <div className="flex items-center gap-2 justify-center">
             <Button
-                size="smallest"
+                size="small"
                 variant="secondary"
                 className="border-0! shadow!"
                 leftIcon={AddShoppingCartOutlinedIcon}
@@ -72,7 +72,7 @@ function ItemRowActions({ id }: { id: string }) {
                 Restock
             </Button>
             <Button
-                size="smallest"
+                size="small"
                 variant="main"
                 className="border-0! shadow!"
                 leftIcon={DeleteForeverOutlinedIcon}
@@ -122,15 +122,15 @@ export function BranchManager_Inventory() {
     };
 
     return (
-        <Card>
-            <Card.Body className="flex flex-col gap-8 py-6 px-10 overflow-scroll">
+        <Card className="w-full">
+            <Card.Body className="flex flex-col gap-8 py-6 px-10">
                 {/* Header */}
                 <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div>
+                    <div className="space-y-1">
                         <Text variant="crimson" size="large" weight="extraBold">
-                            INVENTORY TRACKING
+                            Inventory Tracking
                         </Text>
-                        <Text variant="brown" size="normal" weight="light">
+                        <Text variant="brown" size="big" weight="light" className="leading-snug">
                             Monitor stock and stay ahead of restocking
                         </Text>
                     </div>
@@ -177,7 +177,7 @@ export function BranchManager_Inventory() {
                 </div>
 
                 {/* Out of Stock Table */}
-                <Card>
+                <Card isGlass={false}>
                     <Card.Header centerContent bordered>
                         <Text variant="crimson" size="bigger" weight="extraBold">
                             Out of Stock
@@ -221,7 +221,7 @@ export function BranchManager_Inventory() {
                 </Card>
 
                 {/* Current Stock Levels Table */}
-                <Card>
+                <Card isGlass={false}>
                     <Card.Header centerContent bordered>
                         <Text variant="crimson" size="bigger" weight="extraBold">
                             Current Stock Levels

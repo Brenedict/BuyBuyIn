@@ -69,8 +69,10 @@ export const seedCatalogue = async (): Promise<SeededCatalogue> => {
         },
     });
 
-    const apparelCategory = await prisma.category.create({ data: mockCategory });
-    const homewareCategory = await prisma.category.create({ data: { categoryName: "Homeware" } });
+    const apparelCategory = await prisma.category.create({ data: { ...mockCategory, businessId: business.id } });
+    const homewareCategory = await prisma.category.create({
+        data: { categoryName: "Homeware", businessId: business.id },
+    });
 
     const suppliers = [primarySupplier, secondarySupplier];
     const categories = [apparelCategory, homewareCategory];

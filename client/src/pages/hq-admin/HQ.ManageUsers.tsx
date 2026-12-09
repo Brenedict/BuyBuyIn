@@ -11,6 +11,7 @@ import Table from "../../components/Table";
 import SearchInput from "../../components/inputs/SearchInput";
 import SelectInput from "../../components/inputs/SelectInput";
 import Icon from "../../components/Icon";
+import { ActionButtons, EditDeleteButtons, EditManageButtons } from "../../components/partials/TablePartials";
 
 // Icons
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
@@ -19,6 +20,7 @@ import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalance
 import HowToRegOutlinedIcon from "@mui/icons-material/HowToRegOutlined";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
+import AddIcon from "@mui/icons-material/Add";
 
 // Hooks
 import useNavigatePage from "../../hooks/useNavigatePage";
@@ -81,50 +83,44 @@ export default function HQAdmin_ManageUsers() {
         navigate(ROUTES.HQ_ADMIN.manageUsersManagerResend(String(id)), true);
 
     return (
-        <main className="flex flex-col w-full gap-6 pb-10">
-            <PageHeaderSection />
-
-            <StatCardsSection branches={branches} managers={managers} />
-            <BranchesSection
-                search={branchSearch}
-                onSearchChange={setBranchSearch}
-                locationFilter={branchLocationFilter}
-                onLocationChange={setBranchLocationFilter}
-                onLimitChange={setBranchLimitFilter}
-                uniqueLocations={uniqueLocations}
-                uniqueLimits={uniqueLimits}
-                filteredBranches={filteredBranches}
-                handleAdd={handleAddBranch}
-                handleEdit={handleEditBranch}
-                handleDelete={handleDeleteBranch}
-            />
-            <BranchManagersSection
-                search={managerSearch}
-                onSearchChange={setManagerSearch}
-                locationFilter={managerLocationFilter}
-                onLocationChange={setManagerLocationFilter}
-                uniqueLocations={uniqueLocations}
-                filteredManagers={filteredManagers}
-                handleAdd={handleAddManager}
-                handleEdit={handleEditManager}
-                handleManage={handleManageManager}
-                handleResendVerification={handleResendManager}
-            />
-            <Outlet />
-        </main>
-    );
-}
-
-/* SUB-COMPONENTS */
-function PageHeaderSection() {
-    return (
-        <Card>
-            <Card.Body className="py-6 px-10">
+        <Card className="w-full">
+            <Card.Body className="ui-stagger flex flex-col gap-6 py-6 px-10">
                 <PageHeader
-                    headerText="MANAGE BRANCHES & ACCOUNTS"
+                    headerText="Manage Branches & Accounts"
                     descriptionText="Oversee branch details and Branch Manager accounts."
                 />
+
+                <StatCardsSection branches={branches} managers={managers} />
+
+                <BranchesSection
+                    search={branchSearch}
+                    onSearchChange={setBranchSearch}
+                    locationFilter={branchLocationFilter}
+                    onLocationChange={setBranchLocationFilter}
+                    onLimitChange={setBranchLimitFilter}
+                    uniqueLocations={uniqueLocations}
+                    uniqueLimits={uniqueLimits}
+                    filteredBranches={filteredBranches}
+                    handleAdd={handleAddBranch}
+                    handleEdit={handleEditBranch}
+                    handleDelete={handleDeleteBranch}
+                />
+
+                <BranchManagersSection
+                    search={managerSearch}
+                    onSearchChange={setManagerSearch}
+                    locationFilter={managerLocationFilter}
+                    onLocationChange={setManagerLocationFilter}
+                    uniqueLocations={uniqueLocations}
+                    filteredManagers={filteredManagers}
+                    handleAdd={handleAddManager}
+                    handleEdit={handleEditManager}
+                    handleManage={handleManageManager}
+                    handleResendVerification={handleResendManager}
+                />
             </Card.Body>
+
+            <Outlet />
         </Card>
     );
 }
@@ -139,7 +135,7 @@ function StatCardsSection({
     const totalBranches = branches.length;
     const totalManagers = managers.length;
     const totalAccountLimits = branches.reduce((sum, branch) => sum + branch.accountLimit, 0);
-    const activeManagers = managers.length;
+    const activeManagers = managers.filter((manager) => manager.accountStatus === AccountStatusType.ACTIVE).length;
 
     const StatCard = ({ title, value, icon, iconColor }: any) => (
         <Card isGlass={false} className="flex-1 min-w-[230px]">
@@ -182,7 +178,11 @@ function StatCardsSection({
 
 // Returns true only when the account is unverified and its verification token has actually expired.
 // Brand-new accounts (with a live token) and accounts without a token do not get a resend option.
-const canResendVerification = (user: { accountStatus: string; resetToken: string | null; resetTokenExpiresAt: string | null }) => {
+const canResendVerification = (user: {
+    accountStatus: string;
+    resetToken: string | null;
+    resetTokenExpiresAt: string | null;
+}) => {
     if (user.accountStatus !== AccountStatusType.UNVERIFIED) return false;
 
     if (!user.resetToken || !user.resetTokenExpiresAt) return false;
@@ -202,7 +202,7 @@ function BranchesSection({
     handleDelete,
 }: any) {
     return (
-        <Card className="overflow-visible! z-20 relative">
+        <Card isGlass={false} className="overflow-visible! z-20 relative">
             <Card.Body className="py-4 px-10 border-b border-slate-dark">
                 <Text weight="bold" size="big" variant="crimson">
                     Branches
@@ -231,14 +231,26 @@ function BranchesSection({
                             }}
                         />
                     </div>
-                    <Button variant="main" size="medium" className="whitespace-nowrap" onClick={handleAdd}>
-                        + Add Branch
+                    <Button
+                        variant="main"
+                        size="medium"
+                        className="whitespace-nowrap"
+                        onClick={handleAdd}
+                        leftIcon={AddIcon}
+                    >
+                        Add Branch
                     </Button>
                 </div>
             </Card.Body>
 
-            <Card.Body className="flex flex-col gap-4 pb-6 px-10">
-                <Table pagination={{ maxItems: 3 }} rounded={true} bordered={true}>
+            <Card.Body removePadding bordered={false}>
+                <Table
+                    pagination={{ maxItems: 3 }}
+                    bordered={false}
+                    rounded={false}
+                    shadow={false}
+                    className="rounded-b-2xl"
+                >
                     <Table.Row borderedBottom>
                         <Table.Header text="Branch ID" />
                         <Table.Header text="Location" />
@@ -252,24 +264,11 @@ function BranchesSection({
                                 <Table.Data text={branch.location} />
                                 <Table.Data text={branch.accountLimit.toString()} />
                                 <Table.Data>
-                                    <div className="flex justify-center gap-2">
-                                        <Button
-                                            variant="secondary"
-                                            size="small"
-                                            className="rounded-3xl! px-4!"
-                                            onClick={handleEdit(branch.id)}
-                                        >
-                                            Edit
-                                        </Button>
-                                        <Button
-                                            variant="main"
-                                            size="small"
-                                            className="rounded-3xl! px-4!"
-                                            onClick={handleDelete(branch.id)}
-                                        >
-                                            Delete
-                                        </Button>
-                                    </div>
+                                    <EditDeleteButtons
+                                        id={branch.id}
+                                        handleEdit={handleEdit}
+                                        handleDelete={handleDelete}
+                                    />
                                 </Table.Data>
                             </Table.Row>
                         ))
@@ -295,7 +294,7 @@ function BranchManagersSection({
     handleResendVerification,
 }: any) {
     return (
-        <Card className="overflow-visible! z-10 relative">
+        <Card isGlass={false} className="overflow-visible! z-10 relative">
             <Card.Body className="py-4 px-10 border-b border-slate-dark">
                 <Text weight="bold" size="big" variant="crimson">
                     Branch Managers
@@ -324,14 +323,26 @@ function BranchManagersSection({
                             }}
                         />
                     </div>
-                    <Button variant="main" size="medium" className="whitespace-nowrap" onClick={handleAdd}>
-                        + Register Manager
+                    <Button
+                        variant="main"
+                        size="medium"
+                        className="whitespace-nowrap"
+                        onClick={handleAdd}
+                        leftIcon={AddIcon}
+                    >
+                        Register Manager
                     </Button>
                 </div>
             </Card.Body>
 
-            <Card.Body className="flex flex-col gap-4 pb-6 px-10">
-                <Table pagination={{ maxItems: 5 }} rounded={true} bordered={true}>
+            <Card.Body removePadding bordered={false}>
+                <Table
+                    pagination={{ maxItems: 5 }}
+                    bordered={false}
+                    rounded={false}
+                    shadow={false}
+                    className="rounded-b-2xl"
+                >
                     <Table.Row borderedBottom>
                         <Table.Header text="User ID" />
                         <Table.Header text="Location" />
@@ -351,33 +362,24 @@ function BranchManagersSection({
                                 <Table.Data text={manager.email} />
                                 <Table.Data text={manager.accountStatus} />
                                 <Table.Data>
-                                    <div className="flex justify-center gap-2">
-                                        <Button
-                                            variant="secondary"
-                                            size="small"
-                                            className="rounded-3xl! px-4!"
-                                            onClick={handleEdit(manager.id)}
-                                        >
-                                            Edit
-                                        </Button>
-                                        <Button
-                                            variant="secondary"
-                                            size="small"
-                                            className="rounded-3xl! px-4!"
-                                            onClick={handleManage(manager.id)}
-                                        >
-                                            Manage
-                                        </Button>
+                                    <div className="flex items-center justify-center gap-2">
+                                        <EditManageButtons
+                                            id={manager.id}
+                                            handleEdit={handleEdit}
+                                            handleManage={handleManage}
+                                        />
                                         {canResendVerification(manager) && (
-                                            <Button
-                                                variant="main"
-                                                size="small"
-                                                leftIcon={SendOutlinedIcon}
-                                                className="rounded-3xl! px-4!"
-                                                onClick={handleResendVerification(manager.id)}
-                                            >
-                                                Resend Verification
-                                            </Button>
+                                            <ActionButtons
+                                                id={manager.id}
+                                                actions={[
+                                                    {
+                                                        text: "Resend Verification",
+                                                        variant: "main",
+                                                        leftIcon: SendOutlinedIcon,
+                                                        handleClick: (id) => handleResendVerification(String(id)),
+                                                    },
+                                                ]}
+                                            />
                                         )}
                                     </div>
                                 </Table.Data>

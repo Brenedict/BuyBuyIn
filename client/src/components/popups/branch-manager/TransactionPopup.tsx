@@ -1,6 +1,9 @@
 // General Imports
 import { useState } from "react";
-import { useParams } from "react-router";
+import { useLoaderData } from "react-router";
+
+// BuyBuyIn Shared Imports
+import type { PaymentMethodType } from "@buybuyin/shared/prisma/enums";
 
 // Components
 import { Button } from "../../Button";
@@ -8,44 +11,54 @@ import { PopUp } from "../../PopUp";
 import { PrintSequencePopup } from "../PrintSequencePopup";
 import { Text } from "../../Text";
 
-// Temporary mock data (replace once the backend is connected)
-import { TABLE_TRANSACTIONS } from "../../../TESTINGDATA/branchData";
-import { MOCK_TRANSACTION_PRODUCTS, SAMPLE_TRANSACTIONS } from "../../../TESTINGDATA/manageTransactionsData";
-
-// Routes & Utils
+// Hooks
 import useNavigatePage from "../../../hooks/useNavigatePage";
 
-type TransactionSummary = {
-    id: string;
-    cashierId: string;
-    quantity: number;
-    price: number;
-    date: Date | string;
-    paymentMethod: string;
+// API Services
+import type { TransactionEntry, TransactionItemEntry } from "../../../api/transactionService";
+
+const PAYMENT_METHOD_LABELS: Record<PaymentMethodType, string> = {
+    CASH: "Cash",
+    ECASH: "GCash Digital",
+    CARD: "Card Payment",
 };
-
-function getTransaction(id: string | undefined): TransactionSummary | undefined {
-    if (!id) return undefined;
-
-    return (
-        SAMPLE_TRANSACTIONS.find((transaction) => transaction.id === id) ??
-        TABLE_TRANSACTIONS.find((transaction) => transaction.id === id)
-    );
-}
-
 function formatPrice(price: number) {
     return `₱${price.toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-function formatTransactionDate(date: Date | string) {
-    return new Date(date).toLocaleDateString("en-US", {
+function formatTransactionDate(date: string) {
+    const parsed = new Date(date);
+
+    if (Number.isNaN(parsed.getTime())) {
+        return date;
+    }
+
+    return parsed.toLocaleDateString("en-US", {
         month: "long",
         day: "numeric",
         year: "numeric",
-        timeZone: "UTC",
     });
 }
 
+function getCashierName(transaction: TransactionEntry) {
+    const firstName = transaction.user?.firstName?.trim() ?? "";
+    const lastName = transaction.user?.lastName?.trim() ?? "";
+    const fullName = `${firstName} ${lastName}`.trim();
+
+    return fullName || "Unknown Cashier";
+}
+
+function getItemLabel(item: TransactionItemEntry) {
+    if (item.branchWideOfferId !== null) {
+        return `Branch-wide offer #${item.branchWideOfferId} (discount)`;
+    }
+
+    if (item.productId !== null) {
+        return `Product #${item.productId}`;
+    }
+
+    return "Unknown item";
+}
 function DetailField({ label, value }: { label: string; value: string }) {
     return (
         <div className="flex flex-col gap-2">
@@ -62,9 +75,8 @@ function DetailField({ label, value }: { label: string; value: string }) {
 }
 
 export function BranchManagerTransactionPopup({ returnTo }: { returnTo: string }) {
-    const { transactionId } = useParams();
     const navigate = useNavigatePage();
-    const transaction = getTransaction(transactionId);
+    const transaction = useLoaderData<TransactionEntry | null>();
     const [showPrintSequence, setShowPrintSequence] = useState(false);
 
     const handleClose = () => navigate(returnTo, true);
@@ -93,14 +105,9 @@ export function BranchManagerTransactionPopup({ returnTo }: { returnTo: string }
         );
     }
 
-    const unitPrice = transaction.quantity > 0 ? transaction.price / transaction.quantity : transaction.price;
-    const productCount = Math.min(MOCK_TRANSACTION_PRODUCTS.length, Math.max(0, transaction.quantity));
-    const baseProductQuantity = productCount > 0 ? Math.floor(transaction.quantity / productCount) : 0;
-    const extraProductQuantity = productCount > 0 ? transaction.quantity % productCount : 0;
-    const products = MOCK_TRANSACTION_PRODUCTS.slice(0, productCount).map((name, index) => ({
-        name,
-        quantity: baseProductQuantity + (index < extraProductQuantity ? 1 : 0),
-    }));
+    const itemRows = transaction.transactionItems;
+    const quantityTotal = itemRows.reduce((sum, item) => sum + item.quantity, 0);
+    const paymentMethod = PAYMENT_METHOD_LABELS[transaction.paymentMethod] ?? transaction.paymentMethod;
 
     return (
         <PopUp
@@ -112,8 +119,8 @@ export function BranchManagerTransactionPopup({ returnTo }: { returnTo: string }
         >
             <div className="flex flex-col gap-6">
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                    <DetailField label="Cashier ID" value={transaction.cashierId} />
-                    <DetailField label="Date" value={formatTransactionDate(transaction.date)} />
+                    <DetailField label="Cashier" value={getCashierName(transaction)} />
+                    <DetailField label="Date" value={formatTransactionDate(transaction.dateofTransaction)} />
                 </div>
 
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -122,27 +129,48 @@ export function BranchManagerTransactionPopup({ returnTo }: { returnTo: string }
                             Product/s
                         </Text>
                         <div className="divide-y divide-slate-light overflow-hidden rounded-lg border border-slate-light">
-                            {products.map((product) => (
-                                <div key={product.name} className="flex min-h-12 items-center px-4 py-2">
+                            {itemRows.length === 0 ? (
+                                <div className="flex min-h-12 items-center px-4 py-2">
                                     <Text size="normal" weight="medium" variant="slate-medium">
-                                        {product.quantity}x {product.name}
+                                        No items
                                     </Text>
                                 </div>
-                            ))}
+                            ) : (
+                                itemRows.map((item) => (
+                                    <div key={item.id} className="flex min-h-12 items-center px-4 py-2">
+                                        <Text size="normal" weight="medium" variant="slate-medium">
+                                            {item.quantity}x {getItemLabel(item)}
+                                            {item.isBundle ? " (Bundle)" : ""}
+                                        </Text>
+                                    </div>
+                                ))
+                            )}
                         </div>
                     </div>
                     <div className="flex flex-col gap-2">
                         <Text size="normal" weight="medium" variant="crimson">
-                            Price per unit
+                            Price / Discount
                         </Text>
                         <div className="divide-y divide-slate-light overflow-hidden rounded-lg border border-slate-light">
-                            {products.map((product) => (
-                                <div key={product.name} className="flex min-h-12 items-center px-4 py-2">
+                            {itemRows.length === 0 ? (
+                                <div className="flex min-h-12 items-center px-4 py-2">
                                     <Text size="normal" weight="medium" variant="slate-medium">
-                                        {formatPrice(unitPrice)}
+                                        -
                                     </Text>
                                 </div>
-                            ))}
+                            ) : (
+                                itemRows.map((item) => {
+                                    const isOffer = item.branchWideOfferId !== null;
+
+                                    return (
+                                        <div key={item.id} className="flex min-h-12 items-center px-4 py-2">
+                                            <Text size="normal" weight="medium" variant="slate-medium">
+                                                {isOffer ? `-${formatPrice(item.currentPrice)}` : formatPrice(item.currentPrice)}
+                                            </Text>
+                                        </div>
+                                    );
+                                })
+                            )}
                         </div>
                     </div>
                 </div>
@@ -153,15 +181,18 @@ export function BranchManagerTransactionPopup({ returnTo }: { returnTo: string }
                             Total
                         </Text>
                         <Text size="normal" weight="medium" variant="slate-medium">
-                            {formatPrice(transaction.price)}
+                            {formatPrice(transaction.totalPrice)}
+                        </Text>
+                        <Text size="description" weight="regular" variant="slate-medium">
+                            Discount: {formatPrice(transaction.discount)}
                         </Text>
                         <Text size="description" weight="regular" variant="slate-medium">
                             Prices may vary overtime.
                         </Text>
                     </div>
                     <div className="flex flex-col gap-4">
-                        <DetailField label="Quantity" value={String(transaction.quantity)} />
-                        <DetailField label="Payment Method" value={transaction.paymentMethod} />
+                        <DetailField label="Quantity" value={String(quantityTotal)} />
+                        <DetailField label="Payment Method" value={paymentMethod} />
                     </div>
                 </div>
 

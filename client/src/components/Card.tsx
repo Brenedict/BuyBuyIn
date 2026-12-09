@@ -16,6 +16,7 @@ function CardContainer({
     className,
     isGlass = true,
     dropShadow = true,
+    interactive = false,
     onClick,
     ...props
 }: {
@@ -23,12 +24,13 @@ function CardContainer({
     className?: string;
     isGlass?: boolean;
     dropShadow?: boolean;
+    interactive?: boolean;
     onClick?: React.MouseEventHandler<HTMLDivElement>;
 }) {
     return (
         <div
             onClick={onClick}
-            className={`border border-slate-dark rounded-2xl ${isGlass ? "card-glass-effect" : "bg-off-white"} ${dropShadow ? "card-drop-shadow" : ""}  ${className} overflow-hidden min-w-0`}
+            className={`border border-slate-dark rounded-2xl ${isGlass ? "card-glass-effect" : "bg-off-white"} ${dropShadow ? "card-drop-shadow" : ""} ${interactive ? "ui-surface-transition hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0" : "ui-surface-transition"} ${className ?? ""} overflow-hidden min-w-0`}
             {...props}
         >
             {children}

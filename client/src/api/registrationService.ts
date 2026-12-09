@@ -584,7 +584,6 @@ export const resendVerification = async ({ params, request }: ActionFunctionArgs
             ROUTES.HQ_ADMIN.manageUsers;
 
         const message = err instanceof Error ? err.message : FALLBACK_ERROR;
-
         return redirectWithQuery(request, returnTo, `ERROR=${encodeURIComponent(message)}`);
     }
 };

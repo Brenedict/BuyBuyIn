@@ -1,6 +1,6 @@
 // General Imports
 import { useState } from "react";
-import { Outlet } from "react-router";
+import { Outlet, useLoaderData } from "react-router";
 
 // Components
 import { PageHeader } from "../../components/PageHeader";
@@ -12,14 +12,15 @@ import { Button } from "../../components/Button";
 import Table from "../../components/Table";
 import Icon from "../../components/Icon";
 
-// Mock Data
-import { SAMPLE_TRANSACTIONS } from "../../TESTINGDATA/manageTransactionsData";
-
 // Hooks
 import useNavigatePage from "../../hooks/useNavigatePage";
+import { useTimeframeFilter } from "../../hooks/useTimeframeFilter";
 
-// Routes & Utils
-import { ROUTES } from "../../routes/Routes";
+// BuyBuyIn Shared Imports
+import type { PaymentMethodType } from "@buybuyin/shared/prisma/enums";
+
+// API Services
+import type { TransactionListResponse } from "../../api/transactionService";
 
 // Material UI Icons
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
@@ -29,21 +30,48 @@ import GroupOutlinedIcon from "@mui/icons-material/GroupOutlined";
 import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 
-// Utility formatting
+// Routes & Utils
+import { ROUTES } from "../../routes/Routes";
+import { formatShortDate, type TransactionTimeframe } from "../../utils/dateUtils";
+
 export function NumberFormat(value: number, symbol?: string) {
     return `${symbol ?? ""}${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
+// TYPES
+type TransactionRow = {
+    id: number;
+    userId: number | null;
+    cashier: string;
+    quantity: number;
+    price: number;
+    dateofTransaction: string;
+    date: string;
+    paymentMethod: string;
+};
+
+const PAYMENT_METHOD_LABELS: Record<PaymentMethodType, string> = {
+    CASH: "Cash",
+    ECASH: "GCash Digital",
+    CARD: "Card Payment",
+};
+
+const formatTransactionDate = (date: string) => {
+    const parsed = new Date(date);
+
+    return Number.isNaN(parsed.getTime()) ? date : formatShortDate(parsed);
+};
+
 // SUB COMPONENTS
 interface StatCardsProps {
-    transactions: typeof SAMPLE_TRANSACTIONS;
+    transactions: TransactionRow[];
 }
 
 function StatCardsSection({ transactions }: StatCardsProps) {
-    const revenue = 123456;
-    const avgOrderValue = 123456;
-    const totalOrders = 4321;
-    const totalCustomers = 1234;
+    const revenue = transactions.reduce((sum, txn) => sum + txn.price, 0);
+    const totalOrders = transactions.length;
+    const avgOrderValue = totalOrders > 0 ? revenue / totalOrders : 0;
+    const totalCustomers = new Set(transactions.map((txn) => txn.userId).filter((id) => id !== null)).size;
 
     const StatCard = ({
         title,
@@ -108,8 +136,8 @@ function StatCardsSection({ transactions }: StatCardsProps) {
 interface ControlsProps {
     searchQuery: string;
     setSearchQuery: (val: string) => void;
-    timeframeFilter: string;
-    setTimeframeFilter: (val: string) => void;
+    timeframe: TransactionTimeframe;
+    setTimeframe: (val: TransactionTimeframe) => void;
     paymentFilter: string;
     setPaymentFilter: (val: string) => void;
     quantityFilter: string;
@@ -119,8 +147,8 @@ interface ControlsProps {
 function ControlsSection({
     searchQuery,
     setSearchQuery,
-    timeframeFilter,
-    setTimeframeFilter,
+    timeframe,
+    setTimeframe,
     paymentFilter,
     setPaymentFilter,
     quantityFilter,
@@ -173,16 +201,17 @@ function ControlsSection({
 
                     <div className="w-32">
                         <SelectInput
+                            key={timeframe}
                             name="timeframeFilter"
-                            defaultValue={timeframeFilter}
+                            defaultValue={timeframe}
                             className="py-1!"
                             variant="button"
-                            onChange={(e) => setTimeframeFilter(e.target.value)}
+                            onChange={(e) => setTimeframe(e.target.value as TransactionTimeframe)}
                             options={{
-                                Today: "Today",
-                                "Last Week": "Last 7 Days",
-                                "Last Month": "Last 30 Days",
-                                "All Time": "All Time",
+                                Today: "today",
+                                "Last 7 Days": "last7days",
+                                "Last 30 Days": "last30days",
+                                "All Time": "all",
                             }}
                         />
                     </div>
@@ -194,8 +223,8 @@ function ControlsSection({
 
 // Transaction List
 interface TransactionListProps {
-    transactions: typeof SAMPLE_TRANSACTIONS;
-    onView: (id: string) => void;
+    transactions: TransactionRow[];
+    onView: (id: number) => void;
 }
 
 function TransactionListSection({ transactions, onView }: TransactionListProps) {
@@ -211,7 +240,7 @@ function TransactionListSection({ transactions, onView }: TransactionListProps) 
                 <Table pagination={{ maxItems: 3 }} rounded={false} bordered={false}>
                     <Table.Row borderedBottom>
                         <Table.Header text="Transaction ID" />
-                        <Table.Header text="Cashier ID" />
+                        <Table.Header text="Cashier Name" />
                         <Table.Header text="Quantity" />
                         <Table.Header text="Price" />
                         <Table.Header text="Date" />
@@ -228,7 +257,7 @@ function TransactionListSection({ transactions, onView }: TransactionListProps) 
                             </Table.Data>
                             <Table.Data>
                                 <div className="w-[160px] break-all mx-auto text-center font-medium text-brown leading-tight">
-                                    {txn.cashierId}
+                                    {txn.cashier}
                                 </div>
                             </Table.Data>
                             <Table.Data text={txn.quantity.toString()} />
@@ -240,7 +269,7 @@ function TransactionListSection({ transactions, onView }: TransactionListProps) 
                                     <Button
                                         variant="secondary"
                                         size="small"
-                                        className="rounded-3xl! px-4!"
+                                        className="border-0! shadow!"
                                         onClick={() => onView(txn.id)}
                                         leftIcon={VisibilityOutlinedIcon}
                                     >
@@ -258,19 +287,31 @@ function TransactionListSection({ transactions, onView }: TransactionListProps) 
 
 // MAIN COMPONENT
 export default function BranchManager_Transactions() {
+    const { transactions } = useLoaderData<TransactionListResponse>();
     const navigate = useNavigatePage();
+    const { timeframe, setTimeframe, matchesTimeframe } = useTimeframeFilter();
     const [searchQuery, setSearchQuery] = useState("");
-    const [timeframeFilter, setTimeframeFilter] = useState("Today");
     const [paymentFilter, setPaymentFilter] = useState("All Methods");
     const [quantityFilter, setQuantityFilter] = useState("All Quantities");
-    const handleView = (id: string) => navigate(ROUTES.BRANCH_MANAGER.transactionView(id));
+
+
+    const rows: TransactionRow[] = transactions.map((txn) => ({
+        id: txn.id,
+        userId: txn.user?.id ?? null,
+        cashier: txn.user ? `${txn.user.firstName} ${txn.user.lastName}`.trim() || String(txn.user.id) : "-",
+        quantity: txn.transactionItems.length,
+        price: txn.totalPrice,
+        dateofTransaction: txn.dateofTransaction,
+        date: formatTransactionDate(txn.dateofTransaction),
+        paymentMethod: PAYMENT_METHOD_LABELS[txn.paymentMethod] ?? txn.paymentMethod,
+    }));
 
     // filtering logic
-    const filteredTransactions = SAMPLE_TRANSACTIONS.filter((txn) => {
+    const filteredTransactions = rows.filter((txn) => {
         const searchLower = searchQuery.toLowerCase();
 
         const matchesSearch =
-            txn.id.toLowerCase().includes(searchLower) || txn.cashierId.toLowerCase().includes(searchLower);
+            txn.id.toString().toLowerCase().includes(searchLower) || txn.cashier.toLowerCase().includes(searchLower);
 
         const matchesPayment = paymentFilter === "All Methods" ? true : txn.paymentMethod === paymentFilter;
 
@@ -283,36 +324,36 @@ export default function BranchManager_Transactions() {
             matchesQuantity = txn.quantity >= 11;
         }
 
-        return matchesSearch && matchesPayment && matchesQuantity;
+        return matchesSearch && matchesPayment && matchesQuantity && matchesTimeframe(txn.dateofTransaction);
     });
 
+    const handleView = (id: number) => navigate(ROUTES.BRANCH_MANAGER.transactionsView(String(id)), true);
+
     return (
-        <main className="flex flex-col w-full">
-            <Card>
-                <Card.Body className="py-6 px-10 flex flex-col gap-6">
-                    <PageHeader
-                        headerText="Transactions"
-                        descriptionText="Monitor and review all recent branch transactions"
-                    />
+        <Card className="w-full">
+            <Card.Body className="flex flex-col gap-6 py-6 px-10">
+                <PageHeader
+                    headerText="Transactions"
+                    descriptionText="Monitor and review all recent branch transactions."
+                />
 
-                    <StatCardsSection transactions={SAMPLE_TRANSACTIONS} />
+                <StatCardsSection transactions={filteredTransactions} />
 
-                    <ControlsSection
-                        searchQuery={searchQuery}
-                        setSearchQuery={setSearchQuery}
-                        timeframeFilter={timeframeFilter}
-                        setTimeframeFilter={setTimeframeFilter}
-                        paymentFilter={paymentFilter}
-                        setPaymentFilter={setPaymentFilter}
-                        quantityFilter={quantityFilter}
-                        setQuantityFilter={setQuantityFilter}
-                    />
+                <ControlsSection
+                    searchQuery={searchQuery}
+                    setSearchQuery={setSearchQuery}
+                    timeframe={timeframe}
+                    setTimeframe={setTimeframe}
+                    paymentFilter={paymentFilter}
+                    setPaymentFilter={setPaymentFilter}
+                    quantityFilter={quantityFilter}
+                    setQuantityFilter={setQuantityFilter}
+                />
 
-                    <TransactionListSection transactions={filteredTransactions} onView={handleView} />
-                </Card.Body>
-            </Card>
+                <TransactionListSection transactions={filteredTransactions} onView={handleView} />
+            </Card.Body>
 
             <Outlet />
-        </main>
+        </Card>
     );
 }

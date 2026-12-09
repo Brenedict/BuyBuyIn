@@ -8,6 +8,9 @@ export const ROUTES = {
     VERIFY_ACCOUNT: "/verify-email",
 
     // ALL CASHIER ROUTES: Define all actions here for popup URL's
+
+    //from romir 11-13-26: Popup actions in the POS page has been limited to the POS page only and it would not need global calls.
+    //                     I could still add them for consistency but it would not change how it would work currently
     CASHIER: (() => {
         const base = "/cashier";
         return {
@@ -37,9 +40,11 @@ export const ROUTES = {
             manageUsersResendCashier: (id?: string) => `${base}/manage-users/cashier/${id}/resend`,
             manageUsersDeleteCashier: (id?: string) => `${base}/manage-users/cashier/${id}/delete`,
             branchOffers: `${base}/branch-offers`,
+            branchOffersView: (id?: string) => `${base}/branch-offers/${id}/view`,
             transactions: `${base}/transactions`,
-            dashboardTransactionView: (id?: string) => `${base}/dashboard/transactions/${id}/view`,
-            transactionView: (id?: string) => `${base}/transactions/${id}/view`,
+            dashboardTransactionView: (id?: string) =>
+                id ? `${base}/dashboard/transactions/${id}/view` : `${base}/dashboard/transactions/view`,
+            transactionsView: (id?: string) => (id ? `${base}/transactions/${id}/view` : `${base}/transactions/view`),
         };
     })(),
 
@@ -56,6 +61,9 @@ export const ROUTES = {
             supplierAdd: `${base}/catalogue/supplier/add`,
             supplierEdit: (id?: string) => `${base}/catalogue/supplier/${id}/edit`,
             supplierDelete: (id?: string) => `${base}/catalogue/supplier/${id}/delete`,
+            categoryAdd: `${base}/catalogue/category/add`,
+            categoryEdit: (id?: string) => `${base}/catalogue/category/${id}/edit`,
+            categoryDelete: (id?: string) => `${base}/catalogue/category/${id}/delete`,
             manageUsers: `${base}/manage-users`,
             manageUsersBranchAdd: `${base}/manage-users/branch/add`,
             manageUsersBranchEdit: (id?: string) => `${base}/manage-users/branch/edit/${id}`,
@@ -70,6 +78,7 @@ export const ROUTES = {
             branchOffersSave: `${base}/branch-offers/save`,
             branchOffersEdit: (id?: string) => `${base}/branch-offers/${id}/edit`,
             branchOffersEditSave: (id?: string) => `${base}/branch-offers/${id}/edit/save`,
+            branchOffersDelete: (id?: string) => `${base}/branch-offers/${id}/delete`,
         };
     })(),
 

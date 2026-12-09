@@ -124,13 +124,19 @@ export function Button({
         onClick?.(e);
     };
 
-    const transitionClass = transition ? "hover:scale-102 active:scale-100 transition-transform transition-color" : "";
+    const transitionClass = transition
+        ? "hover:scale-102 active:scale-100 transition-transform transition-colors duration-150 motion-reduce:transition-none motion-reduce:transform-none"
+        : "";
+    const disabledClass =
+        "disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:active:scale-100 disabled:pointer-events-none";
+    const focusClass =
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2 focus-visible:ring-offset-off-white";
 
     let buttonClass: string;
     if (variant === "login") {
-        buttonClass = `group ${ButtonColorClasses.login.button} h-[3rem] min-w-[11.5rem] py-0 pr-[2.4rem] pl-[1.75rem] rounded-tl-[999px] rounded-tr-[0] rounded-br-[0] rounded-bl-[999px] relative overflow-visible hover:bg-[#b43320] active:bg-[var(--color-maroon)] ${className}`;
+        buttonClass = `group ${ButtonColorClasses.login.button} h-[3rem] min-w-[11.5rem] py-0 pr-[2.4rem] pl-[1.75rem] rounded-tl-[999px] rounded-tr-[0] rounded-br-[0] rounded-bl-[999px] relative overflow-visible hover:bg-[#b43320] active:bg-[var(--color-maroon)] ${transitionClass} ${disabledClass} ${focusClass} ${className}`;
     } else {
-        buttonClass = `group ${ButtonColorClasses[variant].button} ${ButtonSizeClasses[size].button} ${transitionClass} ${className} flex items-center justify-center `;
+        buttonClass = `group ${ButtonColorClasses[variant].button} ${ButtonSizeClasses[size].button} ${transitionClass} ${disabledClass} ${focusClass} ${className} flex items-center justify-center `;
     }
 
     return (

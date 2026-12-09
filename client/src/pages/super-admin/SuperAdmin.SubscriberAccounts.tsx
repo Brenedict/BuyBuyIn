@@ -6,6 +6,7 @@ import { Card } from "../../components/Card";
 import { Text } from "../../components/Text";
 import { Button } from "../../components/Button";
 import Table from "../../components/Table";
+import { PageHeader } from "../../components/PageHeader";
 
 // Hooks & Routes
 import useNavigatePage from "../../hooks/useNavigatePage";
@@ -20,6 +21,7 @@ import { EditManageButtons } from "../../components/partials/TablePartials";
 
 // Icons
 import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
+import AddIcon from "@mui/icons-material/Add";
 
 // Returns true only when the account is unverified and its verification token has actually expired.
 // Brand-new accounts (with a live token) and accounts without a token do not get a resend option.
@@ -46,12 +48,11 @@ export function SuperAdmin_SubscriberAccounts() {
 
     return (
         <Card className="w-full">
-            <Card.Body className="flex flex-col gap-10">
-                <div className="flex flex-col gap-2 border-b border-gray-300 pb-4">
-                    <Text weight="extraBold" size="large" variant="crimson">
-                        Subscriber Account
-                    </Text>
-                </div>
+            <Card.Body className="flex flex-col gap-6 py-6 px-10">
+                <PageHeader
+                    headerText="Subscriber Accounts"
+                    descriptionText="Manage subscriber accounts and verification status."
+                />
 
                 <Card isGlass={false}>
                     <Card.Header
@@ -61,6 +62,7 @@ export function SuperAdmin_SubscriberAccounts() {
                                 variant="main"
                                 onClick={handleAdd}
                                 className="border-none outline-none ring-0 shadow-none"
+                                leftIcon={AddIcon}
                             >
                                 Add Subscriber
                             </Button>
@@ -100,9 +102,9 @@ export function SuperAdmin_SubscriberAccounts() {
                                             {canResendVerification(sub) && (
                                                 <Button
                                                     variant="main"
-                                                    size="smallest"
+                                                    size="small"
                                                     leftIcon={SendOutlinedIcon}
-                                                    className="rounded-3xl! px-4!"
+                                                    className="border-0! shadow!"
                                                     onClick={handleResend(sub.id)}
                                                 >
                                                     Resend

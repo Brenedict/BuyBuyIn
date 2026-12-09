@@ -1,22 +1,19 @@
 // General Imports
+import type { ChangeEvent } from "react";
+import { Outlet, useLoaderData, useSearchParams } from "react-router";
+
+// BuyBuyIn Shared Imports
+import type { BranchManagerDashboardResponse } from "@buybuyin/shared/schema/dashboard";
+
+// General Imports
 import { Card } from "../../components/Card";
 import { Text } from "../../components/Text";
 import Table from "../../components/Table";
-import {
-    TABLE_BRANCHES,
-    SALES_OVERVIEW_LABELS,
-    PERFORMANCE_LABELS,
-    PERFORMANCE_DATA,
-    BRANCH_LEGEND,
-    TABLE_EMPLOYEES,
-    TABLE_TRANSACTIONS,
-} from "../../TESTINGDATA/branchData";
-import { type ChartColorName } from "../../utils/chartColors";
 import SelectInput from "../../components/inputs/SelectInput";
 import { ActionButtons } from "../../components/partials/TablePartials";
 import { AnalyticsCard, PerformanceCard, SalesOverviewCard } from "../../components/partials/DashboardPartials";
-import { useFormSearchParams } from "../../hooks/useFormSearchParams";
 import { formatShortDate } from "../../utils/dateUtils";
+import { type ChartColorName } from "../../utils/chartColors";
 
 // Hooks
 import useNavigatePage from "../../hooks/useNavigatePage";
@@ -26,27 +23,40 @@ import { ROUTES } from "../../routes/Routes";
 
 // Material UI Icons
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
-import { Outlet } from "react-router";
+
+const SALES_OVERVIEW_PALETTE: ChartColorName[] = [
+    "crimson",
+    "brown",
+    "sage",
+    "burgundy",
+    "sky",
+    "sienna",
+    "dusty-rose",
+];
 
 export function NumberFormat(value: number, symbol?: string) {
     return `${symbol ?? ""} ${value.toLocaleString()}`;
 }
 
 export function BranchManager_Dashboard() {
-    const { values, handleChange } = useFormSearchParams({ timeframe: "Today" });
+    const data = useLoaderData<BranchManagerDashboardResponse>();
+    const [searchParams, setSearchParams] = useSearchParams();
+    const timeframe = searchParams.get("timeframe") ?? "today";
 
-    const salesDataLabels = SALES_OVERVIEW_LABELS;
-    const salesData = TABLE_BRANCHES.map((branch) => branch.totalSales);
+    const handleTimeframeChange = (e: ChangeEvent<HTMLSelectElement>) => {
+        const next = new URLSearchParams(searchParams);
+        if (e.target.value) {
+            next.set("timeframe", e.target.value);
+        } else {
+            next.delete("timeframe");
+        }
+        setSearchParams(next);
+    };
 
-    const performanceLabels = PERFORMANCE_LABELS;
-    const performanceDatasets = PERFORMANCE_DATA.map((branch) => {
-        const legendEntry = BRANCH_LEGEND.find((l) => l.name === branch.label);
-        return {
-            label: branch.label,
-            data: branch.data,
-            color: (legendEntry?.color ?? "crimson") as ChartColorName,
-        };
-    });
+    const performanceDatasets = data.performance.datasets.map((dataset) => ({
+        ...dataset,
+        color: dataset.color as ChartColorName,
+    }));
 
     const navigate = useNavigatePage();
     const handleView = (id: string | number) => () => {
@@ -54,19 +64,24 @@ export function BranchManager_Dashboard() {
     };
 
     return (
-        <Card>
-            <Card.Body className="py-6 px-10 overflow-scroll">
-                <Text variant="crimson" size="large" weight="extraBold">
-                    DASHBOARD
-                </Text>
-                <div className="flex items-center gap-8 mb-8">
-                    <div className="w-full h-0.5 bg-maroon" />
+        <Card className="w-full">
+            <Card.Body className="flex flex-col gap-8 py-6 px-10">
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                    <div className="space-y-1">
+                        <Text variant="crimson" size="large" weight="extraBold">
+                            Dashboard
+                        </Text>
+                        <Text size="big" variant="brown" weight="light" className="leading-snug">
+                            Track branch sales, performance, and recent activity.
+                        </Text>
+                    </div>
                     <div className="w-fit">
                         <SelectInput
+                            key={timeframe}
                             variant="button"
                             name="timeframe"
-                            defaultValue={values.timeframe}
-                            onChange={handleChange}
+                            defaultValue={timeframe}
+                            onChange={handleTimeframeChange}
                             className="border-0! py-1.5! text-normal! w-max"
                             options={{
                                 Today: "today",
@@ -79,25 +94,55 @@ export function BranchManager_Dashboard() {
                     </div>
                 </div>
 
-                <div className="flex gap-5 mb-12">
-                    <AnalyticsCard title="Total Revenue" symbol="₱" value={88650.0} percentDifference={10} />
-                    <AnalyticsCard title="Average Order Value" symbol="₱" value={1611.82} percentDifference={12.3} />
-                    <AnalyticsCard title="Total Orders" value={55} percentDifference={10} />
-                    <AnalyticsCard title="Total Customers" value={55} percentDifference={10} />
+                <div className="flex flex-wrap gap-5">
+                    <AnalyticsCard
+                        title="Total Revenue"
+                        symbol="₱"
+                        value={data.summary.totalRevenue.value}
+                        percentDifference={data.summary.totalRevenue.percentDifference}
+                    />
+                    <AnalyticsCard
+                        title="Average Order Value"
+                        symbol="₱"
+                        value={data.summary.averageOrderValue.value}
+                        percentDifference={data.summary.averageOrderValue.percentDifference}
+                    />
+                    <AnalyticsCard
+                        title="Total Orders"
+                        value={data.summary.totalOrders.value}
+                        percentDifference={data.summary.totalOrders.percentDifference}
+                    />
+                    <AnalyticsCard
+                        title="Total Customers"
+                        value={data.summary.totalCustomers.value}
+                        percentDifference={data.summary.totalCustomers.percentDifference}
+                    />
                 </div>
 
-                <div className="flex gap-5 min-w-0 mb-12">
-                    <SalesOverviewCard title="Sales Overview" labels={salesDataLabels} data={salesData} />
-                    <PerformanceCard title="Performance" labels={performanceLabels} datasets={performanceDatasets} />
+                <div className="flex min-w-0 gap-5">
+                    <SalesOverviewCard
+                        title="Sales Overview"
+                        labels={data.salesOverview.labels}
+                        data={data.salesOverview.data}
+                        color={SALES_OVERVIEW_PALETTE}
+                    />
+                    <PerformanceCard
+                        title="Performance"
+                        labels={data.performance.labels}
+                        datasets={performanceDatasets}
+                    />
                 </div>
-                <Card className="mb-12">
-                    <Card.Body className="flex flex-col py-6 px-10">
-                        <Text variant="crimson" size="bigger" weight="extraBold" className="mb-4">
+
+                <Card isGlass={false}>
+                    <Card.Body>
+                        <Text variant="crimson" size="bigger" weight="extraBold">
                             Recent Transactions
                         </Text>
+                    </Card.Body>
 
+                    <Card.Body removePadding bordered={false}>
                         <Table
-                            bordered
+                            bordered={false}
                             pagination={{
                                 bgVariant: "cream-muted",
                                 borderVariant: "brown",
@@ -108,8 +153,9 @@ export function BranchManager_Dashboard() {
                                 textWeight: "medium",
                             }}
                             pageKey="transaction_page"
-                            rounded
+                            rounded={false}
                             shadow
+                            className="rounded-b-2xl"
                         >
                             <Table.Row borderedBottom>
                                 <Table.Header text="Transaction ID" />
@@ -120,34 +166,47 @@ export function BranchManager_Dashboard() {
                                 <Table.Header text="Payment Method" />
                                 <Table.Header text="Action" />
                             </Table.Row>
-                            {TABLE_TRANSACTIONS.map((transaction) => (
-                                <Table.Row key={transaction.id}>
-                                    <Table.Data text={transaction.id} wrapWords />
-                                    <Table.Data text={transaction.cashierId} wrapWords />
-                                    <Table.Data text={NumberFormat(transaction.quantity)} />
-                                    <Table.Data text={NumberFormat(transaction.price, "₱")} />
-                                    <Table.Data text={formatShortDate(transaction.date)} />
-                                    <Table.Data text={transaction.paymentMethod} />
-
-                                    <Table.Data>
-                                        <ActionButtons
-                                            id={transaction.id}
-                                            actions={[
-                                                {
-                                                    text: "View",
-                                                    variant: "secondary",
-                                                    leftIcon: VisibilityOutlinedIcon,
-                                                    handleClick: handleView,
-                                                },
-                                            ]}
-                                        />
-                                    </Table.Data>
+                            {data.recentTransactions.length === 0 ? (
+                                <Table.Row>
+                                    <Table.Data text="No transactions yet." />
+                                    <Table.Data text="" />
+                                    <Table.Data text="" />
+                                    <Table.Data text="" />
+                                    <Table.Data text="" />
+                                    <Table.Data text="" />
+                                    <Table.Data text="" />
                                 </Table.Row>
-                            ))}
+                            ) : (
+                                data.recentTransactions.map((transaction) => (
+                                    <Table.Row key={transaction.id}>
+                                        <Table.Data text={transaction.transactionCode} wrapWords />
+                                        <Table.Data text={transaction.cashierName} wrapWords />
+                                        <Table.Data text={NumberFormat(transaction.quantity)} />
+                                        <Table.Data text={NumberFormat(transaction.totalPrice, "₱")} />
+                                        <Table.Data text={formatShortDate(new Date(transaction.dateofTransaction))} />
+                                        <Table.Data text={transaction.paymentMethod} />
+
+                                        <Table.Data>
+                                            <ActionButtons
+                                                id={transaction.id}
+                                                actions={[
+                                                    {
+                                                        text: "View",
+                                                        variant: "secondary",
+                                                        leftIcon: VisibilityOutlinedIcon,
+                                                        handleClick: handleView,
+                                                    },
+                                                ]}
+                                            />
+                                        </Table.Data>
+                                    </Table.Row>
+                                ))
+                            )}
                         </Table>
                     </Card.Body>
                 </Card>
-                <Card className="mb-12">
+
+                <Card isGlass={false}>
                     <Card.Body>
                         <Text variant="crimson" size="bigger" weight="extraBold">
                             Active Employee
@@ -169,6 +228,7 @@ export function BranchManager_Dashboard() {
                             pageKey="employee_page"
                             rounded={false}
                             shadow
+                            className="rounded-b-2xl"
                         >
                             <Table.Row borderedBottom>
                                 <Table.Header text="User ID" />
@@ -176,23 +236,29 @@ export function BranchManager_Dashboard() {
                                 <Table.Header text="Role Name" />
                                 <Table.Header text="Total Sales" />
                             </Table.Row>
-                            {TABLE_EMPLOYEES.map((employee, index) => (
-                                <Table.Row key={index}>
-                                    <Table.Data text={employee.userId} />
-                                    <Table.Data text={employee.name} />
-                                    <Table.Data text={employee.roleName} />
-                                    <Table.Data text={NumberFormat(employee.totalSales, "₱")} />
+                            {data.activeEmployees.length === 0 ? (
+                                <Table.Row>
+                                    <Table.Data text="No active employees." />
+                                    <Table.Data text="" />
+                                    <Table.Data text="" />
+                                    <Table.Data text="" />
                                 </Table.Row>
-                            ))}
+                            ) : (
+                                data.activeEmployees.map((employee) => (
+                                    <Table.Row key={employee.id}>
+                                        <Table.Data text={String(employee.id)} />
+                                        <Table.Data text={employee.name} />
+                                        <Table.Data text={employee.roleName} />
+                                        <Table.Data text={NumberFormat(employee.totalSales, "₱")} />
+                                    </Table.Row>
+                                ))
+                            )}
                         </Table>
                     </Card.Body>
                 </Card>
             </Card.Body>
 
-            {
-                // Displays all global and page popups
-                <Outlet />
-            }
+            <Outlet />
         </Card>
     );
 }

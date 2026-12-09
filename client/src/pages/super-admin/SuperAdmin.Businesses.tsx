@@ -9,6 +9,9 @@ import { PageHeader } from "../../components/PageHeader";
 import Table from "../../components/Table";
 import { EditDeleteButtons } from "../../components/partials/TablePartials";
 
+// Icons
+import AddIcon from "@mui/icons-material/Add";
+
 // Routes
 import { ROUTES } from "../../routes/Routes";
 
@@ -30,19 +33,18 @@ export function SuperAdmin_Businesses() {
 
     return (
         <Card className="w-full">
-            <Card.Header bordered>
-                <PageHeader headerText="Businesses" />
-            </Card.Header>
-            <Card.Body>
+            <Card.Body className="flex flex-col gap-6 py-6 px-10">
+                <PageHeader headerText="Businesses" descriptionText="Manage registered businesses." />
+
                 <Card isGlass={false}>
                     <Card.Header
                         toggleRightButton
                         rightButton={
-                            <Button size="medium" variant="main" onClick={handleAdd}>
+                            <Button size="medium" variant="main" onClick={handleAdd} leftIcon={AddIcon}>
                                 Add Business
                             </Button>
                         }
-                        bordered={false}
+                        bordered
                     >
                         <Text size="bigger" weight="extraBold" variant="crimson">
                             Businesses

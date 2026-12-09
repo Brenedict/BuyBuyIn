@@ -8,9 +8,11 @@ import {
     TransactionFormCreateSchema,
     TransactionFormUpdateSchema,
     TransactionQuerySchema,
+    TransactionSummaryQuerySchema,
     type TransactionFormCreateType,
     type TransactionFormUpdateType,
     type TransactionQueryType,
+    type TransactionSummaryQueryType,
 } from "@buybuyin/shared/schema/transaction";
 
 // Middlewares
@@ -20,6 +22,7 @@ import { validateSchema } from "../middlewares/zod.middleware";
 
 // Services
 import TransactionService from "../service/transaction.service";
+import TransactionSummaryService from "../service/transactionSummary.service";
 
 export default {
     getTransactions: [
@@ -31,6 +34,17 @@ export default {
             const catalogue = await TransactionService.getTransactions(req.user as User, query);
 
             return res.json(catalogue);
+        },
+    ],
+
+    getSummary: [
+        jwtAccessAuth,
+        requireAccessLevel(RoleType.CASHIER, "minimum"),
+        validateSchema("query", TransactionSummaryQuerySchema),
+        async (req: Request, res: Response) => {
+            const query = req.query as unknown as TransactionSummaryQueryType;
+            const summary = await TransactionSummaryService.getSummary(req.user as User, query);
+            return res.json(summary);
         },
     ],
 

@@ -307,27 +307,61 @@ export function Cashier_PointOfSale() {
                     >
                         <div className="flex min-w-0 min-h-0 flex-col gap-2">
                             {/* Amount Due Display */}
-                            <Card isGlass={false} dropShadow className="flex-1 h-fit! bg-off-white">
-                                <Card.Body>
-                                    <Text variant="crimson" weight="bold" size="big">
-                                        TOTAL AMOUNT DUE
-                                    </Text>
-                                    <Text variant="crimson" weight="extraBold" size="large">
-                                        {formatCurrency(total)}
-                                    </Text>
-                                    <div className="flex flex-row items-center justify-between">
-                                        <Text variant="crimson" weight="medium" size="normal">
-                                            Transaction #: {lastTransactionId ?? "Not saved"}
-                                        </Text>
-                                        <Text variant="crimson" weight="medium" size="small">
-                                            Discount: {formatCurrency(appliedDiscount)}
-                                        </Text>
-                                        <Text variant="crimson" weight="medium" size="small">
-                                            VAT 12%: {formatCurrency(vatAmount)}
-                                        </Text>
-                                        <Text variant="crimson" weight="medium" size="small">
-                                            Items: {itemCount}
-                                        </Text>
+                            <Card isGlass={false} dropShadow className="bg-off-white">
+                                <Card.Body className="@container">
+                                    <div className="grid min-w-0 gap-x-6 gap-y-3 md:grid-cols-[minmax(9rem,0.9fr)_minmax(0,1.1fr)] md:items-center lg:grid-cols-1 lg:items-stretch">
+                                        <div className="flex min-w-0 flex-col gap-y-1">
+                                            <Text
+                                                className="w-full min-w-0 [&>p]:text-[clamp(0.75rem,2.5cqi,1.375rem)]! [&>p]:whitespace-normal [&>p]:wrap-break-word"
+                                                variant="crimson"
+                                                weight="bold"
+                                                size="big"
+                                            >
+                                                TOTAL AMOUNT DUE
+                                            </Text>
+                                            <Text
+                                                className="min-w-0 [&>p]:text-[clamp(1.125rem,4cqi,2.25rem)]! [&>p]:whitespace-nowrap"
+                                                variant="crimson"
+                                                weight="extraBold"
+                                                size="large"
+                                            >
+                                                {formatCurrency(total)}
+                                            </Text>
+                                        </div>
+                                        <div className="grid min-w-0 grid-cols-2 gap-x-4 gap-y-1 xl:grid-cols-4">
+                                            <Text
+                                                className="min-w-0 [&>p]:wrap-break-word"
+                                                variant="crimson"
+                                                weight="medium"
+                                                size="normal"
+                                            >
+                                                Transaction #: {lastTransactionId ?? "Not saved"}
+                                            </Text>
+                                            <Text
+                                                className="min-w-0 [&>p]:wrap-break-word"
+                                                variant="crimson"
+                                                weight="medium"
+                                                size="small"
+                                            >
+                                                Discount: {formatCurrency(appliedDiscount)}
+                                            </Text>
+                                            <Text
+                                                className="min-w-0 [&>p]:wrap-break-word"
+                                                variant="crimson"
+                                                weight="medium"
+                                                size="small"
+                                            >
+                                                VAT 12%: {formatCurrency(vatAmount)}
+                                            </Text>
+                                            <Text
+                                                className="min-w-0 [&>p]:wrap-break-word"
+                                                variant="crimson"
+                                                weight="medium"
+                                                size="small"
+                                            >
+                                                Items: {itemCount}
+                                            </Text>
+                                        </div>
                                     </div>
                                 </Card.Body>
                             </Card>

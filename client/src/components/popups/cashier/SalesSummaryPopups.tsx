@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 
 import { PopUp } from "../../PopUp";
@@ -9,16 +10,10 @@ import useNavigatePage from "../../../hooks/useNavigatePage";
 import { ROUTES } from "../../../routes/Routes";
 import { formatMoney } from "../../../utils/moneyUtils";
 import { formatFullDate } from "../../../utils/dateUtils";
-
-// Mock Data
-import {
-    SALES_SUMMARY_GROUPS,
-    SALES_SUMMARY_PAYMENTS,
-    type SalesSummaryGroup,
-} from "../../../TESTINGDATA/salesSummaryData";
+import { getCashierTransactionSummary, type TransactionSummaryResponse } from "../../../api/transactionService";
 
 const SUMMARY_BY_LABELS: Record<string, string> = {
-    "closing-shift": "Closing Shift",
+    "closing-shift": "Shift by transaction time",
     day: "Day",
     cashier: "Cashier",
 };
@@ -40,18 +35,6 @@ function formatDateRange(from: string | null, to: string | null): string {
     if (start) return `From ${start}`;
     if (end) return `Until ${end}`;
     return "All Dates";
-}
-
-function getTotals(groups: SalesSummaryGroup[]) {
-    return groups.reduce(
-        (totals, group) => ({
-            transactions: totals.transactions + group.transactions,
-            totalSales: totals.totalSales + group.totalSales,
-            discounts: totals.discounts + group.discounts,
-            netSales: totals.netSales + group.netSales,
-        }),
-        { transactions: 0, totalSales: 0, discounts: 0, netSales: 0 }
-    );
 }
 
 function DetailLine({ label, value }: { label: string; value: string }) {
@@ -78,13 +61,45 @@ function SectionTitle({ children }: { children: string }) {
 export function SalesSummaryViewPopup() {
     const navigate = useNavigatePage();
     const [searchParams] = useSearchParams();
+    const [summary, setSummary] = useState<TransactionSummaryResponse | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState("");
 
     const handleClose = () => navigate(ROUTES.CASHIER.transactions, true);
 
-    const summaryBy = searchParams.get("summaryBy") ?? "closing-shift";
-    const summaryByLabel = SUMMARY_BY_LABELS[summaryBy] ?? SUMMARY_BY_LABELS["closing-shift"];
-    const groups = SALES_SUMMARY_GROUPS[summaryBy] ?? SALES_SUMMARY_GROUPS["closing-shift"];
-    const totals = getTotals(groups);
+    const requestedSummaryBy = searchParams.get("summaryBy");
+    const summaryBy =
+        requestedSummaryBy === "day" || requestedSummaryBy === "cashier" || requestedSummaryBy === "closing-shift"
+            ? requestedSummaryBy
+            : "closing-shift";
+    const summaryByLabel = SUMMARY_BY_LABELS[summaryBy];
+    const from = searchParams.get("from") ?? undefined;
+    const to = searchParams.get("to") ?? undefined;
+
+    useEffect(() => {
+        let active = true;
+        setIsLoading(true);
+        setError("");
+        getCashierTransactionSummary({ summaryBy, from, to })
+            .then((result) => {
+                if (active) setSummary(result);
+            })
+            .catch((loadError) => {
+                if (active) {
+                    setError(loadError instanceof Error ? loadError.message : "Unable to load sales summary.");
+                }
+            })
+            .finally(() => {
+                if (active) setIsLoading(false);
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [from, summaryBy, to]);
+
+    const totals = summary?.totals ?? { transactions: 0, totalSales: 0, discounts: 0, netSales: 0 };
+    const groups = summary?.groups ?? [];
 
     return (
         <PopUp
@@ -94,6 +109,12 @@ export function SalesSummaryViewPopup() {
             handleCloseProp={handleClose}
         >
             <div className="flex flex-col gap-5 py-2" data-no-drag>
+                {isLoading && <Text variant="brown">Loading summary...</Text>}
+                {error && (
+                    <Text variant="crimson" role="alert">
+                        {error}
+                    </Text>
+                )}
                 {/* Net Sales */}
                 <div className="flex flex-col items-center">
                     <Text size="mediumBig" weight="bold" variant="maroon" align="center">
@@ -119,19 +140,25 @@ export function SalesSummaryViewPopup() {
                 {/* Breakdown based on the selected "Summary By" */}
                 <div className="flex flex-col gap-1">
                     <SectionTitle>{`By ${summaryByLabel}`}</SectionTitle>
-                    {groups.map((group) => (
-                        <DetailLine
-                            key={group.label}
-                            label={`${group.label} (${group.transactions})`}
-                            value={`PHP ${formatMoney(group.netSales)}`}
-                        />
-                    ))}
+                    {groups.length
+                        ? groups.map((group) => (
+                              <DetailLine
+                                  key={group.label}
+                                  label={`${group.label} (${group.transactions})`}
+                                  value={`PHP ${formatMoney(group.netSales)}`}
+                              />
+                          ))
+                        : !isLoading && (
+                              <Text size="small" variant="brown">
+                                  No completed sales in this date range.
+                              </Text>
+                          )}
                 </div>
 
                 {/* Payment Methods */}
                 <div className="flex flex-col gap-1">
                     <SectionTitle>Payment Methods</SectionTitle>
-                    {SALES_SUMMARY_PAYMENTS.map((payment) => (
+                    {(summary?.payments ?? []).map((payment) => (
                         <DetailLine
                             key={payment.method}
                             label={`${payment.method.toUpperCase()}:`}

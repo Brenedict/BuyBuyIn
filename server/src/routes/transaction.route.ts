@@ -11,6 +11,9 @@ const router = express.Router();
 // Transaction items
 router.get("/:transactionId/items/:itemId", itemController.getTransactionItem);
 router.get("/:transactionId/items", itemController.getTransactionItems);
+
+// Transaction summary must be registered before the transaction ID route.
+router.get("/summary", controller.getSummary);
 router.post("/:transactionId/items", itemController.createTransactionItem);
 router.patch("/:transactionId/items/:itemId", itemController.updateTransactionItem);
 router.delete("/:transactionId/items/:itemId", itemController.deleteTransactionItem);

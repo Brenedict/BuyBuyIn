@@ -13,6 +13,25 @@ export const TransactionQuerySchema = z.object({
     limit: z.coerce.number().int().min(1).max(100).default(10),
 });
 
+const SummaryDateSchema = z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .refine((value) => {
+        const parsed = new Date(`${value}T00:00:00.000Z`);
+        return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+    }, "Date must be a valid calendar date");
+
+export const TransactionSummaryQuerySchema = z
+    .object({
+        summaryBy: z.enum(["closing-shift", "day", "cashier"]).default("closing-shift"),
+        from: SummaryDateSchema.optional(),
+        to: SummaryDateSchema.optional(),
+    })
+    .refine(({ from, to }) => !from || !to || from <= to, {
+        message: "Start date must be on or before end date",
+        path: ["from"],
+    });
+
 // ----------------------------- CREATE SCHEMAS -------------------------------------------
 
 export const TransactionFormCreateSchema = z.object({
@@ -31,5 +50,6 @@ export const TransactionFormUpdateSchema = z.object({
 // ----------------------------- TYPES -----------------------------------------------------
 
 export type TransactionQueryType = z.infer<typeof TransactionQuerySchema>;
+export type TransactionSummaryQueryType = z.infer<typeof TransactionSummaryQuerySchema>;
 export type TransactionFormCreateType = z.infer<typeof TransactionFormCreateSchema>;
 export type TransactionFormUpdateType = z.infer<typeof TransactionFormUpdateSchema>;

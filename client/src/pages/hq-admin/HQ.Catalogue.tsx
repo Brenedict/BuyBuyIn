@@ -86,7 +86,7 @@ function renderCatalogueRow(product: CatalogueProduct) {
 
 // Main page
 export function HQ_Catalogue() {
-    const { products, summary, suppliers } = useLoaderData<CataloguePageData>();
+    const { products, summary, suppliers, categories } = useLoaderData<CataloguePageData>();
     const { values, handleChange } = useFormSearchParams({ search: "" });
     const navigate = useNavigatePage();
 
@@ -94,6 +94,11 @@ export function HQ_Catalogue() {
     const handleEditSupplier = (id: string | number) => () => navigate(ROUTES.HQ_ADMIN.supplierEdit(String(id)), true);
     const handleDeleteSupplier = (id: string | number) => () =>
         navigate(ROUTES.HQ_ADMIN.supplierDelete(String(id)), true);
+
+    const handleAddCategory = () => navigate(ROUTES.HQ_ADMIN.categoryAdd, true);
+    const handleEditCategory = (id: string | number) => () => navigate(ROUTES.HQ_ADMIN.categoryEdit(String(id)), true);
+    const handleDeleteCategory = (id: string | number) => () =>
+        navigate(ROUTES.HQ_ADMIN.categoryDelete(String(id)), true);
 
     const handleAddProduct = () => {
         navigate(ROUTES.HQ_ADMIN.catalogueProductAdd, true);
@@ -156,9 +161,9 @@ export function HQ_Catalogue() {
 
                 {/* Catalogue Table */}
                 <Card isGlass={false}>
-                    <Card.Header centerContent bordered>
+                    <Card.Header bordered>
                         <Text variant="crimson" size="bigger" weight="extraBold">
-                            Catalogue
+                            Products
                         </Text>
                     </Card.Header>
                     <Card.Body removePadding>
@@ -239,6 +244,55 @@ export function HQ_Catalogue() {
                                             id={supplier.id}
                                             handleEdit={handleEditSupplier}
                                             handleDelete={handleDeleteSupplier}
+                                        />
+                                    </Table.Data>
+                                </Table.Row>
+                            ))}
+                        </Table>
+                    </Card.Body>
+                </Card>
+
+                {/* Categories Table */}
+                <Card isGlass={false}>
+                    <Card.Header
+                        toggleRightButton
+                        rightButton={<Button leftIcon={AddIcon} onClick={handleAddCategory} size="medium" />}
+                        bordered
+                    >
+                        <Text variant="crimson" size="bigger" weight="extraBold">
+                            Categories
+                        </Text>
+                    </Card.Header>
+                    <Card.Body removePadding>
+                        <Table
+                            bordered={false}
+                            shadow={false}
+                            rounded={false}
+                            pagination={{
+                                bgVariant: "cream-muted",
+                                borderVariant: "brown",
+                                borderedTop: true,
+                                maxItems: 5,
+                                textSize: "description",
+                                textVariant: "crimson",
+                                textWeight: "medium",
+                            }}
+                            pageKey="categories_page"
+                        >
+                            <Table.Row borderedBottom>
+                                <Table.Header text="Category" size="big" />
+                                <Table.Header text="Products" size="big" />
+                                <Table.Header text="Actions" size="big" />
+                            </Table.Row>
+                            {categories.map((category) => (
+                                <Table.Row key={category.id}>
+                                    <Table.Data text={category.categoryName} wrapWords />
+                                    <Table.Data text={(category.productCount ?? 0).toLocaleString()} />
+                                    <Table.Data>
+                                        <EditDeleteButtons
+                                            id={category.id}
+                                            handleEdit={handleEditCategory}
+                                            handleDelete={handleDeleteCategory}
                                         />
                                     </Table.Data>
                                 </Table.Row>

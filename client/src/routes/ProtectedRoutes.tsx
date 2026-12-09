@@ -24,6 +24,7 @@ import {
     updateProduct,
 } from "../api/productService";
 import { createSupplier, deleteSupplier, getCataloguePage, getSupplier, updateSupplier } from "../api/supplierService";
+import { createCategory, deleteCategory, getCategory, updateCategory } from "../api/categoryService";
 import {
     createBranchInventoryItem,
     deleteBranchInventoryItem,
@@ -137,6 +138,7 @@ import {
 } from "../components/popups/hq-admin/BranchManagerAccountsPopups";
 import { ProductFormPopup, ProductDeletePopup } from "../components/popups/hq-admin/CataloguePopups";
 import { SupplierFormPopup, SupplierDeletePopup } from "../components/popups/hq-admin/SupplierPopups";
+import { CategoryFormPopup, CategoryDeletePopup } from "../components/popups/hq-admin/CategoryPopups";
 import { ManageAccountPopup } from "../components/popups/shared/ManageAccountPopup";
 import { ResendVerificationPopup } from "../components/popups/shared/ResendVerificationPopup";
 
@@ -399,6 +401,23 @@ export const protectedRoutes: RouteObject[] = [
                                         element: <SupplierDeletePopup />,
                                         loader: getSupplier,
                                         action: deleteSupplier,
+                                    },
+                                    {
+                                        path: "category/add",
+                                        element: <CategoryFormPopup mode="add" />,
+                                        action: createCategory,
+                                    },
+                                    {
+                                        path: "category/:id/edit",
+                                        element: <CategoryFormPopup mode="edit" />,
+                                        loader: getCategory,
+                                        action: updateCategory,
+                                    },
+                                    {
+                                        path: "category/:id/delete",
+                                        element: <CategoryDeletePopup />,
+                                        loader: getCategory,
+                                        action: deleteCategory,
                                     },
                                     ...globalPopups,
                                 ],

@@ -1,5 +1,5 @@
 // General Imports
-import { Outlet } from "react-router";
+import { Outlet, useLoaderData } from "react-router";
 import { useState } from "react";
 
 // Components
@@ -8,8 +8,10 @@ import { Card } from "../../components/Card";
 import { Text } from "../../components/Text";
 import { Button } from "../../components/Button";
 import Table from "../../components/Table";
-import { SearchInput, SelectInput } from "../../components/Input";
+import SearchInput from "../../components/inputs/SearchInput";
+import SelectInput from "../../components/inputs/SelectInput";
 import Icon from "../../components/Icon";
+import { ActionButtons, EditDeleteButtons, EditManageButtons } from "../../components/partials/TablePartials";
 
 // Icons
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
@@ -17,19 +19,24 @@ import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import HowToRegOutlinedIcon from "@mui/icons-material/HowToRegOutlined";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
+import AddIcon from "@mui/icons-material/Add";
 
 // Hooks
 import useNavigatePage from "../../hooks/useNavigatePage";
 import { ROUTES } from "../../routes/Routes";
 
-// Mock Data
-import { MOCK_BRANCHES, MOCK_BRANCH_MANAGERS } from "../../TESTINGDATA/hqAdminManageAccountsData";
+// API Services
+import type { ManageUsersPageData } from "../../api/registrationService";
+import { AccountStatusType } from "@buybuyin/shared/prisma/enums";
 
 /* MAIN COMPONENT */
 export default function HQAdmin_ManageUsers() {
     const navigate = useNavigatePage();
 
-    // Branch States 
+    const { branches, managers } = useLoaderData<ManageUsersPageData>();
+
+    // Branch States
     const [branchSearch, setBranchSearch] = useState("");
     const [branchLocationFilter, setBranchLocationFilter] = useState("All Locations");
     const [branchLimitFilter, setBranchLimitFilter] = useState("All Limits");
@@ -38,13 +45,13 @@ export default function HQAdmin_ManageUsers() {
     const [managerSearch, setManagerSearch] = useState("");
     const [managerLocationFilter, setManagerLocationFilter] = useState("All Locations");
 
-    // Options 
-    const uniqueLocations = Array.from(new Set(MOCK_BRANCHES.map((b) => b.location)));
-    const uniqueLimits = Array.from(new Set(MOCK_BRANCHES.map((b) => b.accountLimit))).sort((a, b) => a - b);
+    // Options
+    const uniqueLocations = Array.from(new Set(branches.map((b) => b.location)));
+    const uniqueLimits = Array.from(new Set(branches.map((b) => b.accountLimit))).sort((a, b) => a - b);
 
-    // Filter Logic 
-    const filteredBranches = MOCK_BRANCHES.filter((branch) => {
-        const matchesSearch = branch.id.toLowerCase().includes(branchSearch.toLowerCase());
+    // Filter Logic
+    const filteredBranches = branches.filter((branch) => {
+        const matchesSearch = String(branch.id).toLowerCase().includes(branchSearch.toLowerCase());
         const matchesLocation =
             branchLocationFilter === "All Locations" ? true : branch.location === branchLocationFilter;
         const matchesLimit =
@@ -52,79 +59,84 @@ export default function HQAdmin_ManageUsers() {
         return matchesSearch && matchesLocation && matchesLimit;
     });
 
-    const filteredManagers = MOCK_BRANCH_MANAGERS.filter((manager) => {
+    const filteredManagers = managers.filter((manager) => {
+        const managerLocation = manager.branch?.location ?? "";
         const matchesSearch =
             manager.firstName.toLowerCase().includes(managerSearch.toLowerCase()) ||
             manager.lastName.toLowerCase().includes(managerSearch.toLowerCase()) ||
-            manager.id.toLowerCase().includes(managerSearch.toLowerCase()) ||
+            String(manager.id).toLowerCase().includes(managerSearch.toLowerCase()) ||
             manager.email.toLowerCase().includes(managerSearch.toLowerCase());
         const matchesLocation =
-            managerLocationFilter === "All Locations" ? true : manager.location === managerLocationFilter;
+            managerLocationFilter === "All Locations" ? true : managerLocation === managerLocationFilter;
         return matchesSearch && matchesLocation;
     });
 
-    // Navigation Handlers 
-    const handleAddBranch = () => navigate(`${ROUTES.HQ_ADMIN.manageUsers}/branch/add`);
-    const handleEditBranch = (id: string) => navigate(`${ROUTES.HQ_ADMIN.manageUsers}/branch/edit/${id}`);
-    const handleDeleteBranch = (id: string) => navigate(`${ROUTES.HQ_ADMIN.manageUsers}/branch/delete/${id}`);
+    // Navigation Handlers
+    const handleAddBranch = () => navigate(ROUTES.HQ_ADMIN.manageUsersBranchAdd, true);
+    const handleEditBranch = (id: string) => () => navigate(ROUTES.HQ_ADMIN.manageUsersBranchEdit(id), true);
+    const handleDeleteBranch = (id: string) => () => navigate(ROUTES.HQ_ADMIN.manageUsersBranchDelete(id), true);
 
-    const handleAddManager = () => navigate(`${ROUTES.HQ_ADMIN.manageUsers}/manager/add`);
-    const handleViewManager = (id: string) => navigate(`${ROUTES.HQ_ADMIN.manageUsers}/manager/view/${id}`);
-    const handleEditManager = (id: string) => navigate(`${ROUTES.HQ_ADMIN.manageUsers}/manager/edit/${id}`);
+    const handleAddManager = () => navigate(ROUTES.HQ_ADMIN.manageUsersManagerAdd, true);
+    const handleEditManager = (id: string) => () => navigate(ROUTES.HQ_ADMIN.manageUsersManagerEdit(id), true);
+    const handleManageManager = (id: string) => () => navigate(ROUTES.HQ_ADMIN.manageUsersManagerManage(id), true);
+    const handleResendManager = (id: string | number) => () =>
+        navigate(ROUTES.HQ_ADMIN.manageUsersManagerResend(String(id)), true);
 
     return (
-        <main className="flex flex-col w-full gap-6 pb-10">
-            <PageHeaderSection />
-            <StatCardsSection />
-            <BranchesSection
-                search={branchSearch}
-                onSearchChange={setBranchSearch}
-                locationFilter={branchLocationFilter}
-                onLocationChange={setBranchLocationFilter}
-                limitFilter={branchLimitFilter}
-                onLimitChange={setBranchLimitFilter}
-                uniqueLocations={uniqueLocations}
-                uniqueLimits={uniqueLimits}
-                filteredBranches={filteredBranches}
-                handleAdd={handleAddBranch}
-                handleEdit={handleEditBranch}
-                handleDelete={handleDeleteBranch}
-            />
-            <BranchManagersSection
-                search={managerSearch}
-                onSearchChange={setManagerSearch}
-                locationFilter={managerLocationFilter}
-                onLocationChange={setManagerLocationFilter}
-                uniqueLocations={uniqueLocations}
-                filteredManagers={filteredManagers}
-                handleAdd={handleAddManager}
-                handleView={handleViewManager}
-                handleEdit={handleEditManager}
-            />
-            <Outlet />
-        </main>
-    );
-}
-
-/* SUB-COMPONENTS */
-function PageHeaderSection() {
-    return (
-        <Card>
-            <Card.Body className="py-6 px-10">
+        <Card className="w-full">
+            <Card.Body className="ui-stagger flex flex-col gap-6 py-6 px-10">
                 <PageHeader
-                    headerText="MANAGE BRANCHES & ACCOUNTS"
+                    headerText="Manage Branches & Accounts"
                     descriptionText="Oversee branch details and Branch Manager accounts."
                 />
+
+                <StatCardsSection branches={branches} managers={managers} />
+
+                <BranchesSection
+                    search={branchSearch}
+                    onSearchChange={setBranchSearch}
+                    locationFilter={branchLocationFilter}
+                    onLocationChange={setBranchLocationFilter}
+                    onLimitChange={setBranchLimitFilter}
+                    uniqueLocations={uniqueLocations}
+                    uniqueLimits={uniqueLimits}
+                    filteredBranches={filteredBranches}
+                    handleAdd={handleAddBranch}
+                    handleEdit={handleEditBranch}
+                    handleDelete={handleDeleteBranch}
+                />
+
+                <BranchManagersSection
+                    search={managerSearch}
+                    onSearchChange={setManagerSearch}
+                    locationFilter={managerLocationFilter}
+                    onLocationChange={setManagerLocationFilter}
+                    uniqueLocations={uniqueLocations}
+                    filteredManagers={filteredManagers}
+                    handleAdd={handleAddManager}
+                    handleEdit={handleEditManager}
+                    handleManage={handleManageManager}
+                    handleResendVerification={handleResendManager}
+                />
             </Card.Body>
+
+            <Outlet />
         </Card>
     );
 }
 
-function StatCardsSection() {
-    const totalBranches = MOCK_BRANCHES.length;
-    const totalManagers = MOCK_BRANCH_MANAGERS.length;
-    const totalAccountLimits = MOCK_BRANCHES.reduce((sum, branch) => sum + branch.accountLimit, 0);
-    const activeManagers = MOCK_BRANCH_MANAGERS.length;
+
+function StatCardsSection({
+    branches,
+    managers,
+}: {
+    branches: ManageUsersPageData["branches"];
+    managers: ManageUsersPageData["managers"];
+}) {
+    const totalBranches = branches.length;
+    const totalManagers = managers.length;
+    const totalAccountLimits = branches.reduce((sum, branch) => sum + branch.accountLimit, 0);
+    const activeManagers = managers.filter((manager) => manager.accountStatus === AccountStatusType.ACTIVE).length;
 
     const StatCard = ({ title, value, icon, iconColor }: any) => (
         <Card isGlass={false} className="flex-1 min-w-[230px]">
@@ -165,22 +177,33 @@ function StatCardsSection() {
     );
 }
 
+// Returns true only when the account is unverified and its verification token has actually expired.
+// Brand-new accounts (with a live token) and accounts without a token do not get a resend option.
+const canResendVerification = (user: {
+    accountStatus: string;
+    resetToken: string | null;
+    resetTokenExpiresAt: string | null;
+}) => {
+    if (user.accountStatus !== AccountStatusType.UNVERIFIED) return false;
+
+    if (!user.resetToken || !user.resetTokenExpiresAt) return false;
+
+    return new Date(user.resetTokenExpiresAt) < new Date();
+};
+
 function BranchesSection({
     search,
     onSearchChange,
     locationFilter,
     onLocationChange,
-    limitFilter,
-    onLimitChange,
     uniqueLocations,
-    uniqueLimits,
     filteredBranches,
     handleAdd,
     handleEdit,
     handleDelete,
 }: any) {
     return (
-        <Card className="overflow-visible! z-20 relative">
+        <Card isGlass={false} className="overflow-visible! z-20 relative">
             <Card.Body className="py-4 px-10 border-b border-slate-dark">
                 <Text weight="bold" size="big" variant="crimson">
                     Branches
@@ -203,38 +226,31 @@ function BranchesSection({
                             defaultValue={locationFilter}
                             className="py-1!"
                             onChange={(e: any) => onLocationChange(e.target.value)}
-                        >
-                            <SelectInput.Option value="All Locations">All Locations</SelectInput.Option>
-                            {uniqueLocations.map((loc: string) => (
-                                <SelectInput.Option key={loc} value={loc}>
-                                    {loc}
-                                </SelectInput.Option>
-                            ))}
-                        </SelectInput>
+                            options={{
+                                "All Locations": "All Locations",
+                                ...Object.fromEntries(uniqueLocations.map((loc: string) => [loc, loc] as const)),
+                            }}
+                        />
                     </div>
-                    <div className="w-48">
-                        <SelectInput
-                            name="branchLimitFilter"
-                            defaultValue={limitFilter}
-                            className="py-1!"
-                            onChange={(e: any) => onLimitChange(e.target.value)}
-                        >
-                            <SelectInput.Option value="All Limits">All Limits</SelectInput.Option>
-                            {uniqueLimits.map((limit: number) => (
-                                <SelectInput.Option key={limit} value={String(limit)}>
-                                    {limit} Limits
-                                </SelectInput.Option>
-                            ))}
-                        </SelectInput>
-                    </div>
-                    <Button variant="main" size="medium" className="whitespace-nowrap" onClick={handleAdd}>
-                        + Add Branch
-                    </Button>
+                    <Button
+                        variant="main"
+                        size="medium"
+                        className="whitespace-nowrap"
+                        onClick={handleAdd}
+                        leftIcon={AddIcon}
+                    >
+                        Add Branch                    </Button>
                 </div>
             </Card.Body>
 
-            <Card.Body className="flex flex-col gap-4 pb-6 px-10">
-                <Table pagination={{ maxItems: 3 }} rounded={true} bordered={true}>
+            <Card.Body removePadding bordered={false}>
+                <Table
+                    pagination={{ maxItems: 3 }}
+                    bordered={false}
+                    rounded={false}
+                    shadow={false}
+                    className="rounded-b-2xl"
+                >
                     <Table.Row borderedBottom>
                         <Table.Header text="Branch ID" />
                         <Table.Header text="Location" />
@@ -244,28 +260,15 @@ function BranchesSection({
                     {filteredBranches.length > 0 ? (
                         filteredBranches.map((branch: any) => (
                             <Table.Row key={branch.id} borderedBottom>
-                                <Table.Data text={branch.id} />
+                                <Table.Data text={String(branch.id)} />
                                 <Table.Data text={branch.location} />
                                 <Table.Data text={branch.accountLimit.toString()} />
                                 <Table.Data>
-                                    <div className="flex justify-center gap-2">
-                                        <Button
-                                            variant="secondary"
-                                            size="small"
-                                            className="rounded-3xl! px-4!"
-                                            onClick={() => handleEdit(branch.id)}
-                                        >
-                                            Edit
-                                        </Button>
-                                        <Button
-                                            variant="main"
-                                            size="small"
-                                            className="rounded-3xl! px-4!"
-                                            onClick={() => handleDelete(branch.id)}
-                                        >
-                                            Delete
-                                        </Button>
-                                    </div>
+                                    <EditDeleteButtons
+                                        id={branch.id}
+                                        handleEdit={handleEdit}
+                                        handleDelete={handleDelete}
+                                    />
                                 </Table.Data>
                             </Table.Row>
                         ))
@@ -286,11 +289,12 @@ function BranchManagersSection({
     uniqueLocations,
     filteredManagers,
     handleAdd,
-    handleView,
     handleEdit,
+    handleManage,
+    handleResendVerification,
 }: any) {
     return (
-        <Card className="overflow-visible! z-10 relative">
+        <Card isGlass={false} className="overflow-visible! z-10 relative">
             <Card.Body className="py-4 px-10 border-b border-slate-dark">
                 <Text weight="bold" size="big" variant="crimson">
                     Branch Managers
@@ -313,57 +317,69 @@ function BranchManagersSection({
                             defaultValue={locationFilter}
                             className="py-1!"
                             onChange={(e: any) => onLocationChange(e.target.value)}
-                        >
-                            <SelectInput.Option value="All Locations">All Locations</SelectInput.Option>
-                            {uniqueLocations.map((loc: string) => (
-                                <SelectInput.Option key={loc} value={loc}>
-                                    {loc}
-                                </SelectInput.Option>
-                            ))}
-                        </SelectInput>
+                            options={{
+                                "All Locations": "All Locations",
+                                ...Object.fromEntries(uniqueLocations.map((loc: string) => [loc, loc] as const)),
+                            }}
+                        />
                     </div>
-                    <Button variant="main" size="medium" className="whitespace-nowrap" onClick={handleAdd}>
-                        + Register Manager
-                    </Button>
+                    <Button
+                        variant="main"
+                        size="medium"
+                        className="whitespace-nowrap"
+                        onClick={handleAdd}
+                        leftIcon={AddIcon}
+                    >
+                        Register Manager                    </Button>
                 </div>
             </Card.Body>
 
-            <Card.Body className="flex flex-col gap-4 pb-6 px-10">
-                <Table pagination={{ maxItems: 5 }} rounded={true} bordered={true}>
+            <Card.Body removePadding bordered={false}>
+                <Table
+                    pagination={{ maxItems: 5 }}
+                    bordered={false}
+                    rounded={false}
+                    shadow={false}
+                    className="rounded-b-2xl"
+                >
                     <Table.Row borderedBottom>
                         <Table.Header text="User ID" />
                         <Table.Header text="Location" />
                         <Table.Header text="First Name" />
                         <Table.Header text="Last Name" />
                         <Table.Header text="Email" />
+                        <Table.Header text="Status" />
                         <Table.Header text="Actions" />
                     </Table.Row>
                     {filteredManagers.length > 0 ? (
                         filteredManagers.map((manager: any) => (
                             <Table.Row key={manager.id} borderedBottom>
-                                <Table.Data text={manager.id} />
-                                <Table.Data text={manager.location} />
+                                <Table.Data text={String(manager.id)} />
+                                <Table.Data text={manager.branch?.location ?? "—"} />
                                 <Table.Data text={manager.firstName} />
                                 <Table.Data text={manager.lastName} />
                                 <Table.Data text={manager.email} />
+                                <Table.Data text={manager.accountStatus} />
                                 <Table.Data>
-                                    <div className="flex justify-center gap-2">
-                                        <Button
-                                            variant="secondary"
-                                            size="small"
-                                            className="rounded-3xl! px-4!"
-                                            onClick={() => handleView(manager.id)}
-                                        >
-                                            View
-                                        </Button>
-                                        <Button
-                                            variant="secondary"
-                                            size="small"
-                                            className="rounded-3xl! px-4!"
-                                            onClick={() => handleEdit(manager.id)}
-                                        >
-                                            Edit
-                                        </Button>
+                                    <div className="flex items-center justify-center gap-2">
+                                        <EditManageButtons
+                                            id={manager.id}
+                                            handleEdit={handleEdit}
+                                            handleManage={handleManage}
+                                        />
+                                        {canResendVerification(manager) && (
+                                            <ActionButtons
+                                                id={manager.id}
+                                                actions={[
+                                                    {
+                                                        text: "Resend Verification",
+                                                        variant: "main",
+                                                        leftIcon: SendOutlinedIcon,
+                                                        handleClick: (id) => handleResendVerification(String(id)),
+                                                    },
+                                                ]}
+                                            />
+                                        )}
                                     </div>
                                 </Table.Data>
                             </Table.Row>

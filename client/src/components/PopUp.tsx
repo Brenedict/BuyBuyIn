@@ -10,27 +10,86 @@ import { Button } from "./Button";
 // Hooks
 import useNavigatePage from "../hooks/useNavigatePage";
 
+type PopUpSize = "sm" | "md" | "lg";
+
 type PopUpProps = {
     className?: string;
+    bodyClassName?: string;
     title?: string;
+    subtitle?: ReactNode;
     children?: ReactNode;
+    size?: PopUpSize;
     handleCloseProp?: () => void;
+    fill?: boolean;
 };
 
-export function PopUp({ className, title = "Add a title", children = "Insert Body", handleCloseProp }: PopUpProps) {
+const PopUpWidthClasses: Record<PopUpSize, string> = {
+    sm: "max-w-[400px]",
+    md: "max-w-[560px]",
+    lg: "max-w-[720px]",
+};
+
+const CLOSE_DURATION_MS = 260;
+
+export function PopUp({
+    className,
+    bodyClassName,
+    title = "Add a title",
+    subtitle,
+    children = "Insert Body",
+    size = "md",
+    handleCloseProp,
+    fill = false,
+}: PopUpProps) {
     // Used for redirecting
-    const useNavigate = useNavigatePage();
+    const navigate = useNavigatePage();
+    const [isClosing, setIsClosing] = useState(false);
+    const closingRef = useRef(false);
+    const closeTimeoutRef = useRef<number | null>(null);
 
     // Default close: go up one level, exiting the popup.
     // handleCloseProp is only really necessary when it is provided (meaning you want to navigate somewhere specific or trigger a state)
-    const handleClose = () => (handleCloseProp ? handleCloseProp() : useNavigate());
+    const doClose = () => (handleCloseProp ? handleCloseProp() : navigate());
 
-    // The escape listener is registered once, so it would otherwise close with a stale handleCloseProp
-    const handleCloseRef = useRef(handleClose);
+    // Keep latest close action without retriggering listeners.
+    const doCloseRef = useRef(doClose);
 
     useEffect(() => {
-        handleCloseRef.current = handleClose;
+        doCloseRef.current = doClose;
     });
+
+    const requestClose = () => {
+        if (closingRef.current) return;
+        closingRef.current = true;
+
+        const prefersReducedMotion =
+            typeof window !== "undefined" &&
+            window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+        if (prefersReducedMotion) {
+            doCloseRef.current();
+            return;
+        }
+
+        setIsClosing(true);
+        closeTimeoutRef.current = window.setTimeout(() => {
+            doCloseRef.current();
+        }, CLOSE_DURATION_MS);
+    };
+
+    const requestCloseRef = useRef(requestClose);
+
+    useEffect(() => {
+        requestCloseRef.current = requestClose;
+    });
+
+    useEffect(() => {
+        return () => {
+            if (closeTimeoutRef.current !== null) {
+                window.clearTimeout(closeTimeoutRef.current);
+            }
+        };
+    }, []);
 
     const modalRef = useRef<HTMLDivElement>(null);
 
@@ -49,7 +108,7 @@ export function PopUp({ className, title = "Add a title", children = "Insert Bod
     useEffect(() => {
         const handleEscapeKey = (e: KeyboardEvent) => {
             if (e.key === "Escape") {
-                handleCloseRef.current();
+                requestCloseRef.current();
             }
         };
 
@@ -111,18 +170,20 @@ export function PopUp({ className, title = "Add a title", children = "Insert Bod
 
     return createPortal(
         <div
-            className="fixed inset-0 z-9999 bg-slate-dark/50"
+            className={`fixed inset-0 z-9999 bg-slate-dark/50 ${
+                isClosing ? "ui-animate-fade-out" : "ui-animate-fade-in"
+            }`}
             onPointerMove={handlePointerMove}
             onPointerUp={handleOnRelease}
-            onClick={handleClose}
+            onClick={requestClose}
         >
             <div
                 ref={modalRef}
                 className={`
-                    ${className} 
+                    ${className ?? ""}
                     absolute left-1/2 top-1/2
                     ${dragging ? "cursor-grabbing" : "cursor-grab"}
-                    w-[904px] max-w-full
+                    w-full ${PopUpWidthClasses[size]}
                 `}
                 style={{
                     transform: `
@@ -135,21 +196,43 @@ export function PopUp({ className, title = "Add a title", children = "Insert Bod
                 onPointerDown={handleOnPress}
                 onClick={(e) => e.stopPropagation()}
             >
-                <Card className="bg-off-white">
+                <Card
+                    className={`bg-off-white ${fill ? "flex h-full flex-col" : ""} ${
+                        isClosing ? "ui-animate-scale-out" : "ui-animate-scale-in"
+                    }`}
+                >
                     <Card.Header
-                        className="bg-crimson "
+                        className={`bg-crimson ${fill ? "shrink-0" : ""}`}
                         toggleRightButton
                         rightButton={
-                            <Button type="button" aria-label="Close" size="small" onClick={handleClose}>
-                                ✕
-                            </Button>
+                            <div className="flex justify-center items-center">
+                                <Button
+                                    type="button"
+                                    aria-label="Close"
+                                    variant="popup"
+                                    size="medium"
+                                    className="aspect-square! p-0! w-10! h-10!"
+                                    onClick={requestClose}
+                                >
+                                    <span className="font-bold">✕</span>
+                                </Button>
+                            </div>
                         }
                     >
-                        <Text size="big" weight="bold" variant="off-white">
-                            {title}
-                        </Text>
+                        <div className="flex flex-col gap-1">
+                            <Text size="big" weight="bold" variant="off-white">
+                                {title}
+                            </Text>
+                            {subtitle && (
+                                <Text size="description" weight="medium" variant="off-white">
+                                    {subtitle}
+                                </Text>
+                            )}
+                        </div>
                     </Card.Header>
-                    <Card.Body>{children}</Card.Body>
+                    <Card.Body className={`${bodyClassName ?? "bg-off-white"} ${fill ? "min-h-0 flex-1" : ""}`}>
+                        {children}
+                    </Card.Body>
                 </Card>
             </div>
         </div>,

@@ -41,8 +41,8 @@ export const TABLE_BRANCHES = [
     ]),
 ];
 
-export const TABLE_TRANSACTIONS = [
-    ...[...Array(10)].flatMap(() => [
+export const TABLE_TRANSACTIONS = [...Array(10)].flatMap((_, batchIndex) =>
+    [
         {
             branchId: "7a2b9c8de12f-4a3b-8c5d-9e6f1a2b3c4d",
             cashierId: "b2c3d4e5f6a7-8b9c-0d1e-2f3a4b5c6d7e",
@@ -75,8 +75,11 @@ export const TABLE_TRANSACTIONS = [
             date: new Date("2026-06-19"),
             paymentMethod: "Card Payment",
         },
-    ]),
-];
+    ].map((transaction, transactionIndex) => ({
+        ...transaction,
+        id: `1452-${String(batchIndex * 4 + transactionIndex + 1).padStart(3, "0")}`,
+    }))
+);
 
 export const TABLE_EMPLOYEES = [
     ...[...Array(10)].flatMap(() => [

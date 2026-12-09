@@ -1,5 +1,7 @@
+/* eslint-disable react-refresh/only-export-components */
 // General Imports
 import React from "react";
+import { UNSAFE_DataRouterStateContext } from "react-router";
 // Components
 import Icon from "./Icon";
 import type { MaterialIcon } from "../types/common";
@@ -27,6 +29,11 @@ export const ButtonColorClasses = {
     },
     transparent: {
         button: "text-crimson border-crimson border-1 font-bold hover:bg-crimson-muted hover:text-cream hover:cursor-pointer",
+        icon: "crimson",
+        iconExtra: "",
+    },
+    popup: {
+        button: "bg-off-white text-crimson border border-off-white font-bold hover:bg-cream",
         icon: "crimson",
         iconExtra: "",
     },
@@ -69,6 +76,11 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     transition?: boolean;
 }
 
+// Ignores duplicate clicks that happen within this window. This stops a
+// double-click from firing a popup action (e.g. submitting a create-user form)
+// twice before the first request resolves.
+const DOUBLE_CLICK_GUARD_MS = 500;
+
 export function Button({
     variant = "main",
     size = "medium",
@@ -78,19 +90,57 @@ export function Button({
     iconExtraClass = "",
     className = "",
     transition = true,
+    onClick,
+    type = "submit",
+    disabled,
     ...props
 }: ButtonProps) {
-    const transitionClass = transition ? "hover:scale-102 active:scale-100 transition-transform transition-color" : "";
+    const lastClickRef = React.useRef(0);
+
+    // Stays true for the whole duration of a form submission (which can be slow,
+    // e.g. while the confirmation email is being sent), not just for the double-click
+    // window. Reading the context directly keeps the Button usable outside a data
+    // router (Storybook) where useNavigation would throw.
+    const routerState = React.useContext(UNSAFE_DataRouterStateContext);
+    const isSubmitting = routerState?.navigation.state === "submitting";
+    const isDisabled = Boolean(disabled) || (isSubmitting && type === "submit");
+
+    const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+        if (isDisabled) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+        }
+
+        const now = Date.now();
+
+        if (now - lastClickRef.current < DOUBLE_CLICK_GUARD_MS) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+        }
+
+        lastClickRef.current = now;
+        onClick?.(e);
+    };
+
+    const transitionClass = transition
+        ? "hover:scale-102 active:scale-100 transition-transform transition-colors duration-150 motion-reduce:transition-none motion-reduce:transform-none"
+        : "";
+    const disabledClass =
+        "disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:active:scale-100 disabled:pointer-events-none";
+    const focusClass =
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2 focus-visible:ring-offset-off-white";
 
     let buttonClass: string;
     if (variant === "login") {
-        buttonClass = `group ${ButtonColorClasses.login.button} h-[3rem] min-w-[11.5rem] py-0 pr-[2.4rem] pl-[1.75rem] rounded-tl-[999px] rounded-tr-[0] rounded-br-[0] rounded-bl-[999px] relative overflow-visible hover:bg-[#b43320] active:bg-[var(--color-maroon)] ${className}`;
+        buttonClass = `group ${ButtonColorClasses.login.button} h-[3rem] min-w-[11.5rem] py-0 pr-[2.4rem] pl-[1.75rem] rounded-tl-[999px] rounded-tr-[0] rounded-br-[0] rounded-bl-[999px] relative overflow-visible hover:bg-[#b43320] active:bg-[var(--color-maroon)] ${transitionClass} ${disabledClass} ${focusClass} ${className}`;
     } else {
-        buttonClass = `group ${ButtonColorClasses[variant].button} ${ButtonSizeClasses[size].button} ${transitionClass} ${className} flex items-center justify-center `;
+        buttonClass = `group ${ButtonColorClasses[variant].button} ${ButtonSizeClasses[size].button} ${transitionClass} ${disabledClass} ${focusClass} ${className} flex items-center justify-center `;
     }
 
     return (
-        <button className={buttonClass} {...props}>
+        <button className={buttonClass} type={type} disabled={isDisabled} onClick={handleClick} {...props}>
             {leftIcon && (
                 <Icon
                     icon={leftIcon}

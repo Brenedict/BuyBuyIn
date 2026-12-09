@@ -82,11 +82,13 @@ export function BaseInput({ className, error, type, ...props }: InputProp) {
                 className={`
                     rounded-xl! xl:text-medium! text-description py-2! block font-medium border border-slate-dark 
                     [&::-webkit-search-cancel-button]:hidden calendar-icon-brown bg-off-white w-full placeholder-slate-light 
-                    focus:outline-none focus:ring-1 focus:ring-slate-dark
+                    transition-[box-shadow,border-color,background-color] duration-150
+                    focus:outline-none focus:ring-2 focus:ring-slate-dark/20 focus:border-slate-dark
+                    focus-visible:ring-crimson/30 focus-visible:border-crimson
                     ${errorStyle}
                     ${disabledStyle} 
                     ${type === "search" && searchStyle}
-                    ${className}
+                    ${className ?? ""}
                 `}
             />
 
@@ -94,7 +96,7 @@ export function BaseInput({ className, error, type, ...props }: InputProp) {
             {type === "search" && !isDisabled && (
                 <button
                     type="button"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-brown hover:text-slate-light hover:cursor-pointer focus:outline-none"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md text-brown transition-colors hover:text-crimson hover:cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-1"
                     aria-label="Clear search"
                     onClick={handleClear}
                 >

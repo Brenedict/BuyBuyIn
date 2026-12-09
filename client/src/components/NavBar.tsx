@@ -27,6 +27,7 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import { BusinessCenter, ManageAccounts, NextPlanSharp } from "@mui/icons-material";
 
 // Types / Utils
@@ -58,8 +59,8 @@ const NavItems: Record<RoleType, NavItem[]> = {
             path: ROUTES.HQ_ADMIN.catalogue,
         },
         {
-            label: "Manage Users",
-            icon: UsersIcon,
+            label: "Manage Branches",
+            icon: StorefrontOutlinedIcon,
             path: ROUTES.HQ_ADMIN.manageUsers,
         },
         {

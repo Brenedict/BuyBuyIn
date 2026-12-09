@@ -24,6 +24,7 @@ import {
     updateProduct,
 } from "../api/productService";
 import { createSupplier, deleteSupplier, getCataloguePage, getSupplier, updateSupplier } from "../api/supplierService";
+import { createCategory, deleteCategory, getCategory, updateCategory } from "../api/categoryService";
 import {
     createBranchInventoryItem,
     deleteBranchInventoryItem,
@@ -97,9 +98,9 @@ import {
     InventoryItemDeletePopup,
     InventoryItemAddPopup,
 } from "../components/popups/branch-manager/InventoryPopups";
+import { BranchManagerTransactionPopup } from "../components/popups/branch-manager/TransactionPopup";
 import { CashierAddEditPopup, CashierDeletePopup } from "../components/popups/branch-manager/CashierAccountsPopups";
 import { ViewOfferPopup } from "../components/popups/branch-manager/BranchOffersPopups";
-import { ViewTransactionPopup } from "../components/popups/branch-manager/TransactionItemsPopup";
 // Cashier Pages
 import Cashier_Dashboard from "../pages/cashier/Cashier.Dashboard";
 import Cashier_PointOfSale from "../pages/cashier/Cashier.PointOfSale";
@@ -139,6 +140,7 @@ import {
 } from "../components/popups/hq-admin/BranchManagerAccountsPopups";
 import { ProductFormPopup, ProductDeletePopup } from "../components/popups/hq-admin/CataloguePopups";
 import { SupplierFormPopup, SupplierDeletePopup } from "../components/popups/hq-admin/SupplierPopups";
+import { CategoryFormPopup, CategoryDeletePopup } from "../components/popups/hq-admin/CategoryPopups";
 import { ManageAccountPopup } from "../components/popups/shared/ManageAccountPopup";
 import { ResendVerificationPopup } from "../components/popups/shared/ResendVerificationPopup";
 
@@ -197,8 +199,18 @@ export const protectedRoutes: RouteObject[] = [
                                 path: ROUTES.BRANCH_MANAGER.dashboard,
                                 element: <BranchManager_Dashboard />,
                                 loader: getBranchManagerDashboard,
-                                children: [...globalPopups],
-                            },
+                                children: [
+                                    {
+                                        path: "transactions/:id/view",
+                                        element: (
+                                            <BranchManagerTransactionPopup
+                                                returnTo={ROUTES.BRANCH_MANAGER.dashboard}
+                                            />
+                                        ),
+                                        loader: getBranchManagerTransaction,
+                                    },
+                                    ...globalPopups,
+                                ],                            },
                             {
                                 path: ROUTES.BRANCH_MANAGER.inventory,
                                 element: <BranchManager_Inventory />,
@@ -292,8 +304,11 @@ export const protectedRoutes: RouteObject[] = [
                                 children: [
                                     {
                                         path: ":id/view",
-                                        element: <ViewTransactionPopup />,
-                                        loader: getBranchManagerTransaction,
+                                        element: (
+                                            <BranchManagerTransactionPopup
+                                                returnTo={ROUTES.BRANCH_MANAGER.transactions}
+                                            />
+                                        ),                                        loader: getBranchManagerTransaction,
                                     },
                                     ...globalPopups,
                                 ],
@@ -401,6 +416,23 @@ export const protectedRoutes: RouteObject[] = [
                                         element: <SupplierDeletePopup />,
                                         loader: getSupplier,
                                         action: deleteSupplier,
+                                    },
+                                    {
+                                        path: "category/add",
+                                        element: <CategoryFormPopup mode="add" />,
+                                        action: createCategory,
+                                    },
+                                    {
+                                        path: "category/:id/edit",
+                                        element: <CategoryFormPopup mode="edit" />,
+                                        loader: getCategory,
+                                        action: updateCategory,
+                                    },
+                                    {
+                                        path: "category/:id/delete",
+                                        element: <CategoryDeletePopup />,
+                                        loader: getCategory,
+                                        action: deleteCategory,
                                     },
                                     ...globalPopups,
                                 ],

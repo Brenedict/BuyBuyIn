@@ -94,6 +94,11 @@ describe("Registration routes", () => {
             data: { ...mockBranchPayload, businessId: business.id },
         });
 
+        roles[RoleType.BRANCHMANAGER] = await prisma.user.update({
+            where: { id: roles[RoleType.BRANCHMANAGER].id },
+            data: { businessId: business.id, branchId: branch.id },
+        });
+
         emailServiceMock.sendRegistrationConfirmationEmal.mockResolvedValue(true);
         emailServiceMock.sendAccountRegisteredSuccessEmail.mockResolvedValue(true);
     });
@@ -433,7 +438,12 @@ describe("Registration routes", () => {
         });
 
         it("returns an empty list when the requestor has no business", async () => {
-            setCurrentAuthUser(roles[RoleType.BRANCHMANAGER]);
+            const noBusinessBranchManager = await prisma.user.update({
+                where: { id: roles[RoleType.BRANCHMANAGER].id },
+                data: { businessId: null, branchId: null },
+            });
+
+            setCurrentAuthUser(noBusinessBranchManager);
 
             const res = await request(app).get("/registration/branches").expect(200);
 

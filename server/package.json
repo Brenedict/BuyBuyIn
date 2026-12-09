@@ -60,6 +60,7 @@
         "@buybuyin/shared": "*",
         "@prisma/adapter-pg": "^7.10.0",
         "@prisma/client": "^7.10.0",
+        "@vercel/functions": "^3.12.2",
         "apicache": "^1.6.3",
         "bcryptjs": "^3.0.3",
         "cookie-parser": "^1.4.7",

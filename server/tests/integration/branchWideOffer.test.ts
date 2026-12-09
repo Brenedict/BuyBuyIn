@@ -226,8 +226,8 @@ describe("Branch wide offer routes", () => {
             const body = res.body as BranchWideOfferOptionsResponse;
 
             expect(body.branches).toEqual([
-                { branchId: catalogue.branch.id, location: "Quezon City Branch" },
-                { branchId: secondBranch.id, location: "Second Branch" },
+                { branchId: catalogue.branch.id, location: "Quezon City Branch", branchOfferStatus: "ENABLED" },
+                { branchId: secondBranch.id, location: "Second Branch", branchOfferStatus: "ENABLED" },
             ]);
             expect(body.products.map((product) => product.productName)).toEqual([
                 "Alpha Shirt",
@@ -497,7 +497,9 @@ describe("Branch wide offer routes", () => {
 
             const body = res.body as BranchWideOfferOptionsResponse;
 
-            expect(body.branches).toEqual([{ branchId: catalogue.branch.id, location: "Quezon City Branch" }]);
+            expect(body.branches).toEqual([
+                { branchId: catalogue.branch.id, location: "Quezon City Branch", branchOfferStatus: "ENABLED" },
+            ]);
             expect(body.products.map((product) => product.productName)).toEqual([
                 "Alpha Shirt",
                 "Beta Mug",

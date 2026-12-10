@@ -19,7 +19,9 @@ interface RowProps {
 
 function Row({ children, borderedBottom = false, bgVariant = "off-white" }: RowProps) {
     return (
-        <tr className={` border-brown   ${ColorClasses[bgVariant].bg}   ${borderedBottom ? "border-b " : ""}`}>
+        <tr
+            className={`border-brown ${ColorClasses[bgVariant].bg} ${borderedBottom ? "border-b " : ""} transition-colors duration-150 hover:bg-cream/70`}
+        >
             {children}
         </tr>
     );
@@ -58,7 +60,7 @@ function Header({
     return (
         <th
             {...props}
-            className={`${wrapWords ? "wrap-anywhere" : ""} ${style} ${isPadded ? "px-16 py-4" : "px-2 py-4"} ${ColorClasses[bgVariant].bg} ${props.className} `}
+            className={`${wrapWords ? "wrap-anywhere" : ""} ${style} ${isPadded ? "px-6 py-3.5" : "px-2 py-3"} ${ColorClasses[bgVariant].bg} tracking-[0.01em] ${props.className ?? ""} `}
         >
             <Text size={size} weight={weight} align="center" variant={textVariant}>
                 {text}
@@ -124,7 +126,8 @@ function PaginationControls({ page, handleLeftClick, handleRightClick, handleInp
                 size={2}
                 value={page}
                 onChange={handleInputChange}
-                className="w-fit min-w-6 h-full text-center bg-off-white outline-0 border-brown border-y-2 px-1 font-sans-flex"
+                aria-label="Table page"
+                className="w-fit min-w-6 h-full text-center bg-off-white outline-0 border-brown border-y-2 px-1 font-sans-flex focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-inset"
             />
             <Button
                 size="medium"
@@ -208,8 +211,8 @@ function Table({
              * FROM BINAS: I Kept this classname for the table div, for some reason pag kinukuha ko yung
              * from dev branch di properly lumalabas yung pagination
              */}
-            <div className="min-h-0 flex-1 overflow-auto overscroll-none">
-                <table className="w-full table-auto">
+            <div className="min-h-0 flex-1 overflow-x-auto overflow-y-auto overscroll-none">
+                <table className="w-full min-w-[640px] table-auto">
                     <thead className="[&_th]:sticky [&_th]:top-0 [&_th]:z-10">{header}</thead>
 
                     <tbody className={`${footerChildren.length > 0 ? "" : "[&_tr:last-child]:border-b-0!"}`}>

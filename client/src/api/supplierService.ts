@@ -9,6 +9,7 @@ import {
     type SupplierListResponse,
 } from "@buybuyin/shared/schema/supplier";
 import type { CatalogueListResponse } from "@buybuyin/shared/schema/product";
+import type { CategoryEntry } from "@buybuyin/shared/schema/category";
 
 // API Services
 import {
@@ -22,11 +23,15 @@ import {
     validateForm,
 } from "./actionService";
 import { getCatalogue } from "./productService";
+import { getCategoryList } from "./categoryService";
 
 // Routes & Utils
 import { ROUTES } from "../routes/Routes";
 
-export type CataloguePageData = CatalogueListResponse & { suppliers: SupplierEntry[] };
+export type CataloguePageData = CatalogueListResponse & {
+    suppliers: SupplierEntry[];
+    categories: CategoryEntry[];
+};
 
 const parseSupplierId = (id?: string) => {
     const supplierId = Number(id);
@@ -51,13 +56,17 @@ export const getSupplierList = async ({ request }: LoaderFunctionArgs): Promise<
     }
 };
 
-// GET: Fetches the catalogue page data (products + suppliers)
+// GET: Fetches the catalogue page data (products + suppliers + categories)
 export const getCataloguePage = async (args: LoaderFunctionArgs): Promise<CataloguePageData> => {
     try {
         // Main Fetch Requests
-        const [catalogue, supplierList] = await Promise.all([getCatalogue(args), getSupplierList(args)]);
+        const [catalogue, supplierList, categoryList] = await Promise.all([
+            getCatalogue(args),
+            getSupplierList(args),
+            getCategoryList(args),
+        ]);
 
-        return { ...catalogue, suppliers: supplierList.suppliers };
+        return { ...catalogue, suppliers: supplierList.suppliers, categories: categoryList.categories };
     } catch (err) {
         throw handleErrRedirect(err, args.request, ROUTES.HQ_ADMIN.catalogue);
     }

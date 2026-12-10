@@ -15,8 +15,8 @@ export const resetDatabase = async (): Promise<void> => {
         prisma.subscription.deleteMany(),
         prisma.user.deleteMany(),
         prisma.branch.deleteMany(),
-        prisma.business.deleteMany(),
         prisma.supplier.deleteMany(),
         prisma.category.deleteMany(),
+        prisma.business.deleteMany(),
     ]);
 };

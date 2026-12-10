@@ -141,7 +141,7 @@ export default {
             throw new HttpError(400, "Supplier not found");
         }
 
-        const category = await CategoryModel.getCategoryById(categoryId);
+        const category = await CategoryModel.getCategoryForBusiness(categoryId, businessId);
         if (!category) {
             throw new HttpError(400, "Category not found");
         }
@@ -183,7 +183,7 @@ export default {
         }
 
         if (categoryId !== undefined) {
-            const category = await CategoryModel.getCategoryById(categoryId);
+            const category = await CategoryModel.getCategoryForBusiness(categoryId, businessId);
             if (!category) {
                 throw new HttpError(400, "Category not found");
             }

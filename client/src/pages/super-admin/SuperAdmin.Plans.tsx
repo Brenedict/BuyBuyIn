@@ -1,7 +1,9 @@
+import type { ReactNode } from "react";
 import { Card } from "../../components/Card";
 import { Text } from "../../components/Text";
 import { Button } from "../../components/Button";
 import { Outlet, useLoaderData } from "react-router";
+import { PageHeader } from "../../components/PageHeader";
 
 // BuyBuyin Shared Imports
 import type { SubscriptionPlanEntry } from "@buybuyin/shared/schema/subscription";
@@ -10,18 +12,162 @@ import type { SubscriptionPlanEntry } from "@buybuyin/shared/schema/subscription
 import useNavigatePage from "../../hooks/useNavigatePage";
 import { ROUTES } from "../../routes/Routes";
 
-function formatPrice(n: number) {
-    return `₱ ${n.toLocaleString("en-PH")}`;
-}
+// Icons
+import DriveFileRenameOutlineOutlinedIcon from "@mui/icons-material/DriveFileRenameOutlineOutlined";
+import DeleteForeverOutlinedIcon from "@mui/icons-material/DeleteForeverOutlined";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import AddIcon from "@mui/icons-material/Add";
+
+/* ---------- Helpers ---------- */
+
+const formatPrice = (amount: number) => amount.toLocaleString("en-PH", { minimumFractionDigits: 0 });
 
 function formatDuration(months: number) {
     if (months === 1) return "/ month";
     return `/ ${months} months`;
 }
 
-function formatAccountLimit(limit: number) {
-    return limit === 1 ? "1 account" : `${limit} accounts`;
+/* ---------- Plan pieces ---------- */
+
+function PlanFeature({ children }: { children: ReactNode }) {
+    return (
+        <li className="flex items-center gap-2.5 border-b border-slate-dark/10 py-2.5 last:border-b-0">
+            <CheckCircleIcon aria-hidden className="shrink-0 text-crimson" fontSize="small" />
+            <span className="text-description leading-snug text-slate-dark">{children}</span>
+        </li>
+    );
 }
+
+function PlanLimit({
+    prefix,
+    count,
+    singular,
+    plural,
+}: {
+    prefix?: string;
+    count: number;
+    singular: string;
+    plural: string;
+}) {
+    return (
+        <PlanFeature>
+            {prefix && <span className="font-bold">{prefix} </span>}
+            <span className="font-bold">{count}</span> {count === 1 ? singular : plural}
+        </PlanFeature>
+    );
+}
+
+function PlanCard({
+    plan,
+    onEdit,
+    onDelete,
+}: {
+    plan: SubscriptionPlanEntry;
+    onEdit: (id: number) => void;
+    onDelete: (id: number) => void;
+}) {
+    return (
+        <Card isGlass={false} dropShadow={false} className="flex h-full flex-col">
+            <Card.Body removePadding className="flex h-full flex-col gap-5 p-6">
+                {/* Name + base plan badge */}
+                <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 flex-col gap-1">
+                        <Text size="big" weight="extraBold" variant="maroon" className="leading-tight">
+                            {plan.packageName}
+                        </Text>
+                        <p className="line-clamp-2 min-h-10 text-description leading-snug text-brown">
+                            {plan.description ?? "Subscription plan"}
+                        </p>
+                    </div>
+
+                    {plan.isBase && (
+                        <span
+                            title="Base plans can be edited but never deleted"
+                            className="shrink-0 rounded-full border border-crimson/40 bg-crimson/10 px-2.5 py-0.5 text-small-description font-bold text-crimson"
+                        >
+                            Base plan
+                        </span>
+                    )}
+                </div>
+
+                {/* Price */}
+                <div className="flex flex-col gap-1">
+                    <div className="flex items-baseline gap-1">
+                        <span className="text-medium font-bold text-crimson">₱</span>
+                        <span className="text-large font-extrabold leading-none tracking-tight text-slate-dark tabular-nums">
+                            {formatPrice(plan.baseCost)}
+                        </span>
+                        <span className="text-description font-medium text-slate-light">
+                            {formatDuration(plan.duration)}
+                        </span>
+                    </div>
+
+                    <Text size="small-description" variant="slate-light">
+                        {plan.additionalBranchCost > 0
+                            ? `₱${formatPrice(plan.additionalBranchCost)} per additional branch`
+                            : "No charge for additional branches"}
+                    </Text>
+                </div>
+
+                {/* What the plan includes */}
+                <ul className="flex list-none flex-col">
+                    <PlanLimit
+                        prefix={plan.numberBranches > 1 ? "Up to" : undefined}
+                        count={plan.numberBranches}
+                        singular="branch"
+                        plural="branches"
+                    />
+                    <PlanLimit
+                        count={plan.hqAdminAccountLimit}
+                        singular="HQ admin account"
+                        plural="HQ admin accounts"
+                    />
+                    <PlanLimit
+                        count={plan.branchManagerAccountLimit}
+                        singular="branch manager account"
+                        plural="branch manager accounts"
+                    />
+                    <PlanLimit
+                        count={plan.cashierAccountLimit}
+                        singular="cashier account"
+                        plural="cashier accounts"
+                    />
+                </ul>
+
+                {/* Actions */}
+                <div className="mt-auto flex items-stretch gap-2 pt-1">
+                    <Button
+                        type="button"
+                        size="normal"
+                        className="flex-1"
+                        leftIcon={DriveFileRenameOutlineOutlinedIcon}
+                        onClick={() => onEdit(plan.id)}
+                    >
+                        Edit
+                    </Button>
+                    <span
+                        className="flex flex-1"
+                        title={plan.isBase ? "Base plans cannot be deleted" : "Delete this plan"}
+                    >
+                        <Button
+                            type="button"
+                            size="normal"
+                            variant="secondary"
+                            className="w-full"
+                            leftIcon={DeleteForeverOutlinedIcon}
+                            disabled={plan.isBase}
+                            onClick={() => onDelete(plan.id)}
+                        >
+                            Delete
+                        </Button>
+                    </span>
+                </div>
+            </Card.Body>
+        </Card>
+    );
+}
+
+/* ---------- Page ---------- */
 
 export function SuperAdmin_Plans() {
     // Used for redirecting
@@ -42,85 +188,35 @@ export function SuperAdmin_Plans() {
     };
 
     return (
-        <Card>
-            <Card.Body className="flex flex-col gap-6">
-                <h1 className="text-4xl font-bold text-[#c93a23] [text-shadow:0_4px_8px_rgba(0,0,0,0.15)]">Plans</h1>
+        <Card className="w-full">
+            <Card.Body className="flex flex-col gap-8 py-6 px-10">
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                    <PageHeader headerText="Plans" descriptionText="Manage subscription plans and pricing." />
 
-                <Card>
-                    <Card.Body className="flex flex-col gap-4">
-                        <div className="flex items-center justify-between">
-                            <h2 className="text-2xl font-bold text-[#c93a23]">Subscriptions</h2>
-                            <Button onClick={handleAdd}>Add Plan</Button>
-                        </div>
+                    <Button onClick={handleAdd} size="medium" leftIcon={AddIcon}>
+                        Add Plan
+                    </Button>
+                </div>
 
-                        {plans.length === 0 ? (
-                            <Text>No plans yet. Click "Add Plan" to create one.</Text>
-                        ) : (
-                            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-                                {plans.map((plan) => (
-                                    <Card key={plan.id}>
-                                        <Card.Body className="flex flex-col gap-3">
-                                            <h3 className="text-[22px] text-[#7a2214]">{plan.packageName}</h3>
-                                            <p className="text-[9px] text-[#2b1a16]">{plan.description ?? "—"}</p>
-                                            <p className="font-mono text-3xl font-bold text-[#2b1a16]">
-                                                {formatPrice(plan.baseCost)}{" "}
-                                                <span className="text-base font-normal">
-                                                    {formatDuration(plan.duration)}
-                                                </span>
-                                            </p>
-                                            <p className="text-[9px] text-[#2b1a16]">Get Started With:</p>
-                                            <ul className="flex flex-col gap-2 text-[15px] text-[#2b1a16]">
-                                                <li>
-                                                    ✓{" "}
-                                                    {plan.numberBranches === 1
-                                                        ? "1 Branch"
-                                                        : `Up to ${plan.numberBranches} Branches`}
-                                                </li>
-                                                <li>✓ {formatAccountLimit(plan.hqAdminAccountLimit)} HQ Admin</li>
-                                                <li>✓ {formatAccountLimit(plan.cashierAccountLimit)} Cashier</li>
-                                                <li>
-                                                    ✓ {formatAccountLimit(plan.branchManagerAccountLimit)} Branch Manager
-                                                </li>
-                                            </ul>
-                                            <div className="flex gap-4">
-                                                <Button
-                                                    className="flex-1"
-                                                    onClick={() => handleEdit(plan.id)}
-                                                    variant="secondary"
-                                                >
-                                                    Edit
-                                                </Button>
-                                                <Button
-                                                    className="flex-1"
-                                                    onClick={() => handleDelete(plan.id)}
-                                                    disabled={plan.isBase}
-                                                    title={
-                                                        plan.isBase
-                                                            ? "Base plans cannot be deleted"
-                                                            : "Delete this plan"
-                                                    }
-                                                >
-                                                    Delete
-                                                </Button>
-                                            </div>
-                                            {plan.isBase && (
-                                                <Text size="description" variant="brown">
-                                                    Permanent base plan
-                                                </Text>
-                                            )}
-                                        </Card.Body>
-                                    </Card>
-                                ))}
-                            </div>
-                        )}
-                    </Card.Body>
-                </Card>
+                {plans.length === 0 ? (
+                    <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-slate-dark/30 bg-cream/50 px-6 py-16 text-center">
+                        <Text size="bigger" weight="bold" variant="maroon">
+                            No plans yet
+                        </Text>
+                        <Text size="description" variant="brown">
+                            Add your first plan so businesses can start subscribing.
+                        </Text>
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
+                        {plans.map((plan) => (
+                            <PlanCard key={plan.id} plan={plan} onEdit={handleEdit} onDelete={handleDelete} />
+                        ))}
+                    </div>
+                )}
             </Card.Body>
 
-            {
-                // Displays all global and page popups
-                <Outlet />
-            }
+            <Outlet />
         </Card>
     );
 }

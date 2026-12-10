@@ -1,11 +1,9 @@
 import type { User } from "@buybuyin/shared/prisma/browser";
-import type {
-    TransactionItemType,
-    TransactionItemUpdateType,
-} from "@buybuyin/shared/schema/transactionItem";
+import type { TransactionItemType, TransactionItemUpdateType } from "@buybuyin/shared/schema/transactionItem";
 import TransactionItemModel, { TRANSACTION_ITEM_SELECT } from "../models/transactionItem.model";
 import TransactionModel from "../models/transaction.model";
 import prisma from "../config/prisma.config";
+import TransactionPricingService, { type PricingItem } from "./transactionPricing.service";
 import { HttpError } from "../utils/error.util";
 
 type Requestor = Pick<User, "id" | "role" | "businessId" | "branchId">;
@@ -27,7 +25,7 @@ const getTransaction = async (requestor: Requestor, transactionId: number) => {
     return transaction;
 };
 
-const normalizeItem = (item: TransactionItemType) => {
+const normalizeItem = (item: TransactionItemType): PricingItem => {
     const hasProduct = item.productId !== undefined;
     const hasOffer = item.branchWideOfferId !== undefined;
 
@@ -39,10 +37,21 @@ const normalizeItem = (item: TransactionItemType) => {
         productId: item.productId ?? null,
         branchWideOfferId: item.branchWideOfferId ?? null,
         quantity: item.quantity,
-        currentPrice: item.currentPrice,
         isBundle: item.isBundle,
     };
 };
+
+const toPricingItem = (item: {
+    productId: number | null;
+    branchWideOfferId: number | null;
+    quantity: number;
+    isBundle: boolean;
+}): PricingItem => ({
+    productId: item.productId,
+    branchWideOfferId: item.branchWideOfferId,
+    quantity: item.quantity,
+    isBundle: item.isBundle,
+});
 
 export default {
     async getTransactionItems(requestor: Requestor, transactionId: number) {
@@ -62,24 +71,31 @@ export default {
     },
 
     async createTransactionItem(requestor: Requestor, transactionId: number, input: TransactionItemType) {
-        const transaction = await getTransaction(requestor, transactionId);
+        await getTransaction(requestor, transactionId);
         const data = normalizeItem(input);
 
         return prisma.$transaction(async (tx) => {
+            const existingItems = await tx.transactionItem.findMany({
+                where: { transactionId },
+                select: { productId: true, branchWideOfferId: true, quantity: true, isBundle: true },
+            });
+            const priced = await TransactionPricingService.priceItems(
+                [...existingItems.map(toPricingItem), data],
+                requestor,
+                tx
+            );
+            const row = priced.rows.at(-1);
+
+            if (!row) {
+                throw new HttpError(500, "Failed to price transaction item");
+            }
+
             const item = await tx.transactionItem.create({
-                data: { ...data, transactionId },
+                data: { ...row, transactionId },
                 select: TRANSACTION_ITEM_SELECT,
             });
-            const items = await tx.transactionItem.findMany({
-                where: { transactionId },
-                select: { quantity: true, currentPrice: true },
-            });
-            const subtotal = items.reduce((sum, current) => sum + current.currentPrice * current.quantity, 0);
 
-            await tx.transaction.update({
-                where: { id: transactionId },
-                data: { totalPrice: Math.max(0, subtotal - (transaction.discount ?? 0)) },
-            });
+            await TransactionPricingService.recalculateTransaction(transactionId, requestor, tx);
 
             return item;
         });
@@ -91,7 +107,7 @@ export default {
         itemId: number,
         input: TransactionItemUpdateType
     ) {
-        const transaction = await getTransaction(requestor, transactionId);
+        await getTransaction(requestor, transactionId);
         const existing = await TransactionItemModel.getTransactionItem(transactionId, itemId);
 
         if (!existing) {
@@ -99,38 +115,58 @@ export default {
         }
 
         const nextItem: TransactionItemType = {
-            productId: input.productId ?? (input.branchWideOfferId !== undefined ? undefined : existing.productId ?? undefined),
+            productId:
+                input.productId ??
+                (input.branchWideOfferId !== undefined ? undefined : (existing.productId ?? undefined)),
             branchWideOfferId:
-                input.branchWideOfferId ?? (input.productId !== undefined ? undefined : existing.branchWideOfferId ?? undefined),
+                input.branchWideOfferId ??
+                (input.productId !== undefined ? undefined : (existing.branchWideOfferId ?? undefined)),
             quantity: input.quantity ?? existing.quantity,
-            currentPrice: input.currentPrice ?? existing.currentPrice,
             isBundle: input.isBundle ?? existing.isBundle,
         };
         const data = normalizeItem(nextItem);
 
         return prisma.$transaction(async (tx) => {
+            const allItems = await tx.transactionItem.findMany({
+                where: { transactionId },
+                select: { id: true, productId: true, branchWideOfferId: true, quantity: true, isBundle: true },
+            });
+            const targetIndex = allItems.findIndex((item) => item.id === itemId);
+
+            if (targetIndex === -1) {
+                throw new HttpError(404, "Transaction item not found");
+            }
+
+            const prospectiveItems = allItems.map((item, index) =>
+                index === targetIndex ? data : toPricingItem(item)
+            );
+            const priced = await TransactionPricingService.priceItems(prospectiveItems, requestor, tx);
+            const row = priced.rows[targetIndex];
+
+            if (!row) {
+                throw new HttpError(500, "Failed to price transaction item");
+            }
+
             const item = await tx.transactionItem.update({
                 where: { id: itemId },
-                data,
+                data: {
+                    productId: row.productId,
+                    branchWideOfferId: row.branchWideOfferId,
+                    quantity: row.quantity,
+                    isBundle: row.isBundle,
+                    currentPrice: row.currentPrice,
+                },
                 select: TRANSACTION_ITEM_SELECT,
             });
-            const items = await tx.transactionItem.findMany({
-                where: { transactionId },
-                select: { quantity: true, currentPrice: true },
-            });
-            const subtotal = items.reduce((sum, current) => sum + current.currentPrice * current.quantity, 0);
 
-            await tx.transaction.update({
-                where: { id: transactionId },
-                data: { totalPrice: Math.max(0, subtotal - (transaction.discount ?? 0)) },
-            });
+            await TransactionPricingService.recalculateTransaction(transactionId, requestor, tx);
 
             return item;
         });
     },
 
     async deleteTransactionItem(requestor: Requestor, transactionId: number, itemId: number): Promise<void> {
-        const transaction = await getTransaction(requestor, transactionId);
+        await getTransaction(requestor, transactionId);
         const existing = await TransactionItemModel.getTransactionItem(transactionId, itemId);
 
         if (!existing) {
@@ -139,16 +175,7 @@ export default {
 
         await prisma.$transaction(async (tx) => {
             await tx.transactionItem.delete({ where: { id: itemId } });
-            const items = await tx.transactionItem.findMany({
-                where: { transactionId },
-                select: { quantity: true, currentPrice: true },
-            });
-            const subtotal = items.reduce((sum, current) => sum + current.currentPrice * current.quantity, 0);
-
-            await tx.transaction.update({
-                where: { id: transactionId },
-                data: { totalPrice: Math.max(0, subtotal - (transaction.discount ?? 0)) },
-            });
+            await TransactionPricingService.recalculateTransaction(transactionId, requestor, tx);
         });
     },
 };

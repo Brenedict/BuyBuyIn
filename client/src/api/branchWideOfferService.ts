@@ -186,6 +186,40 @@ const updateOfferStatusAction = async ({ params, request }: ActionFunctionArgs) 
     }
 };
 
+const updateOfferBranchStatusAction = async ({ params, request }: ActionFunctionArgs) => {
+    const offerId = parseOfferId(params.id);
+
+    // Without a valid offer id there is no popup to return to
+    if (offerId === null) {
+        return redirect(ROUTES.BRANCH_MANAGER.branchOffers);
+    }
+
+    const redirectPath = ROUTES.BRANCH_MANAGER.branchOffersView(String(offerId));
+
+    try {
+        const formData = await request.formData();
+        const res = await apiJson(`/branch-wide-offers/${offerId}/branch-status`, {
+            method: "PATCH",
+            body: JSON.stringify({ branchOfferStatus: formData.get("branchOfferStatus") }),
+        });
+
+        await ensureOkOrRedirect(res, "Failed to update branch offer status", request, redirectPath);
+
+        return redirectWithQuery(request, redirectPath, "NOTIF=Offer status updated");
+    } catch (err) {
+        return handleErrRedirect(err, request, redirectPath);
+    }
+};
+
+// Dispatches to global or branch-specific status update based on submitted field.
+const updateBranchWideOfferStatusFromPopup = async (args: ActionFunctionArgs) => {
+    const formData = await args.request.clone().formData();
+    if (formData.has("branchOfferStatus")) {
+        return updateOfferBranchStatusAction(args);
+    }
+    return updateOfferStatusAction(args);
+};
+
 // ----------------------------- BRANCH MANAGER EXPORTS ------------------------------------
 
 // GET: Fetches the branch-wide offers
@@ -196,8 +230,11 @@ export const getBranchWideOffers = (args: LoaderFunctionArgs): Promise<BranchWid
 export const getBranchWideOffer = (args: LoaderFunctionArgs): Promise<BranchWideOfferEntry | null> =>
     fetchBranchWideOffer(args, ROUTES.BRANCH_MANAGER.branchOffers);
 
-// PATCH: Updates the status of a branch-exclusive offer
-export const updateBranchWideOfferStatus = (args: ActionFunctionArgs) => updateOfferStatusAction(args);
+// PATCH: Updates status from the BM popup (global or branch-specific)
+export const updateBranchWideOfferStatus = (args: ActionFunctionArgs) => updateBranchWideOfferStatusFromPopup(args);
+
+// PATCH: Updates the branch-specific status of an offer for the manager's branch
+export const updateBranchWideOfferBranchStatus = (args: ActionFunctionArgs) => updateOfferBranchStatusAction(args);
 
 export type BranchWideOffersPageData = {
     list: BranchWideOfferListResponse;

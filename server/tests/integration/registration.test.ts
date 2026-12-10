@@ -140,6 +140,11 @@ describe("Registration routes", () => {
         // default branch/account creation tests pass. Limit enforcement is tested separately.
         await seedActiveSubscription(business.id, "ENTERPRISE", 0);
 
+        roles[RoleType.BRANCHMANAGER] = await prisma.user.update({
+            where: { id: roles[RoleType.BRANCHMANAGER].id },
+            data: { businessId: business.id, branchId: branch.id },
+        });
+
         emailServiceMock.sendRegistrationConfirmationEmal.mockResolvedValue(true);
         emailServiceMock.sendAccountRegisteredSuccessEmail.mockResolvedValue(true);
     });
@@ -479,7 +484,12 @@ describe("Registration routes", () => {
         });
 
         it("returns an empty list when the requestor has no business", async () => {
-            setCurrentAuthUser(roles[RoleType.BRANCHMANAGER]);
+            const noBusinessBranchManager = await prisma.user.update({
+                where: { id: roles[RoleType.BRANCHMANAGER].id },
+                data: { businessId: null, branchId: null },
+            });
+
+            setCurrentAuthUser(noBusinessBranchManager);
 
             const res = await request(app).get("/registration/branches").expect(200);
 
@@ -1120,6 +1130,10 @@ describe("Registration routes", () => {
             const limitedBiz = await prisma.business.create({ data: { name: "Manager Limited", location: "Manila" } });
             await seedActiveSubscription(limitedBiz.id, "BASIC", 0);
 
+            const limitedBranch = await prisma.branch.create({
+                data: { location: "Limited Branch", accountLimit: 5, businessId: limitedBiz.id },
+            });
+
             await prisma.user.createMany({
                 data: Array.from({ length: 10 }, (_, i) => ({
                     email: `manager${i}@gmail.com`,
@@ -1139,7 +1153,13 @@ describe("Registration routes", () => {
 
             const res = await request(app)
                 .post("/registration/manager-account")
-                .send({ email: "overflow.manager@gmail.com", firstName: "Over", lastName: "Manager", businessId: limitedBiz.id })
+                .send({
+                    email: "overflow.manager@gmail.com",
+                    firstName: "Over",
+                    lastName: "Manager",
+                    businessId: limitedBiz.id,
+                    branchId: limitedBranch.id,
+                })
                 .expect(400);
 
             expect(res.body).toEqual({ error: expect.stringContaining("account limit reached") });

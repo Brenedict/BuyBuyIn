@@ -38,3 +38,48 @@ export function formatTime(date: Date): string {
 
     return `${hour12}:${pad(date.getMinutes())} ${period}`;
 }
+
+export type TransactionTimeframe = "today" | "last7days" | "last30days" | "all";
+
+function startOfLocalDay(date: Date): Date {
+    const result = new Date(date);
+    result.setHours(0, 0, 0, 0);
+    return result;
+}
+
+function endOfLocalDay(date: Date): Date {
+    const result = new Date(date);
+    result.setHours(23, 59, 59, 999);
+    return result;
+}
+
+export function getTimeframeRange(
+    timeframe: TransactionTimeframe,
+    now: Date = new Date()
+): { start: Date; end: Date } | null {
+    if (timeframe === "all") return null;
+
+    const end = endOfLocalDay(now);
+
+    if (timeframe === "today") {
+        return { start: startOfLocalDay(now), end };
+    }
+
+    const daysBack = timeframe === "last7days" ? 6 : 29;
+    const start = startOfLocalDay(now);
+    start.setDate(start.getDate() - daysBack);
+
+    return { start, end };
+}
+
+export function isWithinTimeframe(dateIso: string, timeframe: TransactionTimeframe, now: Date = new Date()): boolean {
+    if (timeframe === "all") return true;
+
+    const date = new Date(dateIso);
+    if (Number.isNaN(date.getTime())) return false;
+
+    const range = getTimeframeRange(timeframe, now);
+    if (!range) return true;
+
+    return date >= range.start && date <= range.end;
+}

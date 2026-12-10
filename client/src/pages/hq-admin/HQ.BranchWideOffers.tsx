@@ -23,6 +23,9 @@ import SelectInput from "../../components/inputs/SelectInput";
 import AddIcon from "@mui/icons-material/Add";
 import CreateIcon from "@mui/icons-material/Create";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
+import DriveFileRenameOutlineOutlinedIcon from "@mui/icons-material/DriveFileRenameOutlineOutlined";
+import DeleteForeverOutlinedIcon from "@mui/icons-material/DeleteForeverOutlined";
+import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
 
 // ROUTES
 import { ROUTES } from "../../routes/Routes";
@@ -67,21 +70,28 @@ export default function HQ_BranchWideOffers() {
 
     return (
         <>
-            <Card className="h-[calc(100vh-4rem)] flex flex-col">
-                <Card.Body className="flex gap-6 grow min-h-0">
-                    <OffersListSection list={list} />
-                    <OfferConfigurationSection
-                        key={`${offer?.id ?? "new"}-${list.summary.totalOffers}`}
-                        options={options}
-                        offer={offer}
-                    />
+            <Card className="w-full">
+                <Card.Body className="ui-stagger flex flex-col gap-6 py-6 px-10">
+                    <div className="ui-animate-fade-up space-y-1">
+                        <Text weight="extraBold" size="large" variant="crimson">
+                            Branch-Wide Offers
+                        </Text>
+                        <Text size="big" variant="brown" weight="light" className="leading-snug">
+                            Create and manage offers across branches.
+                        </Text>
+                    </div>
+                    <div className="flex gap-6">
+                        <OffersListSection list={list} />
+                        <OfferConfigurationSection
+                            key={`${offer?.id ?? "new"}-${list.summary.totalOffers}`}
+                            options={options}
+                            offer={offer}
+                        />
+                    </div>
                 </Card.Body>
             </Card>
 
-            {
-                // Displays all global and page popups
-                <Outlet />
-            }
+            <Outlet />
         </>
     );
 }
@@ -112,7 +122,7 @@ function OfferCard({ offer }: { offer: BranchWideOfferEntry }) {
 
     return (
         <Card
-            className="hover:opacity-80 active:opacity-100 hover:cursor-pointer hover:scale-99 transition-transform"
+            className="hover:opacity-80 active:opacity-100 hover:cursor-pointer hover:scale-99 transition-transform bg-off-white"
             onClick={() => navigate(editPath, true)}
         >
             <Card.Body className="flex xl:flex-row md:flex-col gap-3 justify-between">
@@ -158,11 +168,11 @@ function OffersListSection({ list }: { list: BranchWideOfferListResponse }) {
     const { values, handleChange } = useFormSearchParams({ search: "" });
 
     return (
-        <div className="w-[25%] flex flex-col gap-4 h-full min-h-0">
+        <div className="flex w-[25%] flex-col gap-4">
             <Form onChange={handleChange}>
                 <SearchInput name="search" placeholder="Search Offers" defaultValue={values.search} />
             </Form>
-            <section className="flex flex-col gap-6 pr-3 grow overflow-y-auto min-h-0 *:shrink-0">
+            <section className="flex flex-col gap-6 pr-3 *:shrink-0">
                 {list.items.length === 0 ? (
                     <Text variant="slate-light">No offers found. Create one using the configuration form.</Text>
                 ) : (
@@ -456,6 +466,7 @@ function IncludedProductsSection({
                                                     type="button"
                                                     variant="secondary"
                                                     size="small"
+                                                    leftIcon={DriveFileRenameOutlineOutlinedIcon}
                                                     onClick={() => handleOpenEdit(index)}
                                                 >
                                                     Edit
@@ -464,6 +475,7 @@ function IncludedProductsSection({
                                                     type="button"
                                                     variant="main"
                                                     size="small"
+                                                    leftIcon={DeleteForeverOutlinedIcon}
                                                     onClick={() => handleOpenDelete(index)}
                                                 >
                                                     Delete
@@ -567,11 +579,13 @@ function OfferConfigurationSection({
                     rightButton={
                         <div className="flex gap-2">
                             {isEdit && (
-                                <Button type="button" variant="secondary" onClick={handleAddOffer}>
+                                <Button type="button" variant="secondary" leftIcon={AddIcon} onClick={handleAddOffer}>
                                     Add Offer
                                 </Button>
                             )}
-                            <Button type="submit">Save Offer</Button>
+                            <Button type="submit" leftIcon={SaveOutlinedIcon}>
+                                Save Offer
+                            </Button>
                         </div>
                     }
                     bordered

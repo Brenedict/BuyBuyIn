@@ -2,6 +2,10 @@
     "name": "@buybuyin/root",
     "version": "1.0.0",
     "private": true,
+    "type": "module",
+    "engines": {
+        "node": "24.x"
+    },
     "workspaces": [
         "client/",
         "server/",
@@ -26,10 +30,13 @@
         "studio:prisma": "npm run studio:prisma -w server/",
         "pull:prisma": "npm run pull:prisma -w server/",
         "clean-build-install": "node scripts/clean-build.js",
-        "cbi": "node scripts/clean-build.js"
+        "cbi": "node scripts/clean-build.js",
+        "prod": "node scripts/prod.js",
+        "build:vercel": "node scripts/build-vercel.mjs"
     },
     "devDependencies": {
-        "concurrently": "^8.2.2"
+        "concurrently": "^8.2.2",
+        "esbuild": "^0.28.2"
     },
     "allowScripts": {
         "@prisma/engines@7.9.1": true,

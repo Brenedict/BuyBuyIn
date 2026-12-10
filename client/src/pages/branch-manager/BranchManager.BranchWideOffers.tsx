@@ -44,7 +44,8 @@ function OfferCard({ offer }: { offer: BranchWideOfferEntry }) {
     const navigate = useNavigatePage();
 
     const viewPath = ROUTES.BRANCH_MANAGER.branchOffersView(String(offer.id));
-    const status = getStatusVariant(offer.offerStatus);
+    const branchStatus = offer.myBranchStatus ?? "ENABLED";
+    const status = getStatusVariant(branchStatus);
 
     // Opens the View Offer popup for the chosen offer
     const handleView = (event: MouseEvent<HTMLButtonElement>) => {
@@ -73,7 +74,7 @@ function OfferCard({ offer }: { offer: BranchWideOfferEntry }) {
 
                 <div className="flex flex-row justify-between items-center mt-auto pt-2">
                     <div className={`w-fit px-3 py-1 rounded-xl text-normal ${STATUS_CLASSES[status]}`}>
-                        {offer.offerStatus.toLowerCase()}
+                        {branchStatus.toLowerCase()}
                     </div>
 
                     <Button
@@ -81,7 +82,7 @@ function OfferCard({ offer }: { offer: BranchWideOfferEntry }) {
                         size="small"
                         variant="main"
                         leftIcon={VisibilityOutlinedIcon}
-                        className="rounded-full px-6"
+                        className="border-0! shadow!"
                         onClick={handleView}
                     >
                         View
@@ -109,7 +110,6 @@ function PaginationFooter({
                 type="button"
                 variant="secondary"
                 size="small"
-                className="rounded-full!"
                 disabled={page <= 1}
                 onClick={() => onPageChange(page - 1)}
             >
@@ -122,7 +122,6 @@ function PaginationFooter({
                     type="button"
                     variant={pageNumber === page ? "main" : "secondary"}
                     size="small"
-                    className="rounded-full! px-4!"
                     onClick={() => onPageChange(pageNumber)}
                 >
                     {pageNumber}
@@ -133,7 +132,6 @@ function PaginationFooter({
                 type="button"
                 variant="secondary"
                 size="small"
-                className="rounded-full!"
                 disabled={page >= totalPages}
                 onClick={() => onPageChange(page + 1)}
             >
@@ -151,6 +149,16 @@ export function BranchManager_BranchWideOffers() {
 
     const branch = options.branches[0];
     const branchDetails = branch ? `Branch #${branch.branchId}` : "No branch assigned";
+
+    const normalizedQuery = values.search.trim().toLowerCase();
+    const filteredOffers = list.items.filter((offer) => {
+        if (!normalizedQuery) return true;
+        const dateRange = `${formatMonthDay(new Date(offer.startDate))} - ${formatMonthDay(new Date(offer.endDate))}`;
+        return (
+            offer.offerName.toLowerCase().includes(normalizedQuery) ||
+            dateRange.toLowerCase().includes(normalizedQuery)
+        );
+    });
 
     const statCards = [
         {
@@ -188,48 +196,41 @@ export function BranchManager_BranchWideOffers() {
     };
 
     return (
-        <Card>
-            <Card.Body className="py-6 px-10 flex flex-col gap-8 overflow-scroll">
+        <Card className="w-full">
+            <Card.Body className="flex flex-col gap-8 py-6 px-10">
                 {/* --- HEADER SECTION --- */}
-                <div className="flex flex-row justify-between items-center border-b border-maroon pb-6">
-                    <Text
-                        weight="extraBold"
-                        size="large"
-                        variant="crimson"
-                        className="uppercase drop-shadow-sm text-4xl"
-                    >
-                        BRANCH-WIDE OFFERS
-                    </Text>
-
-                    <div className="flex flex-row gap-6 items-center">
-                        <Form onChange={handleChange}>
-                            <SearchInput
-                                name="search"
-                                placeholder="Search Offers"
-                                defaultValue={values.search}
-                                className="w-64"
-                            />
-                        </Form>
-
-                        <Card isGlass={false} dropShadow={true} className="px-6 py-4 rounded-2xl bg-off-white">
-                            <Text weight="bold" size="normal" variant="black">
-                                Branch Details
-                            </Text>
-                            <Text weight="extraBold" size="bigger" variant="crimson">
-                                {branch ? branch.location : "No branch assigned"}
-                            </Text>
-                            <Text size="normal" variant="black">
-                                {branchDetails}
-                            </Text>
-                        </Card>
+                <div className="flex flex-row flex-wrap items-start justify-between gap-6">
+                    <div className="space-y-1">
+                        <Text weight="extraBold" size="large" variant="crimson">
+                            Branch-Wide Offers
+                        </Text>
+                        <Text size="big" variant="brown" weight="light" className="leading-snug">
+                            Review offers available to your branch.
+                        </Text>
                     </div>
+
+                    <Card isGlass={false} dropShadow={true} className="rounded-2xl bg-off-white px-6 py-4">
+                        <Text weight="bold" size="normal" variant="black">
+                            Branch Details
+                        </Text>
+                        <Text weight="extraBold" size="bigger" variant="crimson">
+                            {branch ? branch.location : "No branch assigned"}
+                        </Text>
+                        <Text size="normal" variant="black">
+                            {branchDetails}
+                        </Text>
+                    </Card>
                 </div>
 
                 {/* --- STATS GRID SECTION --- */}
                 <div className="grid grid-cols-4 gap-6">
                     {statCards.map((stat) => (
-                        <Card key={stat.label} dropShadow={true} className="bg-off-white rounded-2xl py-2 flex-1">
-                            <Card.Body className="flex flex-col gap-2 justify-center h-full">
+                        <Card
+                            key={stat.label}
+                            isGlass={false}
+                            dropShadow={true}
+                            className="flex-1 rounded-2xl bg-off-white py-2"
+                        >                            <Card.Body className="flex flex-col gap-2 justify-center h-full">
                                 <Text size="description" variant="black" className="uppercase">
                                     {stat.label}
                                 </Text>
@@ -245,20 +246,31 @@ export function BranchManager_BranchWideOffers() {
                 </div>
 
                 {/* --- OFFERS SECTION --- */}
-                <Card dropShadow={true} className="mt-4 bg-transparent flex flex-col">
-                    <Card.Header bordered={false} className="pt-16 px-8">
+                <Card isGlass={false} dropShadow={true} className="mt-4 flex flex-col">
+                    <Card.Header bordered={false} className="flex flex-row flex-wrap items-center justify-between gap-4 px-8 pt-16">
                         <Text weight="extraBold" size="bigger" variant="crimson" className="uppercase text-3xl">
                             OFFERS
                         </Text>
+
+                        <Form onChange={handleChange}>
+                            <SearchInput
+                                name="search"
+                                placeholder="Search offers by title or date..."
+                                defaultValue={values.search}
+                                className="w-80"
+                            />
+                        </Form>
                     </Card.Header>
 
                     <Card.Body className="px-8 pb-4">
                         <div className="border border-gray-400 rounded-3xl p-6">
-                            {list.items.length === 0 ? (
-                                <Text variant="slate-light">No offers found.</Text>
+                            {filteredOffers.length === 0 ? (
+                                <Text variant="slate-light">
+                                    {normalizedQuery ? `No offers match "${values.search}"` : "No offers found."}
+                                </Text>
                             ) : (
                                 <div className="grid grid-cols-2 xl:grid-cols-4 gap-6">
-                                    {list.items.map((offer) => (
+                                    {filteredOffers.map((offer) => (
                                         <OfferCard key={offer.id} offer={offer} />
                                     ))}
                                 </div>

@@ -60,7 +60,6 @@ enum DiscountType {
 enum AccountStatusType {
     UNVERIFIED
     ACTIVE
-    SUSPENDED
     DEACTIVATED
 }
 
@@ -152,6 +151,7 @@ model Business {
     branches              Branch[]
     products              Product[]
     suppliers             Supplier[]
+    categories            Category[]
     users                 User[]
     branchWideOffers      BranchWideOffer[]
 }
@@ -271,8 +271,15 @@ model Category {
     id           Int    @id @default(autoincrement())
     categoryName String
 
-    // One-to-many connectoins
+    // Many-to-one connections
+    business   Business @relation(fields: [businessId], references: [id])
+    businessId Int
+
+    // One-to-many connections
     productCategories ProductCategory[]
+
+    @@index([businessId])
+    @@unique([businessId, categoryName])
 }
 
 model BranchWideOfferProduct {
@@ -323,6 +330,9 @@ model BranchWideOfferBranch {
     branchId          Int
     branchWideOffer   BranchWideOffer @relation(fields: [branchWideOfferId], references: [id], onDelete: Cascade)
     branchWideOfferId Int
+
+    /// Branch-specific status for this offer. Global DRAFT is HQ-only; branches toggle ENABLED/DISABLED.
+    branchOfferStatus OfferStatusType @default(ENABLED)
 
     // Junction table (composite key)
     @@id([branchId, branchWideOfferId])

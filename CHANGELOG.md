@@ -2,6 +2,37 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased] — Server deployment to Vercel (client stays local)
+
+### Added
+
+- **Server on Vercel** — the Express API is deployed as a single Vercel Function.
+  Because Vercel transpiles TypeScript files individually and does not bundle ESM
+  apps, `scripts/build-vercel.mjs` uses esbuild to produce `api/index.js` (first-party
+  code and `@buybuyin/shared` inlined, npm packages left external). `vercel.json`
+  generates the Prisma client and builds that bundle before deployment.
+- The local dev entrypoint (`server/src/server.ts`) was split from the app definition
+  (`server/src/app.ts`) so the same Express app can be exported as a Vercel function.
+
+### Changed
+
+- **Refresh token cookie** — in production it now uses `SameSite=None; Secure` because
+  the local client (`http://localhost:5173`) calls the deployed API cross-origin.
+  Some browsers with third-party cookie blocking enabled may still reject it; if
+  refresh breaks, proxy the API through the local dev server instead.
+- **Database connections** — Prisma now uses a `pg` pool capped at one connection per
+  function instance and `attachDatabasePool` (from `@vercel/functions`) so idle
+  connections are released before Vercel suspends the instance.
+
+### Notes
+
+- **Database pooler:** the Vercel deployment intentionally keeps using Supabase's
+  **session pooler (port 5432)**. Session mode holds a connection per warm serverless
+  instance, so if pooler connection-limit errors or timeouts appear under load, switch
+  `DATABASE_URL` to the **transaction pooler (port 6543)** with `sslmode=require`.
+- Email HTML templates are included in the Vercel function via
+  `functions["api/index.js"].includeFiles` in `vercel.json`.
+
 ## [Unreleased] — Manage / Edit / Delete actions for registration entities
 
 ### Added

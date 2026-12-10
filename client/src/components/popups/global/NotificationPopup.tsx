@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router";
 import { Text } from "../../Text";
+import { useIsLoading } from "../../../context/LoadingContext";
 
 type NotificationVariant = "success" | "error";
 
@@ -13,6 +14,7 @@ type Notification = {
 
 export function NotificationPopup() {
     const [searchParams, setSearchParams] = useSearchParams();
+    const isLoading = useIsLoading();
 
     const [notification, setNotification] = useState<Notification | null>(null);
 
@@ -55,7 +57,10 @@ export function NotificationPopup() {
     const [headline, ...issues] = notification.message.split("\n");
 
     return createPortal(
-        <div className="fixed inset-0 z-9999 flex items-center justify-center bg-slate-dark/50" onClick={handleClose}>
+        <div
+            className={`fixed inset-0 z-9999 flex items-center justify-center bg-slate-dark/50 ${isLoading ? "hidden" : ""}`}
+            onClick={handleClose}
+        >
             <div className="mx-4 w-full max-w-md rounded-2xl border border-crimson bg-off-white/95  p-4 text-center">
                 <div className="border-2 rounded-2xl px-6 py-8 border-crimson">
                     <Text variant="crimson" size="mediumBig" weight="bold" align="center" className="uppercase">

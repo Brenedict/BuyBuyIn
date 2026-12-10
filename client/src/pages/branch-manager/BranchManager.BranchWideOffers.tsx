@@ -155,8 +155,7 @@ export function BranchManager_BranchWideOffers() {
         if (!normalizedQuery) return true;
         const dateRange = `${formatMonthDay(new Date(offer.startDate))} - ${formatMonthDay(new Date(offer.endDate))}`;
         return (
-            offer.offerName.toLowerCase().includes(normalizedQuery) ||
-            dateRange.toLowerCase().includes(normalizedQuery)
+            offer.offerName.toLowerCase().includes(normalizedQuery) || dateRange.toLowerCase().includes(normalizedQuery)
         );
     });
 
@@ -230,7 +229,9 @@ export function BranchManager_BranchWideOffers() {
                             isGlass={false}
                             dropShadow={true}
                             className="flex-1 rounded-2xl bg-off-white py-2"
-                        >                            <Card.Body className="flex flex-col gap-2 justify-center h-full">
+                        >
+                            {" "}
+                            <Card.Body className="flex flex-col gap-2 justify-center h-full">
                                 <Text size="description" variant="black" className="uppercase">
                                     {stat.label}
                                 </Text>
@@ -247,19 +248,13 @@ export function BranchManager_BranchWideOffers() {
 
                 {/* --- OFFERS SECTION --- */}
                 <Card isGlass={false} dropShadow={true} className="mt-4 flex flex-col">
-                    <Card.Header bordered={false} className="flex flex-row flex-wrap items-center justify-between gap-4 px-8 pt-16">
+                    <Card.Header
+                        bordered={false}
+                        className="flex flex-row flex-wrap items-center justify-between gap-4 px-8 pt-16"
+                    >
                         <Text weight="extraBold" size="bigger" variant="crimson" className="uppercase text-3xl">
                             OFFERS
                         </Text>
-
-                        <Form onChange={handleChange}>
-                            <SearchInput
-                                name="search"
-                                placeholder="Search offers by title or date..."
-                                defaultValue={values.search}
-                                className="w-80"
-                            />
-                        </Form>
                     </Card.Header>
 
                     <Card.Body className="px-8 pb-4">

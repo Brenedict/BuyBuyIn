@@ -185,6 +185,20 @@
         will-change: transform;
         animation: abg-ribbon-c 22s ease-in-out infinite alternate;
     }
+
+    .bbi-loading-tag-svg {
+        overflow: visible;
+    }
+
+    .bbi-loading-tag {
+        transform-origin: 24px 2px;
+        animation: bbi-tag-sway 1.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    }
+
+    .bbi-loading-cord {
+        transform-origin: 24px 2px;
+        animation: bbi-cord-sway 1.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    }
 }
 @layer loginComponents {
     .login-panel,
@@ -533,6 +547,32 @@
     }
 }
 
+@keyframes bbi-tag-sway {
+    0%,
+    100% {
+        transform: rotate(-6deg) translateY(0);
+    }
+    25% {
+        transform: rotate(4deg) translateY(1px);
+    }
+    50% {
+        transform: rotate(6deg) translateY(0);
+    }
+    75% {
+        transform: rotate(-4deg) translateY(1px);
+    }
+}
+
+@keyframes bbi-cord-sway {
+    0%,
+    100% {
+        transform: rotate(-2deg);
+    }
+    50% {
+        transform: rotate(2deg);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -564,7 +604,9 @@
     .login-intro-wordmark .bbi-string path,
     .login-intro-tag,
     .login-wordmark-final,
-    .login-wordmark-fly {
+    .login-wordmark-fly,
+    .bbi-loading-tag,
+    .bbi-loading-cord {
         animation: none !important;
         transition: none !important;
     }

@@ -42,7 +42,10 @@ export type PricedItem = {
 export type PricedItems = {
     rows: PricedItem[];
     productSubtotal: number;
+    /** Total discount applied (overall offer + manual/senior discount). */
     discount: number;
+    /** Overall-offer discount portion (excludes manual/senior discount). */
+    overallOfferDiscount: number;
     totalPrice: number;
 };
 
@@ -119,7 +122,8 @@ export const priceItems = async (
     items: PricingItem[],
     requestor: PricingRequestor,
     db: Prisma.TransactionClient = prisma,
-    now: Date = new Date()
+    now: Date = new Date(),
+    manualDiscount: number = 0
 ): Promise<PricedItems> => {
     const businessId = resolveBusinessId(requestor);
     const branchId = resolveBranchId(requestor);
@@ -226,7 +230,13 @@ export const priceItems = async (
             : [];
     });
     const productSubtotal = roundMoney(sumLineSubtotals(productLines));
-    const discount = offer ? calculateOverallDiscount(productSubtotal, offer, now) : 0;
+    const overallOfferDiscount = offer ? calculateOverallDiscount(productSubtotal, offer, now) : 0;
+    // Manual/senior discount is client-requested (e.g. PWD/Senior 20%). Never trust the amount
+    // beyond the remaining subtotal after the overall offer discount.
+    const manual = roundMoney(
+        Math.min(Math.max(0, manualDiscount), Math.max(0, roundMoney(productSubtotal - overallOfferDiscount)))
+    );
+    const discount = roundMoney(overallOfferDiscount + manual);
     const totalPrice = roundMoney(Math.max(0, productSubtotal - discount));
 
     const rows: PricedItem[] = items.map((item): PricedItem => {
@@ -260,7 +270,7 @@ export const priceItems = async (
         };
     });
 
-    return { rows, productSubtotal, discount, totalPrice };
+    return { rows, productSubtotal, discount, overallOfferDiscount, totalPrice };
 };
 
 export const recalculateTransaction = async (
@@ -269,10 +279,17 @@ export const recalculateTransaction = async (
     tx?: Prisma.TransactionClient
 ) => {
     const recalculate = async (db: Prisma.TransactionClient) => {
-        const items = await db.transactionItem.findMany({
-            where: { transactionId },
-            select: { productId: true, branchWideOfferId: true, quantity: true, isBundle: true },
-        });
+        const [transaction, items] = await Promise.all([
+            db.transaction.findUnique({
+                where: { id: transactionId },
+                select: { discount: true },
+            }),
+            db.transactionItem.findMany({
+                where: { transactionId },
+                select: { productId: true, branchWideOfferId: true, quantity: true, isBundle: true },
+            }),
+        ]);
+
         const priced = await priceItems(
             items.map((item) => ({
                 productId: item.productId,
@@ -284,9 +301,21 @@ export const recalculateTransaction = async (
             db
         );
 
+        // No schema field for manual/senior discount: preserve any existing discount that is not
+        // explained by the currently computed overall-offer discount (capped to remaining subtotal).
+        const existingDiscount = transaction?.discount ?? 0;
+        const manual = roundMoney(
+            Math.min(
+                Math.max(0, roundMoney(existingDiscount - priced.overallOfferDiscount)),
+                Math.max(0, roundMoney(priced.productSubtotal - priced.overallOfferDiscount))
+            )
+        );
+        const discount = roundMoney(priced.overallOfferDiscount + manual);
+        const totalPrice = roundMoney(Math.max(0, priced.productSubtotal - discount));
+
         return db.transaction.update({
             where: { id: transactionId },
-            data: { discount: priced.discount, totalPrice: priced.totalPrice },
+            data: { discount, totalPrice },
         });
     };
 

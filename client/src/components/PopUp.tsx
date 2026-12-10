@@ -9,6 +9,7 @@ import { Button } from "./Button";
 
 // Hooks
 import useNavigatePage from "../hooks/useNavigatePage";
+import { useIsLoading } from "../context/LoadingContext";
 
 type PopUpSize = "sm" | "md" | "lg";
 
@@ -43,6 +44,7 @@ export function PopUp({
 }: PopUpProps) {
     // Used for redirecting
     const navigate = useNavigatePage();
+    const isLoading = useIsLoading();
     const [isClosing, setIsClosing] = useState(false);
     const closingRef = useRef(false);
     const closeTimeoutRef = useRef<number | null>(null);
@@ -198,7 +200,7 @@ export function PopUp({
         <div
             className={`fixed inset-0 z-9999 bg-slate-dark/50 ${
                 isClosing ? "ui-animate-fade-out" : "ui-animate-fade-in"
-            }`}
+            } ${isLoading ? "hidden" : ""}`}
             onPointerMove={handlePointerMove}
             onPointerUp={handleOnRelease}
             onClick={requestClose}

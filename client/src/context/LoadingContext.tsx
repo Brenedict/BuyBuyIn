@@ -72,12 +72,14 @@ export const endLoading = () => {
     }, remaining);
 };
 
-const subscribeLoading = (listener: Listener): (() => void) => {
+export const subscribeLoading = (listener: Listener): (() => void) => {
     listeners.add(listener);
     return () => listeners.delete(listener);
 };
 
 export const getLoadingSnapshot = (): boolean => visible;
+
+export const useIsLoading = (): boolean => useSyncExternalStore(subscribeLoading, getLoadingSnapshot);
 
 export function LoadingProvider({ children }: { children: ReactNode }) {
     const visible = useSyncExternalStore(subscribeLoading, getLoadingSnapshot);

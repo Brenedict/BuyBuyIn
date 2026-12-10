@@ -71,6 +71,9 @@ async function seedActiveSubscription(
     packageType: "BASIC" | "PRO" | "ENTERPRISE",
     additionalBranches = 0
 ) {
+    const baseCost = packageType === "BASIC" ? 1999 : packageType === "PRO" ? 4999 : 8999;
+    const accountLimit = packageType === "BASIC" ? 10 : packageType === "PRO" ? 50 : 100;
+
     const plan = await prisma.subscription.findFirst({ where: { packageType } });
     const subscriptionId = plan
         ? plan.id
@@ -79,25 +82,23 @@ async function seedActiveSubscription(
                   data: {
                       packageType,
                       packageName: packageType,
-                      numberBranches: packageType === "BASIC" ? 1 : packageType === "PRO" ? 3 : 10,
-                      baseCost: 500,
-                      additionalBranchCost: 200,
+                      numberBranches: packageType === "BASIC" ? 1 : packageType === "PRO" ? 5 : 10,
+                      baseCost,
+                      additionalBranchCost: 999,
                       duration: 1,
-                      hqAdminAccountLimit: packageType === "BASIC" ? 10 : packageType === "PRO" ? 25 : 100,
-                      branchManagerAccountLimit: packageType === "BASIC" ? 10 : packageType === "PRO" ? 25 : 100,
-                      cashierAccountLimit: packageType === "BASIC" ? 10 : packageType === "PRO" ? 25 : 100,
+                      hqAdminAccountLimit: accountLimit,
+                      branchManagerAccountLimit: accountLimit,
+                      cashierAccountLimit: accountLimit,
                       isBase: true,
                   },
               })
           ).id;
 
-    const accountLimit = packageType === "BASIC" ? 10 : packageType === "PRO" ? 25 : 100;
-
     return prisma.businessSubscription.create({
         data: {
             dateApplied: new Date(),
             additionalBranches,
-            totalCost: 500,
+            totalCost: baseCost,
             hqAdminLimit: accountLimit,
             branchManagerLimit: accountLimit,
             cashierLimit: accountLimit,

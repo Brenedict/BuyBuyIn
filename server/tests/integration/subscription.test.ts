@@ -14,13 +14,13 @@ import { resetDatabase } from "../helpers/database.helper";
 const basePlanData = (packageType: "BASIC" | "PRO" | "ENTERPRISE") => ({
     packageType,
     packageName: packageType.charAt(0) + packageType.slice(1).toLowerCase(),
-    numberBranches: packageType === "BASIC" ? 1 : packageType === "PRO" ? 3 : 10,
-    baseCost: packageType === "BASIC" ? 500 : packageType === "PRO" ? 1000 : 2500,
-    additionalBranchCost: 200,
+    numberBranches: packageType === "BASIC" ? 1 : packageType === "PRO" ? 5 : 10,
+    baseCost: packageType === "BASIC" ? 1999 : packageType === "PRO" ? 4999 : 8999,
+    additionalBranchCost: 999,
     duration: 1,
-    hqAdminAccountLimit: packageType === "BASIC" ? 10 : packageType === "PRO" ? 25 : 100,
-    branchManagerAccountLimit: packageType === "BASIC" ? 10 : packageType === "PRO" ? 25 : 100,
-    cashierAccountLimit: packageType === "BASIC" ? 10 : packageType === "PRO" ? 25 : 100,
+    hqAdminAccountLimit: packageType === "BASIC" ? 10 : packageType === "PRO" ? 50 : 100,
+    branchManagerAccountLimit: packageType === "BASIC" ? 10 : packageType === "PRO" ? 50 : 100,
+    cashierAccountLimit: packageType === "BASIC" ? 10 : packageType === "PRO" ? 50 : 100,
     isBase: true,
 });
 
@@ -332,10 +332,10 @@ describe("Subscription routes", () => {
 
             expect(row.subscriptionId).toBe(proPlanId);
             expect(row.additionalBranches).toBe(2);
-            expect(row.hqAdminLimit).toBe(25);
-            expect(row.branchManagerLimit).toBe(25);
-            expect(row.cashierLimit).toBe(25);
-            expect(row.totalCost).toBe(1000 + 2 * 200);
+            expect(row.hqAdminLimit).toBe(50);
+            expect(row.branchManagerLimit).toBe(50);
+            expect(row.cashierLimit).toBe(50);
+            expect(row.totalCost).toBe(4999 + 2 * 999);
         });
 
         it("only allows super admins", async () => {

@@ -106,7 +106,7 @@ export function PlansAddEditPopup({ mode }: { mode: "add" | "edit" }) {
                         type="number"
                         min={0}
                         step="any"
-                        placeholder="₱200.00"
+                        placeholder="₱999.00"
                         defaultValue={plan?.additionalBranchCost}
                         required
                     />

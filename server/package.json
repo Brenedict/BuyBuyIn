@@ -9,6 +9,8 @@
         "test": "jest --watch --runInBand",
         "test:ci": "jest --runInBand --ci",
         "mig:prisma": "prisma migrate dev",
+        "mig:test:prisma": "cross-env NODE_ENV=test prisma migrate dev",
+        "deploy:prisma": "cross-env NODE_ENV=production prisma migrate deploy",
         "res:prisma": "prisma migrate reset",
         "gen:prisma": "prisma generate",
         "seed:pos": "tsx --env-file=.env ./prisma/pos-test.seed.ts",

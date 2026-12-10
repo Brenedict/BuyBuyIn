@@ -31,7 +31,7 @@ export function ResumeTransactionsPopup() {
     };
 
     return (
-        <PopUp title="List of Suspended Transactions" size="md">
+        <PopUp title="List of Suspended Transactions" size="lg">
             <div data-no-drag className="flex flex-col gap-4">
                 <Table pageKey="resume_page" pagination={{ maxItems: 6 }}>
                     <Table.Row>
@@ -142,7 +142,7 @@ export function ReprintTransactionsPopup() {
     };
 
     return (
-        <PopUp title="List of Transactions" size="md">
+        <PopUp title="List of Transactions" size="lg">
             <div data-no-drag className="flex flex-col gap-4">
                 <Table pageKey="reprint_page" pagination={{ maxItems: 6 }}>
                     <Table.Row>

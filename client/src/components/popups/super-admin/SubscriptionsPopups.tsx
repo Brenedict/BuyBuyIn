@@ -4,11 +4,13 @@ import { Text } from "../../Text";
 import { Button } from "../../Button";
 import GeneralInput from "../../inputs/GeneralInput";
 import SelectInput from "../../inputs/SelectInput";
+import ChoiceInput from "../../inputs/ChoiceInput";
 
 // Hooks
 import useNavigatePage from "../../../hooks/useNavigatePage";
 
 // General Imports
+import { useState } from "react";
 import { Form, useLoaderData } from "react-router";
 import { ROUTES } from "../../../routes/Routes";
 
@@ -130,28 +132,94 @@ export function SubscriptionFormPopup({ mode }: { mode: "add" | "edit" }) {
     );
 }
 
-export function DeleteSubscriptionPopup() {
+export function ManageSubscriptionPopup() {
     const navigate = useNavigatePage();
     const handleClose = () => navigate(ROUTES.SUPER_ADMIN.subscriptions, true);
 
-    return (
-        <PopUp title="Delete Business Subscription" handleCloseProp={handleClose}>
-            <section className="flex min-h-75 flex-col justify-between gap-8">
-                <div className="flex flex-1 items-center justify-center">
-                    <Text align="center">
-                        Subscriptions are tracked per period. Use "Renew" to start the next billing period for this
-                        business.
-                    </Text>
-                </div>
-                <div className="flex gap-2">
-                    <Button variant="secondary" size="normal" className="flex-1" onClick={handleClose}>
-                        Cancel
-                    </Button>
-                    <Button variant="main" size="normal" className="flex-1" onClick={handleClose}>
+    const subscription = useLoaderData<BusinessSubscriptionEntry | null>();
+
+    const isDisabled = subscription?.isDisabled ?? false;
+    const [selected, setSelected] = useState<string>(isDisabled ? "enable" : "disable");
+
+    if (!subscription) {
+        return (
+            <PopUp title="Subscription Not Found" handleCloseProp={handleClose}>
+                <Text>The business has no subscription to manage.</Text>
+                <div className="flex w-full gap-2 pt-4">
+                    <Button type="button" variant="secondary" size="normal" className="flex-1" onClick={handleClose}>
                         Close
                     </Button>
                 </div>
-            </section>
+            </PopUp>
+        );
+    }
+
+    const expiresAt = new Date(subscription.expiresAt).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+    });
+
+    return (
+        <PopUp
+            title="Manage Subscription"
+            subtitle="Disable or re-enable this business's subscription"
+            handleCloseProp={handleClose}
+        >
+            <div className="flex flex-col gap-1 rounded-2xl bg-off-white p-3">
+                <Text size="description" weight="medium" variant="brown">
+                    {subscription.packageName} — {subscription.packageType}
+                </Text>
+                <Text size="description" weight="medium" variant="brown">
+                    Expires on {expiresAt}
+                </Text>
+                <Text size="description" weight="bold" variant={isDisabled ? "crimson" : "brown"}>
+                    Currently {isDisabled ? "disabled" : "active"}
+                </Text>
+            </div>
+
+            <Form id="manageSubscriptionForm" method="post" className="flex flex-col gap-3 pt-4">
+                <input type="hidden" name="action" value={selected} />
+
+                <ChoiceInput
+                    id="disable"
+                    name="manageSubscriptionAction"
+                    inputVariant="radio"
+                    value="disable"
+                    checked={selected === "disable"}
+                    onChange={() => setSelected("disable")}
+                >
+                    Disable Subscription
+                </ChoiceInput>
+
+                <ChoiceInput
+                    id="enable"
+                    name="manageSubscriptionAction"
+                    inputVariant="radio"
+                    value="enable"
+                    checked={selected === "enable"}
+                    onChange={() => setSelected("enable")}
+                >
+                    Enable Subscription
+                </ChoiceInput>
+            </Form>
+
+            <div className="flex w-full gap-2 pt-6">
+                <Button type="button" variant="secondary" size="normal" className="flex-1" onClick={handleClose}>
+                    Cancel
+                </Button>
+                <Button
+                    type="button"
+                    variant="main"
+                    size="normal"
+                    className="flex-1"
+                    onClick={() =>
+                        (document.getElementById("manageSubscriptionForm") as HTMLFormElement | null)?.requestSubmit()
+                    }
+                >
+                    Confirm
+                </Button>
+            </div>
         </PopUp>
     );
 }

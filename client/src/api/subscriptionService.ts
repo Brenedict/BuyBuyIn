@@ -11,6 +11,7 @@ import { redirect, type ActionFunctionArgs, type LoaderFunctionArgs } from "reac
 import {
     SubscriptionSubscribeSchema,
     SubscriptionRenewSchema,
+    BusinessSubscriptionStatusSchema,
     SubscriptionPlanCreateSchema,
     SubscriptionPlanUpdateSchema,
     type BusinessSubscriptionEntry,
@@ -197,6 +198,28 @@ export const renewBusiness = async ({ params, request }: ActionFunctionArgs) => 
         await ensureOkOrRedirect(res, "Failed to renew subscription", request, ROUTES.SUPER_ADMIN.subscriptions);
 
         return redirectWithQuery(request, ROUTES.SUPER_ADMIN.subscriptions, "NOTIF=Subscription renewed successfully");
+    } catch (err) {
+        return handleErrRedirect(err, request, ROUTES.SUPER_ADMIN.subscriptions);
+    }
+};
+// PATCH: Disables or re-enables a business's latest subscription (SUPER ADMIN).
+export const setBusinessSubscriptionStatus = async ({ params, request }: ActionFunctionArgs) => {
+    try {
+        const businessId = Number(params.id);
+        if (!Number.isInteger(businessId) || businessId <= 0) throw redirect(ROUTES.SUPER_ADMIN.subscriptions);
+
+        const formData = await request.formData();
+        const payload = validateForm(formData, BusinessSubscriptionStatusSchema, "Invalid subscription action");
+
+        const res = await apiJson(`/subscription/business/${businessId}/status`, {
+            method: "PATCH",
+            body: JSON.stringify(payload),
+        });
+
+        await ensureOkOrRedirect(res, "Failed to update subscription status", request, ROUTES.SUPER_ADMIN.subscriptions);
+
+        const message = payload.action === "disable" ? "Subscription disabled" : "Subscription enabled";
+        return redirectWithQuery(request, ROUTES.SUPER_ADMIN.subscriptions, `NOTIF=${message}`);
     } catch (err) {
         return handleErrRedirect(err, request, ROUTES.SUPER_ADMIN.subscriptions);
     }

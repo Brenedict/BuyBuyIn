@@ -36,4 +36,9 @@ export default {
     async create(data: BusinessSubscriptionCreateData): Promise<BusinessSubscription> {
         return prisma.businessSubscription.create({ data });
     },
+
+    // Disables or re-enables a subscription row without deleting its period data.
+    async updateStatus(id: number, isDisabled: boolean): Promise<BusinessSubscription> {
+        return prisma.businessSubscription.update({ where: { id }, data: { isDisabled } });
+    },
 };

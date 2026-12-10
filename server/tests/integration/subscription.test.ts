@@ -317,6 +317,96 @@ describe("Subscription routes", () => {
         });
     });
 
+    describe("PATCH /subscription/business/:businessId/status", () => {
+        beforeEach(async () => {
+            await prisma.businessSubscription.create({
+                data: {
+                    dateApplied: new Date(),
+                    additionalBranches: 0,
+                    totalCost: 500,
+                    hqAdminLimit: 10,
+                    branchManagerLimit: 10,
+                    cashierLimit: 10,
+                    subscriptionId: basicPlanId,
+                    businessId,
+                },
+            });
+        });
+
+        it("disables the latest subscription without deleting it", async () => {
+            setCurrentAuthUser(superAdmin);
+
+            const res = await request(app)
+                .patch(`/subscription/business/${businessId}/status`)
+                .send({ action: "disable" })
+                .expect(200);
+
+            expect(res.body).toEqual({ message: "Subscription disabled" });
+
+            const rows = await prisma.businessSubscription.findMany({ where: { businessId } });
+            expect(rows).toHaveLength(1);
+            expect(rows[0].isDisabled).toBe(true);
+
+            const active = await request(app).get(`/subscription/business/${businessId}`).expect(200);
+            expect(active.body).toBeNull();
+
+            const latest = await request(app).get(`/subscription/business/${businessId}/latest`).expect(200);
+            expect(latest.body).toEqual(
+                expect.objectContaining({ isDisabled: true, isActive: false, packageType: "BASIC" })
+            );
+
+            const list = await request(app).get("/subscription/businesses").expect(200);
+            const entry = list.body.find((row: { business: { id: number } }) => row.business.id === businessId);
+            expect(entry.isActive).toBe(false);
+            expect(entry.subscription).toEqual(expect.objectContaining({ isDisabled: true }));
+        });
+
+        it("re-enables a disabled subscription", async () => {
+            await prisma.businessSubscription.updateMany({
+                where: { businessId },
+                data: { isDisabled: true },
+            });
+
+            setCurrentAuthUser(superAdmin);
+
+            const res = await request(app)
+                .patch(`/subscription/business/${businessId}/status`)
+                .send({ action: "enable" })
+                .expect(200);
+
+            expect(res.body).toEqual({ message: "Subscription enabled" });
+
+            const row = await prisma.businessSubscription.findFirstOrThrow({ where: { businessId } });
+            expect(row.isDisabled).toBe(false);
+
+            const active = await request(app).get(`/subscription/business/${businessId}`).expect(200);
+            expect(active.body).toEqual(expect.objectContaining({ packageType: "BASIC" }));
+        });
+
+        it("returns 404 when the business has no subscription", async () => {
+            await prisma.businessSubscription.deleteMany({ where: { businessId } });
+            setCurrentAuthUser(superAdmin);
+
+            const res = await request(app)
+                .patch(`/subscription/business/${businessId}/status`)
+                .send({ action: "disable" })
+                .expect(404);
+
+            expect(res.body).toEqual({ error: "Business has no subscription" });
+        });
+
+        it("only allows super admins", async () => {
+            setCurrentAuthUser(hqAdmin);
+
+            const res = await request(app)
+                .patch(`/subscription/business/${businessId}/status`)
+                .send({ action: "disable" })
+                .expect(403);
+
+            expect(res.body).toEqual({ message: "Forbidden: Insufficient access level" });
+        });
+    });
+
     describe("POST /subscription/subscribe", () => {
         it("creates a subscription for a business as a super admin", async () => {
             setCurrentAuthUser(superAdmin);

@@ -68,7 +68,7 @@ export default {
     // Returns the business's latest subscription if it is still active, otherwise null.
     async getActiveSubscriptionForBusiness(businessId: number) {
         const row = await BusinessSubscriptionModel.getLatestByBusiness(businessId);
-        if (!row || !row.subscription) return null;
+        if (!row || !row.subscription || row.isDisabled) return null;
 
         const expiresAt = addMonths(row.dateApplied, row.subscription.duration);
         if (expiresAt <= new Date()) return null;
@@ -109,7 +109,8 @@ export default {
             duration: row.subscription.duration,
             numberBranches: row.subscription.numberBranches,
             expiresAt,
-            isActive: expiresAt > new Date(),
+            isActive: !row.isDisabled && expiresAt > new Date(),
+            isDisabled: row.isDisabled,
         };
     },
 
@@ -152,12 +153,13 @@ export default {
                 packageName: string;
                 duration: number;
                 expiresAt: Date;
+                isDisabled: boolean;
             } = null;
             let isActive = false;
 
             if (row && row.subscription) {
                 const expiresAt = addMonths(row.dateApplied, row.subscription.duration);
-                isActive = expiresAt > new Date();
+                isActive = !row.isDisabled && expiresAt > new Date();
                 subscription = {
                     id: row.id,
                     dateApplied: row.dateApplied,
@@ -170,6 +172,7 @@ export default {
                     packageName: row.subscription.packageName,
                     duration: row.subscription.duration,
                     expiresAt,
+                    isDisabled: row.isDisabled,
                 };
             }
 
@@ -226,6 +229,15 @@ export default {
             subscriptionId: latest.subscriptionId as number,
             businessId,
         });
+    },
+
+    // Disables or re-enables the business's latest subscription without deleting its period data.
+    // A disabled subscription no longer grants POS access, but it can be re-enabled.
+    async setBusinessSubscriptionDisabled(businessId: number, isDisabled: boolean) {
+        const latest = await BusinessSubscriptionModel.getLatestByBusiness(businessId);
+        if (!latest) throw new HttpError(404, "Business has no subscription");
+
+        return BusinessSubscriptionModel.updateStatus(latest.id, isDisabled);
     },
 
     // --------------------- PLAN MANAGEMENT (SUPER ADMIN) ---------------------

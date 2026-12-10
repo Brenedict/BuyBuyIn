@@ -77,6 +77,7 @@ type BranchSeed = {
 
 // The permanent base subscription plans seeded on a fresh database.
 // These are marked isBase so they can be edited but never deleted by SUPER ADMINs.
+// Account limits scale with each included branch: 2 HQ admins, 2 branch managers, 5 cashiers.
 type BasePlanSeed = {
     packageType: string;
     packageName: string;
@@ -99,9 +100,9 @@ const BASE_PLAN_SEEDS: BasePlanSeed[] = [
         baseCost: 1999,
         additionalBranchCost: 999,
         duration: 1,
-        hqAdminAccountLimit: 10,
-        branchManagerAccountLimit: 10,
-        cashierAccountLimit: 10,
+        hqAdminAccountLimit: 2,
+        branchManagerAccountLimit: 2,
+        cashierAccountLimit: 5,
     },
     {
         packageType: "PRO",
@@ -111,9 +112,9 @@ const BASE_PLAN_SEEDS: BasePlanSeed[] = [
         baseCost: 4999,
         additionalBranchCost: 999,
         duration: 1,
-        hqAdminAccountLimit: 50,
-        branchManagerAccountLimit: 50,
-        cashierAccountLimit: 50,
+        hqAdminAccountLimit: 10,
+        branchManagerAccountLimit: 10,
+        cashierAccountLimit: 25,
     },
     {
         packageType: "ENTERPRISE",
@@ -123,9 +124,9 @@ const BASE_PLAN_SEEDS: BasePlanSeed[] = [
         baseCost: 8999,
         additionalBranchCost: 999,
         duration: 1,
-        hqAdminAccountLimit: 100,
-        branchManagerAccountLimit: 100,
-        cashierAccountLimit: 100,
+        hqAdminAccountLimit: 20,
+        branchManagerAccountLimit: 20,
+        cashierAccountLimit: 50,
     },
 ];
 

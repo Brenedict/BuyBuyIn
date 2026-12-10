@@ -17,6 +17,7 @@ router.get("/business/:businessId/latest", controller.businessLatestSubscription
 router.post("/plans", controller.planPost);
 router.patch("/plans/:id", controller.planPatch);
 router.delete("/plans/:id", controller.planDelete);
+router.patch("/business/:businessId/status", controller.businessSubscriptionStatusPatch);
 router.post("/subscribe", controller.subscribePost);
 router.post("/renew", controller.renewPost);
 

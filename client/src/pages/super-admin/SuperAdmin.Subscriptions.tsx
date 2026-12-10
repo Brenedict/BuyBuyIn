@@ -7,7 +7,7 @@ import { Text } from "../../components/Text";
 import { Button } from "../../components/Button";
 import { PageHeader } from "../../components/PageHeader";
 import Table from "../../components/Table";
-import { EditDeleteButtons } from "../../components/partials/TablePartials";
+import { EditManageButtons } from "../../components/partials/TablePartials";
 
 // Icons
 import AddIcon from "@mui/icons-material/Add";
@@ -23,7 +23,18 @@ import type { BusinessSubscriptionListEntry } from "@buybuyin/shared/schema/subs
 
 const subscriptionStatus = (entry: BusinessSubscriptionListEntry): string => {
     if (!entry.subscription) return "No Subscription";
+    if (entry.subscription.isDisabled) return "Disabled";
     return entry.isActive ? "Active" : "Expired";
+};
+
+const formatExpiry = (entry: BusinessSubscriptionListEntry): string => {
+    if (!entry.subscription) return "—";
+
+    return new Date(entry.subscription.expiresAt).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+    });
 };
 
 export function SuperAdmin_Subscriptions() {
@@ -36,8 +47,8 @@ export function SuperAdmin_Subscriptions() {
 
     const handleEdit = (id: string | number) => () => navigate(ROUTES.SUPER_ADMIN.subscriptionsEdit(String(id)), true);
 
-    const handleDelete = (id: string | number) => () =>
-        navigate(ROUTES.SUPER_ADMIN.subscriptionsDelete(String(id)), true);
+    const handleManage = (id: string | number) => () =>
+        navigate(ROUTES.SUPER_ADMIN.subscriptionsManage(String(id)), true);
 
     return (
         <Card className="w-full">
@@ -76,6 +87,7 @@ export function SuperAdmin_Subscriptions() {
                                 <Table.Header text="Business" />
                                 <Table.Header text="Location" />
                                 <Table.Header text="Plan" />
+                                <Table.Header text="Expires At" />
                                 <Table.Header text="Subscription Status" />
                                 <Table.Header text="Actions" />
                             </Table.Row>
@@ -85,12 +97,13 @@ export function SuperAdmin_Subscriptions() {
                                     <Table.Data size="normal" text={entry.business.name} />
                                     <Table.Data size="normal" text={entry.business.location} />
                                     <Table.Data size="normal" text={entry.subscription?.packageName ?? "—"} />
+                                    <Table.Data size="normal" text={formatExpiry(entry)} />
                                     <Table.Data size="normal" text={subscriptionStatus(entry)} />
                                     <Table.Data>
-                                        <EditDeleteButtons
+                                        <EditManageButtons
                                             id={entry.business.id}
                                             handleEdit={handleEdit}
-                                            handleDelete={handleDelete}
+                                            handleManage={handleManage}
                                         />
                                     </Table.Data>
                                 </Table.Row>

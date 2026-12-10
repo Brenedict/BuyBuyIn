@@ -92,6 +92,7 @@ import {
     getSubscriptionAddPage,
     getSubscriptionBusinesses,
     renewBusiness,
+    setBusinessSubscriptionStatus,
     subscribeBusiness,
     updatePlan,
 } from "../api/subscriptionService";
@@ -165,7 +166,7 @@ import SuperAdmin_Businesses from "../pages/super-admin/SuperAdmin.Businesses";
 import SuperAdmin_Subscriptions from "../pages/super-admin/SuperAdmin.Subscriptions";
 import SuperAdmin_SubscriberAccounts from "../pages/super-admin/SuperAdmin.SubscriberAccounts";
 
-import { DeleteSubscriptionPopup, SubscriptionFormPopup } from "../components/popups/super-admin/SubscriptionsPopups";
+import { ManageSubscriptionPopup, SubscriptionFormPopup } from "../components/popups/super-admin/SubscriptionsPopups";
 import { BusinessFormPopup, BusinessDeletePopup } from "../components/popups/super-admin/BusinessesPopups";
 import { PlansAddEditPopup, PlansDeletePopup } from "../components/popups/super-admin/PlansPopups";
 import {
@@ -634,8 +635,10 @@ export const protectedRoutes: RouteObject[] = [
                                         action: renewBusiness,
                                     },
                                     {
-                                        path: ":id/delete",
-                                        element: <DeleteSubscriptionPopup />,
+                                        path: ":id/manage",
+                                        element: <ManageSubscriptionPopup />,
+                                        loader: getBusinessSubscription,
+                                        action: setBusinessSubscriptionStatus,
                                     },
                                     ...globalPopups,
                                 ],

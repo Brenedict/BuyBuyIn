@@ -134,6 +134,7 @@ model BusinessSubscription {
     hqAdminLimit       Int
     branchManagerLimit Int
     cashierLimit       Int
+    isDisabled         Boolean  @default(false)
 
     // Many-to-one connections
     subscription   Subscription? @relation(fields: [subscriptionId], references: [id])

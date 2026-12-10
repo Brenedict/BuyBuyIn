@@ -67,7 +67,7 @@ const routePaths = [
     `${ROUTES.SUPER_ADMIN.subscriptions}/logout`,
     ROUTES.SUPER_ADMIN.subscriptionsAdd,
     ROUTES.SUPER_ADMIN.subscriptionsEdit("subscription-1"),
-    ROUTES.SUPER_ADMIN.subscriptionsDelete("subscription-1"),
+    ROUTES.SUPER_ADMIN.subscriptionsManage("subscription-1"),
     ROUTES.SUPER_ADMIN.subscriberAccounts,
     `${ROUTES.SUPER_ADMIN.subscriberAccounts}/logout`,
 ];

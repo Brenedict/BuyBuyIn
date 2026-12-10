@@ -8,6 +8,8 @@ import {
     type SubscriptionSubscribeSchemaType,
     SubscriptionRenewSchema,
     type SubscriptionRenewSchemaType,
+    BusinessSubscriptionStatusSchema,
+    type BusinessSubscriptionStatusSchemaType,
     SubscriptionPlanCreateSchema,
     type SubscriptionPlanCreateSchemaType,
 } from "@buybuyin/shared/schema/subscription";
@@ -139,6 +141,27 @@ export default {
 
             const subscription = await SubscriptionService.getActiveSubscriptionForBusiness(businessId);
             return res.json(subscription);
+        },
+    ],
+
+    // Disables or re-enables a business's latest subscription. SUPER ADMIN only.
+    businessSubscriptionStatusPatch: [
+        jwtAccessAuth,
+        requireAccessLevel("SUPERADMIN", "exclusive"),
+        validateSchema("body", BusinessSubscriptionStatusSchema),
+        async (req: Request, res: Response) => {
+            const businessId = Number(req.params.businessId);
+
+            if (!Number.isInteger(businessId) || businessId <= 0) {
+                return res.status(400).json({ message: "Invalid business id" });
+            }
+
+            const payload = req.body as BusinessSubscriptionStatusSchemaType;
+            await SubscriptionService.setBusinessSubscriptionDisabled(businessId, payload.action === "disable");
+
+            return res.json({
+                message: payload.action === "disable" ? "Subscription disabled" : "Subscription enabled",
+            });
         },
     ],
 

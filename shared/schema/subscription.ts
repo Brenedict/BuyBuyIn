@@ -25,6 +25,18 @@ export const SubscriptionRenewSchema = zfd.formData(
 
 export type SubscriptionRenewSchemaType = z.infer<typeof SubscriptionRenewSchema>;
 
+// Payload used by a SUPER ADMIN to disable or re-enable a business's latest subscription.
+// Disabled subscriptions keep their period data but stop granting POS access.
+export const BusinessSubscriptionStatusSchema = zfd.formData(
+    z.object({
+        action: z.enum(["disable", "enable"], {
+            message: "Invalid subscription action",
+        }),
+    })
+);
+
+export type BusinessSubscriptionStatusSchemaType = z.infer<typeof BusinessSubscriptionStatusSchema>;
+
 // Payload used by a SUPER ADMIN to create a subscription plan.
 export const SubscriptionPlanCreateSchema = zfd.formData(
     z.object({
@@ -85,6 +97,7 @@ export type BusinessSubscriptionEntry = {
     duration: number;
     expiresAt: Date;
     isActive?: boolean;
+    isDisabled: boolean;
 };
 
 // A business together with its latest subscription and whether that subscription is currently active.

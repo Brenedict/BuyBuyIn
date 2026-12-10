@@ -30,7 +30,11 @@ function formatThreshold(reorderThreshold: number) {
 function matchesQuery(query: string, fields: Array<string | number | null | undefined>) {
     const needle = query.trim().toLowerCase();
     if (!needle) return true;
-    return fields.some((field) => String(field ?? "").toLowerCase().includes(needle));
+    return fields.some((field) =>
+        String(field ?? "")
+            .toLowerCase()
+            .includes(needle)
+    );
 }
 
 function matchesItem(item: BranchInventoryEntry, query: string) {
@@ -206,7 +210,6 @@ export function BranchManager_Inventory() {
                                     name="outOfStockSearch"
                                     placeholder="Search out of stock items..."
                                     defaultValue={values.outOfStockSearch}
-                                    className="w-80"
                                 />
                             </Form>
                         </div>
@@ -252,7 +255,6 @@ export function BranchManager_Inventory() {
                                     name="stockSearch"
                                     placeholder="Search current stock..."
                                     defaultValue={values.stockSearch}
-                                    className="w-80"
                                 />
                             </Form>
                         </div>
@@ -312,3 +314,4 @@ export function BranchManager_Inventory() {
 }
 
 export default BranchManager_Inventory;
+

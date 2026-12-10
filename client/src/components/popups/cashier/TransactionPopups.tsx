@@ -268,11 +268,23 @@ function ItemsTable({ items, onSelectItem }: ItemsTableProps) {
                         style="uppercase"
                         isPadded={false}
                     />
+                    <Table.Header
+                        text="Promo Price"
+                        textVariant="crimson"
+                        bgVariant="off-white"
+                        style="uppercase"
+                        isPadded={false}
+                    />
                 </Table.Row>
                 {pageItems.map((item) => {
                     const handleSelect = () => onSelectItem?.(item);
                     const cellClass = onSelectItem ? "cursor-pointer" : "";
                     const itemCode = item.sku ?? `SKU-${String(item.id).padStart(4, "0")}`;
+                    const promoPrice = item.activeOffer
+                        ? `₱${item.activeOffer.discountedShelfPrice.toFixed(2)}${
+                              item.activeOffer.requiredQuantity > 1 ? ` (min ${item.activeOffer.requiredQuantity})` : ""
+                          }`
+                        : "—";
 
                     return (
                         <Table.Row key={item.id} borderedBottom>
@@ -292,6 +304,7 @@ function ItemsTable({ items, onSelectItem }: ItemsTableProps) {
                                 className={cellClass}
                                 onClick={handleSelect}
                             />
+                            <Table.Data text={promoPrice} className={cellClass} onClick={handleSelect} />
                         </Table.Row>
                     );
                 })}
@@ -503,6 +516,16 @@ export function CheckPricePopup() {
                             </Text>
                             <Text size="normal" weight="bold" variant="off-white">
                                 {selectedItem ? `₱${selectedItem.basePrice.toFixed(2)}` : "—"}
+                            </Text>
+                        </div>
+                        <div className="flex flex-col items-center gap-1">
+                            <Text size="description" weight="bold" variant="off-white">
+                                PROMO
+                            </Text>
+                            <Text size="normal" weight="bold" variant="off-white">
+                                {selectedItem?.activeOffer
+                                    ? `₱${selectedItem.activeOffer.discountedShelfPrice.toFixed(2)}`
+                                    : "—"}
                             </Text>
                         </div>
                     </div>

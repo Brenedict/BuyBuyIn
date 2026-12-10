@@ -41,8 +41,21 @@ export const BranchInventoryFormRestockSchema = zfd.formData(
 
 export type BranchInventoryStatusType = "IN_STOCK" | "LOW_STOCK" | "OUT_OF_STOCK";
 
+export type BranchInventoryActiveOffer = {
+    offerId: number;
+    offerName: string;
+    discountType: "PERCENTAGE" | "FIXED_VALUE";
+    unitDiscountValue: number;
+    requiredQuantity: number;
+    discountedShelfPrice: number;
+    discountedBasePrice: number;
+};
+
 // NOTE: Example format nito is SKU-0001
-export type BranchInventoryProduct = CatalogueProduct & { sku: string };
+export type BranchInventoryProduct = CatalogueProduct & {
+    sku: string;
+    activeOffer?: BranchInventoryActiveOffer | null;
+};
 
 export type BranchInventoryEntry = {
     id: number;

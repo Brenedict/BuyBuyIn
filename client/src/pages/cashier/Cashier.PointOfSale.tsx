@@ -397,6 +397,7 @@ export function Cashier_PointOfSale() {
                                         <Table.Header textVariant="cream" text="Quantity" />
                                         <Table.Header textVariant="cream" text="Description" />
                                         <Table.Header textVariant="cream" text="Price" />
+                                        <Table.Header textVariant="cream" text="Promo Price" />
                                         <Table.Header textVariant="cream" text="Amount" />
                                     </Table.Row>
                                     {cart.map((line) => (
@@ -435,6 +436,19 @@ export function Cashier_PointOfSale() {
                                                 onClick={() => openQuantityPopup(line.product)}
                                             />
                                             <Table.Data
+                                                text={
+                                                    line.product.activeOffer
+                                                        ? formatCurrency(
+                                                              isRetail
+                                                                  ? line.product.activeOffer.discountedShelfPrice
+                                                                  : line.product.activeOffer.discountedBasePrice
+                                                          )
+                                                        : "—"
+                                                }
+                                                className="cursor-pointer"
+                                                onClick={() => openQuantityPopup(line.product)}
+                                            />
+                                            <Table.Data
                                                 text={formatCurrency(line.quantity * getPrice(line.product))}
                                                 className="cursor-pointer"
                                                 onClick={() => openQuantityPopup(line.product)}
@@ -443,7 +457,7 @@ export function Cashier_PointOfSale() {
                                     ))}
                                     {!cart.length && (
                                         <Table.Row>
-                                            <Table.Data colSpan={4}>
+                                            <Table.Data colSpan={5}>
                                                 <Text align="center" variant="brown">
                                                     Search and select a product to start a sale.
                                                 </Text>

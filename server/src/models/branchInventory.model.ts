@@ -80,6 +80,39 @@ export default {
         return prisma.branchInventoryItem.delete({ where: { id } });
     },
 
+    async getActiveIndividualOffersForProducts(branchId: number, productIds: number[], now: Date) {
+        if (productIds.length === 0) return [];
+
+        return prisma.branchWideOfferProduct.findMany({
+            where: {
+                productId: { in: productIds },
+                branchWideOffer: {
+                    offerStatus: "ENABLED",
+                    offerType: "INDIVIDUAL",
+                    startDate: { lte: now },
+                    endDate: { gte: now },
+                    OR: [{ isExclusive: false }, { branchWideOfferBranches: { some: { branchId } } }],
+                },
+            },
+            select: {
+                productId: true,
+                unitDiscountValue: true,
+                requiredQuantity: true,
+                discountType: true,
+                branchWideOffer: {
+                    select: {
+                        id: true,
+                        offerName: true,
+                        branchWideOfferBranches: {
+                            where: { branchId },
+                            select: { branchOfferStatus: true },
+                        },
+                    },
+                },
+            },
+        });
+    },
+
     getStatusWhere(status: BranchInventoryStatusType): BranchInventoryItemWhereInput {
         switch (status) {
             case "OUT_OF_STOCK":

@@ -3,6 +3,7 @@ import type { Request, Response } from "express";
 import type { BranchInventoryItemWhereInput, ProductWhereInput } from "@buybuyin/shared/prisma/models";
 import type { User } from "@buybuyin/shared/prisma/browser";
 import type {
+    BranchInventoryActiveOffer,
     BranchInventoryEntry,
     BranchInventoryFormCreateType,
     BranchInventoryFormRestockType,
@@ -64,6 +65,83 @@ const getStatus = (quantity: number, reorderThreshold: number): BranchInventoryS
     return quantity <= reorderThreshold ? "LOW_STOCK" : "IN_STOCK";
 };
 
+type ActiveOfferRow = Awaited<ReturnType<typeof BranchInventoryModel.getActiveIndividualOffersForProducts>>[number];
+
+const computeDiscountedPrice = (
+    price: number,
+    discountType: "PERCENTAGE" | "FIXED_VALUE",
+    value: number
+): number => {
+    const discounted = discountType === "FIXED_VALUE" ? price - value : price * (1 - value / 100);
+    return Math.max(0, round2(discounted));
+};
+
+const toActiveOffer = (row: ActiveOfferRow, shelfPrice: number, basePrice: number): BranchInventoryActiveOffer => ({
+    offerId: row.branchWideOffer.id,
+    offerName: row.branchWideOffer.offerName,
+    discountType: row.discountType,
+    unitDiscountValue: row.unitDiscountValue,
+    requiredQuantity: row.requiredQuantity,
+    discountedShelfPrice: computeDiscountedPrice(shelfPrice, row.discountType, row.unitDiscountValue),
+    discountedBasePrice: computeDiscountedPrice(basePrice, row.discountType, row.unitDiscountValue),
+});
+
+const pickBetterActiveOffer = (
+    candidate: BranchInventoryActiveOffer,
+    current: BranchInventoryActiveOffer
+): BranchInventoryActiveOffer => {
+    if (candidate.discountedShelfPrice !== current.discountedShelfPrice) {
+        return candidate.discountedShelfPrice < current.discountedShelfPrice ? candidate : current;
+    }
+    if (candidate.discountedBasePrice !== current.discountedBasePrice) {
+        return candidate.discountedBasePrice < current.discountedBasePrice ? candidate : current;
+    }
+    if (candidate.offerId !== current.offerId) {
+        return candidate.offerId < current.offerId ? candidate : current;
+    }
+    return current;
+};
+
+const getActiveOfferRowsByProductId = async (
+    branchId: number,
+    productIds: number[]
+): Promise<Map<number, ActiveOfferRow[]>> => {
+    const uniqueProductIds = [...new Set(productIds)];
+    const rowsByProductId = new Map<number, ActiveOfferRow[]>();
+    if (uniqueProductIds.length === 0) return rowsByProductId;
+
+    const rows = await BranchInventoryModel.getActiveIndividualOffersForProducts(branchId, uniqueProductIds, new Date());
+
+    for (const row of rows) {
+        const branchStatus = row.branchWideOffer.branchWideOfferBranches[0]?.branchOfferStatus ?? "ENABLED";
+        if (branchStatus === "DISABLED") continue;
+
+        const existing = rowsByProductId.get(row.productId) ?? [];
+        existing.push(row);
+        rowsByProductId.set(row.productId, existing);
+    }
+
+    return rowsByProductId;
+};
+
+const resolveActiveOffer = (
+    rowsByProductId: Map<number, ActiveOfferRow[]>,
+    productId: number,
+    shelfPrice: number,
+    basePrice: number
+): BranchInventoryActiveOffer | null => {
+    const rows = rowsByProductId.get(productId);
+    if (!rows || rows.length === 0) return null;
+
+    let best: BranchInventoryActiveOffer | null = null;
+    for (const row of rows) {
+        const candidate = toActiveOffer(row, shelfPrice, basePrice);
+        best = best ? pickBetterActiveOffer(candidate, best) : candidate;
+    }
+
+    return best;
+};
+
 const mapProduct = (product: ProductRow): CatalogueProduct => ({
     id: product.id,
     productName: product.productName,
@@ -73,7 +151,7 @@ const mapProduct = (product: ProductRow): CatalogueProduct => ({
     supplier: product.supplier,
 });
 
-const mapEntry = (row: InventoryRow): BranchInventoryEntry => {
+const mapEntry = (row: InventoryRow, activeOffer: BranchInventoryActiveOffer | null = null): BranchInventoryEntry => {
     if (!row.product) {
         throw new HttpError(404, "Inventory item not found");
     }
@@ -87,6 +165,7 @@ const mapEntry = (row: InventoryRow): BranchInventoryEntry => {
         category: product.productCategories[0]?.category ?? null,
         supplier: product.supplier,
         sku: getSku(product.id),
+        activeOffer,
     };
 
     return {
@@ -184,8 +263,19 @@ export default {
             BranchInventoryModel.getBranchSummaryRows(branchId),
         ]);
 
+        const activeOfferRowsByProductId = await getActiveOfferRowsByProductId(
+            branchId,
+            items.map((item) => item.product?.id).filter((id): id is number => typeof id === "number")
+        );
+
         return {
-            items: items.map(mapEntry),
+            items: items.map((item) => {
+                const product = item.product;
+                const activeOffer = product
+                    ? resolveActiveOffer(activeOfferRowsByProductId, product.id, product.shelfPrice, product.basePrice)
+                    : null;
+                return mapEntry(item, activeOffer);
+            }),
             summary: buildSummary(summaryRows),
             pagination: {
                 page,
@@ -204,7 +294,15 @@ export default {
             throw new HttpError(404, "Inventory item not found");
         }
 
-        return mapEntry(item);
+        const product = item.product;
+        const activeOfferRowsByProductId = product
+            ? await getActiveOfferRowsByProductId(branchId, [product.id])
+            : new Map();
+        const activeOffer = product
+            ? resolveActiveOffer(activeOfferRowsByProductId, product.id, product.shelfPrice, product.basePrice)
+            : null;
+
+        return mapEntry(item, activeOffer);
     },
 
     async getBranchInventoryOptions(requestor: Requestor): Promise<BranchInventoryOptionsResponse> {
@@ -238,7 +336,15 @@ export default {
             data: { branchId, productId, quantity, reorderThreshold },
         });
 
-        return mapEntry(item);
+        const activeOfferRowsByProductId = await getActiveOfferRowsByProductId(branchId, [productId]);
+        const activeOffer = resolveActiveOffer(
+            activeOfferRowsByProductId,
+            productId,
+            product.shelfPrice,
+            product.basePrice
+        );
+
+        return mapEntry(item, activeOffer);
     },
 
     async restockBranchInventoryItem(
@@ -266,7 +372,15 @@ export default {
             ...(input.reorderThreshold !== undefined && { reorderThreshold: input.reorderThreshold }),
         });
 
-        return mapEntry(item);
+        const product = item.product;
+        const activeOfferRowsByProductId = product
+            ? await getActiveOfferRowsByProductId(branchId, [product.id])
+            : new Map();
+        const activeOffer = product
+            ? resolveActiveOffer(activeOfferRowsByProductId, product.id, product.shelfPrice, product.basePrice)
+            : null;
+
+        return mapEntry(item, activeOffer);
     },
 
     async deleteBranchInventoryItem(requestor: Requestor, itemId: number): Promise<void> {

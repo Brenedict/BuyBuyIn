@@ -3,6 +3,7 @@ import express from "express";
 
 // Controller
 import controller from "../controllers/transaction.controller";
+import paymentController from "../controllers/payment.controller";
 
 import itemController from "../controllers/transactionItem.controller";
 
@@ -11,6 +12,10 @@ const router = express.Router();
 // Transaction items
 router.get("/:transactionId/items/:itemId", itemController.getTransactionItem);
 router.get("/:transactionId/items", itemController.getTransactionItems);
+
+router.post("/payments", paymentController.createCheckout);
+router.get("/payments/:transactionId", paymentController.getStatus);
+router.post("/xendit/callback", paymentController.webhook);
 
 // Transaction summary must be registered before the transaction ID route.
 router.get("/summary", controller.getSummary);

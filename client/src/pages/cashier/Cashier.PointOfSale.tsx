@@ -9,7 +9,7 @@ import { Button } from "../../components/Button";
 import Table from "../../components/Table";
 import useNavigatePage from "../../hooks/useNavigatePage";
 import type { BranchInventoryProduct } from "@buybuyin/shared/schema/branchInventory";
-import { createPosTransaction, searchPosInventory } from "../../api/posService";
+import { createPosGatewayPayment, createPosTransaction, searchPosInventory } from "../../api/posService";
 import {
     PosProvider,
     type PosCartLine,
@@ -266,6 +266,30 @@ export function Cashier_PointOfSale() {
             return result.transaction.id;
         } catch (error) {
             setCheckoutError(error instanceof Error ? error.message : "Unable to complete this transaction.");
+            throw error;
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    const startGatewayPayment = async (method: Exclude<PaymentMethod, "CASH">) => {
+        if (!cart.length || isSubmitting) throw new Error("There are no items to pay for.");
+
+        setIsSubmitting(true);
+        setCheckoutError("");
+        try {
+            return await createPosGatewayPayment({
+                paymentMethod: method,
+                discount: appliedDiscount,
+                items: cart.map((line) => ({
+                    productId: line.product.id,
+                    quantity: line.quantity,
+                    currentPrice: getPrice(line.product),
+                    isBundle: false,
+                })),
+            });
+        } catch (error) {
+            setCheckoutError(error instanceof Error ? error.message : "Unable to start this payment.");
             throw error;
         } finally {
             setIsSubmitting(false);
@@ -535,6 +559,7 @@ export function Cashier_PointOfSale() {
                             amountDue: total,
                             transactionNumber: lastTransactionId ?? 0,
                             completePayment,
+                            startGatewayPayment,
                         }}
                     />
                 }

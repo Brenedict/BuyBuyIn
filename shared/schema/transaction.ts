@@ -7,7 +7,7 @@ import { TransactionItemSchema } from "./transactionItem";
 // ----------------------------- QUERY SCHEMAS --------------------------------------------
 
 export const TransactionQuerySchema = z.object({
-    status: z.enum(["VOID", "COMPLETE", "REFUNDED"]).optional(),
+    status: z.enum(["PENDING", "VOID", "COMPLETE", "REFUNDED"]).optional(),
     paymentMethod: z.enum(["CASH", "ECASH", "CARD"]).optional(),
     page: z.coerce.number().int().min(1).default(1),
     limit: z.coerce.number().int().min(1).max(100).default(10),
@@ -40,6 +40,10 @@ export const TransactionFormCreateSchema = z.object({
     items: z.array(TransactionItemSchema).min(1),
 });
 
+export const GatewayPaymentCreateSchema = TransactionFormCreateSchema.extend({
+    paymentMethod: z.enum(["ECASH", "CARD"]),
+});
+
 export const TransactionFormUpdateSchema = z.object({
     paymentMethod: z.enum(["CASH", "ECASH", "CARD"]).optional(),
     discount: z.number().min(0).optional(),
@@ -52,4 +56,5 @@ export const TransactionFormUpdateSchema = z.object({
 export type TransactionQueryType = z.infer<typeof TransactionQuerySchema>;
 export type TransactionSummaryQueryType = z.infer<typeof TransactionSummaryQuerySchema>;
 export type TransactionFormCreateType = z.infer<typeof TransactionFormCreateSchema>;
+export type GatewayPaymentCreateType = z.infer<typeof GatewayPaymentCreateSchema>;
 export type TransactionFormUpdateType = z.infer<typeof TransactionFormUpdateSchema>;

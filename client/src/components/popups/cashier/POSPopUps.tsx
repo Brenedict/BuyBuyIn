@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode, type FormEvent } from "react";
-import { useOutletContext } from "react-router";
+import { useOutletContext, useSearchParams } from "react-router";
 
 // Components
 import { PopUp } from "../../PopUp";
@@ -15,11 +15,10 @@ import { usePos } from "../../../context/PosContext";
 
 // Routes & Utils
 import { ROUTES } from "../../../routes/Routes";
+import { createPosGatewayPayment, getPosGatewayPaymentStatus } from "../../../api/posService";
 
 // Material UI Icons
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-
-import { MOCK_E_CASH_REFERENCE_NO, MOCK_CARD } from "../../../TESTINGDATA/paymentData";
 
 export function QtyPopUp() {
     const navigate = useNavigatePage();
@@ -344,29 +343,13 @@ export type PaymentOutletContext = {
     amountDue: number;
     transactionNumber: number;
     completePayment: (paymentMethod: "CASH" | "ECASH" | "CARD") => Promise<number>;
+    startGatewayPayment: (paymentMethod: "ECASH" | "CARD") => ReturnType<typeof createPosGatewayPayment>;
 };
 
 const PAYMENT_POPUP_SIZE = "md";
 
-const MOCK_STEP_DELAY_MS = 2500;
-
 // Reads the amount due from the Point of Sale page that renders popups
 const usePaymentContext = () => useOutletContext<PaymentOutletContext>();
-
-// To be replaced with real payment status once the endpoints exist.
-function useMockPaymentSteps<Step extends string>(steps: readonly Step[]): Step {
-    const [index, setIndex] = useState(0);
-
-    useEffect(() => {
-        if (index >= steps.length - 1) return;
-
-        const timer = setTimeout(() => setIndex((current) => current + 1), MOCK_STEP_DELAY_MS);
-
-        return () => clearTimeout(timer);
-    }, [index, steps.length]);
-
-    return steps[index];
-}
 
 function PaymentPopupShell({
     title,
@@ -576,170 +559,141 @@ export function CashPaymentPopup() {
     );
 }
 
-const E_CASH_STEPS = ["scan", "pending", "received"] as const;
+type GatewayPaymentMethod = "ECASH" | "CARD";
+type GatewayPaymentStatus = "IDLE" | "PENDING" | "COMPLETE" | "VOID" | "REFUNDED";
 
-export function ECashPaymentPopup() {
-    const navigate = useNavigatePage();
-    const { amountDue, completePayment } = usePaymentContext();
-    const [paymentAmount] = useState(amountDue);
-
-    const step = useMockPaymentSteps(E_CASH_STEPS);
-    const [savedTransactionId, setSavedTransactionId] = useState<number | null>(null);
+function useGatewayPayment(method: GatewayPaymentMethod) {
+    const { amountDue, startGatewayPayment } = usePaymentContext();
+    const [searchParams] = useSearchParams();
+    const returnedTransactionId = searchParams.get("paymentTransactionId");
+    const [transactionId, setTransactionId] = useState<number | null>(() => {
+        const parsed = Number(returnedTransactionId);
+        return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+    });
+    const [paymentAmount, setPaymentAmount] = useState(amountDue);
+    const [status, setStatus] = useState<GatewayPaymentStatus>(transactionId === null ? "IDLE" : "PENDING");
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState("");
 
-    const handleClose = () => navigate(ROUTES.CASHIER.pointOfSale, true);
+    useEffect(() => {
+        if (transactionId === null) return;
 
-    const handleFinish = async () => {
-        if (savedTransactionId !== null) {
-            handleClose();
-            return;
-        }
+        let isActive = true;
+        let timer: ReturnType<typeof setTimeout>;
 
+        const pollStatus = async () => {
+            try {
+                const payment = await getPosGatewayPaymentStatus(transactionId);
+                if (!isActive) return;
+                setPaymentAmount(payment.totalPrice);
+                setStatus(payment.status);
+                if (payment.status === "PENDING") timer = setTimeout(pollStatus, 2000);
+            } catch (paymentError) {
+                if (!isActive) return;
+                setError(paymentError instanceof Error ? paymentError.message : "Unable to check payment status.");
+                timer = setTimeout(pollStatus, 4000);
+            }
+        };
+
+        void pollStatus();
+        return () => {
+            isActive = false;
+            clearTimeout(timer);
+        };
+    }, [transactionId]);
+
+    const beginPayment = async () => {
         if (isSubmitting) return;
+
         setIsSubmitting(true);
         setError("");
         try {
-            setSavedTransactionId(await completePayment("ECASH"));
+            const checkout = await startGatewayPayment(method);
+            setTransactionId(checkout.transactionId);
+            setPaymentAmount(checkout.totalPrice);
+            setStatus("PENDING");
+            window.location.assign(checkout.checkoutUrl);
         } catch (paymentError) {
-            setError(paymentError instanceof Error ? paymentError.message : "Unable to save the transaction.");
-        } finally {
+            setError(paymentError instanceof Error ? paymentError.message : "Unable to start checkout.");
             setIsSubmitting(false);
         }
     };
 
-    if (step === "received") {
+    return { transactionId, paymentAmount, status, isSubmitting, error, beginPayment };
+}
+
+function GatewayPaymentPopup({ method }: { method: GatewayPaymentMethod }) {
+    const navigate = useNavigatePage();
+    const payment = useGatewayPayment(method);
+    const title = method === "ECASH" ? "E-CASH PAYMENT" : "CARD PAYMENT";
+    const handleClose = () => navigate(ROUTES.CASHIER.pointOfSale);
+
+    if (payment.status === "COMPLETE") {
         return (
             <PaymentPopupShell
-                title="E-CASH PAYMENT"
+                title={title}
                 onClose={handleClose}
                 actions={
-                    <>
-                        <ActionButton variant="main" onClick={handleFinish}>
-                            {isSubmitting ? "SAVING..." : savedTransactionId === null ? "CONFIRM & SAVE" : "FINISH"}
-                        </ActionButton>
-                        {/* TODO: Print the receipt once receipts exist */}
-                        <ActionButton onClick={() => {}}>PRINT RECEIPT</ActionButton>
-                    </>
+                    <ActionButton variant="main" onClick={handleClose}>
+                        FINISH
+                    </ActionButton>
                 }
             >
-                <>
-                    <PaymentSuccess
-                        title="PAYMENT RECEIVED!"
-                        details={[
-                            ["Reference No", MOCK_E_CASH_REFERENCE_NO],
-                            ["Amount", `PHP ${formatMoney(paymentAmount)}`],
-                            ...(savedTransactionId === null
-                                ? []
-                                : [["Transaction No", String(savedTransactionId)] as [string, string]]),
-                        ]}
-                    />
-                    {error && (
-                        <Text variant="crimson" role="alert">
-                            {error}
-                        </Text>
-                    )}
-                </>
+                <PaymentSuccess
+                    title="PAYMENT RECEIVED!"
+                    details={[
+                        ["Transaction No", String(payment.transactionId)],
+                        ["Amount", `PHP ${formatMoney(payment.paymentAmount)}`],
+                    ]}
+                />
             </PaymentPopupShell>
         );
     }
 
+    const hasReturnedPayment = payment.transactionId !== null;
+    const action = hasReturnedPayment ? (
+        <ActionButton onClick={handleClose}>RETURN TO POS</ActionButton>
+    ) : (
+        <>
+            <ActionButton variant="main" onClick={() => void payment.beginPayment()}>
+                {payment.isSubmitting ? "CONNECTING..." : "CONTINUE TO XENDIT"}
+            </ActionButton>
+            <ActionButton onClick={handleClose}>CANCEL</ActionButton>
+        </>
+    );
+
     return (
-        <PaymentPopupShell
-            title="E-CASH PAYMENT"
-            onClose={handleClose}
-            actions={<ActionButton onClick={handleClose}>CLOSE</ActionButton>}
-        >
-            {step === "scan" ? (
-                <>
-                    <AmountDue amount={paymentAmount} />
-                    <Text size="mediumSmall" font="ligconsolata" weight="medium" variant="maroon" align="center">
-                        [ SCAN QR CODE ]
-                    </Text>
-                </>
+        <PaymentPopupShell title={title} onClose={handleClose} actions={action}>
+            {payment.status === "PENDING" ? (
+                <StatusMessage title="Payment pending" note="Waiting for Xendit to confirm your payment." />
+            ) : payment.status === "VOID" || payment.status === "REFUNDED" ? (
+                <StatusMessage
+                    title="Payment not completed"
+                    note="This checkout was not completed. Return to POS to try again."
+                />
             ) : (
-                <StatusMessage title="Status: Pending" note="[ Waiting for payment... ]" />
+                <AmountDue
+                    amount={payment.paymentAmount}
+                    note={
+                        method === "ECASH"
+                            ? "Choose GCash or Maya on Xendit's secure checkout."
+                            : "Enter card details on Xendit's secure checkout."
+                    }
+                />
+            )}
+            {payment.error && (
+                <Text variant="crimson" role="alert">
+                    {payment.error}
+                </Text>
             )}
         </PaymentPopupShell>
     );
 }
 
-const CARD_STEPS = ["waiting", "approved"] as const;
+export function ECashPaymentPopup() {
+    return <GatewayPaymentPopup method="ECASH" />;
+}
 
 export function CardPaymentPopup() {
-    const navigate = useNavigatePage();
-    const { amountDue, completePayment } = usePaymentContext();
-    const [paymentAmount] = useState(amountDue);
-
-    const step = useMockPaymentSteps(CARD_STEPS);
-    const [savedTransactionId, setSavedTransactionId] = useState<number | null>(null);
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [error, setError] = useState("");
-
-    const handleClose = () => navigate(ROUTES.CASHIER.pointOfSale, true);
-
-    const handleFinish = async () => {
-        if (savedTransactionId !== null) {
-            handleClose();
-            return;
-        }
-
-        if (isSubmitting) return;
-        setIsSubmitting(true);
-        setError("");
-        try {
-            setSavedTransactionId(await completePayment("CARD"));
-        } catch (paymentError) {
-            setError(paymentError instanceof Error ? paymentError.message : "Unable to save the transaction.");
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
-
-    if (step === "approved") {
-        return (
-            <PaymentPopupShell
-                title="CARD PAYMENT"
-                onClose={handleClose}
-                actions={
-                    <>
-                        <ActionButton variant="main" onClick={handleFinish}>
-                            {isSubmitting ? "SAVING..." : savedTransactionId === null ? "CONFIRM & SAVE" : "FINISH"}
-                        </ActionButton>
-                        {/* TODO: Print the receipt once receipts exist */}
-                        <ActionButton onClick={() => {}}>PRINT RECEIPT</ActionButton>
-                    </>
-                }
-            >
-                <>
-                    <PaymentSuccess
-                        title="PAYMENT APPROVED!"
-                        details={[
-                            ["Card Type", MOCK_CARD.type],
-                            ["Last 4 Digits", `**** ${MOCK_CARD.lastFour}`],
-                            ["Auth Code", MOCK_CARD.authCode],
-                            ...(savedTransactionId === null
-                                ? []
-                                : [["Transaction No", String(savedTransactionId)] as [string, string]]),
-                        ]}
-                    />
-                    {error && (
-                        <Text variant="crimson" role="alert">
-                            {error}
-                        </Text>
-                    )}
-                </>
-            </PaymentPopupShell>
-        );
-    }
-
-    return (
-        <PaymentPopupShell
-            title="CARD PAYMENT"
-            onClose={handleClose}
-            actions={<ActionButton onClick={handleClose}>CLOSE</ActionButton>}
-        >
-            <AmountDue amount={paymentAmount} note="Please tap, insert, or swipe card." />
-        </PaymentPopupShell>
-    );
+    return <GatewayPaymentPopup method="CARD" />;
 }

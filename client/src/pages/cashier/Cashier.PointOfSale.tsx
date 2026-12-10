@@ -1,6 +1,6 @@
 // General Imports
-import { Outlet } from "react-router";
-import { useState } from "react";
+import { Outlet, useLocation } from "react-router";
+import { useEffect, useEffectEvent, useState } from "react";
 
 // Components
 import { Card } from "../../components/Card";
@@ -8,6 +8,7 @@ import { Text } from "../../components/Text";
 import { Button } from "../../components/Button";
 import Table from "../../components/Table";
 import useNavigatePage from "../../hooks/useNavigatePage";
+import { ROUTES } from "../../routes/Routes";
 import type { BranchInventoryProduct } from "@buybuyin/shared/schema/branchInventory";
 import { createPosGatewayPayment, createPosTransaction, searchPosInventory } from "../../api/posService";
 import {
@@ -85,36 +86,47 @@ const saveSuspendedSales = (sales: SuspendedPosSale[]): boolean => {
 const formatCurrency = (amount: number) =>
     new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(amount);
 
+function HotkeyLabel({ label, shortcut }: { label: string; shortcut: string }) {
+    return (
+        <span className="inline-flex w-full items-center justify-between gap-2">
+            <span>{label}</span>
+            <kbd className="shrink-0 text-2xs font-normal normal-case opacity-45" aria-hidden="true">
+                {shortcut}
+            </kbd>
+        </span>
+    );
+}
+
 function SideBar({ isRetail, onToggleRetail }: { isRetail: boolean; onToggleRetail: () => void }) {
     const navigate = useNavigatePage();
 
     return (
-        <nav className="flex flex-col justify-center p-[1.25rem] gap-[1.5rem] rounded-[10px] bg-cream/40 card-glass-effect card-drop-shadow">
+        <nav className="flex flex-col justify-center p-[1.25rem] gap-[1.5rem] rounded-[10px] bg-cream/40 card-glass-effect card-drop-shadow [&>button>div]:w-full">
             {/*TODO: Remove this button I think because its redundant*/}
             <Button variant="grey" size="medium" onClick={() => navigate("quantity")}>
-                QTY
+                <HotkeyLabel label="QTY" shortcut="1" />
             </Button>
             <Button variant="grey" size="medium" onClick={() => navigate("search")}>
-                SEARCH ITEM
+                <HotkeyLabel label="SEARCH ITEM" shortcut="2" />
             </Button>
             <Button variant="grey" size="medium" onClick={() => navigate("discount")}>
-                DISC
+                <HotkeyLabel label="DISC" shortcut="3" />
             </Button>
             <Button variant="grey" size="medium" onClick={() => navigate("checkprice")}>
-                CHK PRC
+                <HotkeyLabel label="CHK PRC" shortcut="4" />
             </Button>
             <Button variant={isRetail ? "main" : "secondary"} size="medium" onClick={onToggleRetail}>
-                {isRetail ? "Retail" : "Wholesale"}
+                <HotkeyLabel label={isRetail ? "Retail" : "Wholesale"} shortcut="5" />
             </Button>
             <Button variant="grey" size="medium" onClick={() => navigate("reprint")}>
-                REPRINT
+                <HotkeyLabel label="REPRINT" shortcut="6" />
             </Button>
             {/*TODO: Remove this button I think because its redundant*/}
             <Button variant="grey" size="medium" onClick={() => navigate("suspended")}>
-                SUSPENDED
+                <HotkeyLabel label="SUSPENDED" shortcut="7" />
             </Button>
             <Button variant="grey" size="medium" onClick={() => navigate("cashout")}>
-                CASHOUT
+                <HotkeyLabel label="CASHOUT" shortcut="8" />
             </Button>
         </nav>
     );
@@ -151,6 +163,7 @@ export function Cashier_PointOfSale() {
     const vatAmount = Math.round(((total * 12) / 112) * 100) / 100;
 
     const addProduct = (product: BranchInventoryProduct) => {
+        setQuantityProduct(product);
         setCart((currentCart) => {
             const existing = currentCart.find((line) => line.product.id === product.id);
             if (existing) {
@@ -175,11 +188,9 @@ export function Cashier_PointOfSale() {
     };
 
     const setProductQuantity = (product: BranchInventoryProduct, quantity: number) => {
-        setCart((currentCart) => {
-            if (quantity === 0) {
-                return currentCart.filter((line) => line.product.id !== product.id);
-            }
+        if (!Number.isInteger(quantity) || quantity < 1) return;
 
+        setCart((currentCart) => {
             const alreadyInCart = currentCart.some((line) => line.product.id === product.id);
             if (!alreadyInCart) return [...currentCart, { product, quantity }];
 
@@ -311,6 +322,59 @@ export function Cashier_PointOfSale() {
         if (!cart.length || isSubmitting) return;
         navigate(`payment/${paymentMethod.toLowerCase()}`);
     };
+
+    const { pathname } = useLocation();
+
+    const handlePosShortcut = useEffectEvent((event: KeyboardEvent) => {
+        if (pathname !== ROUTES.CASHIER.pointOfSale || event.repeat || event.altKey || event.ctrlKey || event.metaKey) {
+            return;
+        }
+
+        const target = event.target;
+        if (
+            target instanceof HTMLElement &&
+            (target.isContentEditable ||
+                target instanceof HTMLInputElement ||
+                target instanceof HTMLTextAreaElement ||
+                target instanceof HTMLSelectElement)
+        ) {
+            return;
+        }
+
+        const matchedKey = event.code.match(/^(?:Digit|Numpad)([0-9])$/);
+        if (!matchedKey) return;
+
+        const digit = matchedKey[1];
+        const sideActions: Record<string, () => void> = {
+            "1": () => navigate("quantity"),
+            "2": () => navigate("search"),
+            "3": () => navigate("discount"),
+            "4": () => navigate("checkprice"),
+            "5": () => setIsRetail((current) => !current),
+            "6": () => navigate("reprint"),
+            "7": () => navigate("suspended"),
+            "8": () => navigate("cashout"),
+        };
+        const bottomActions: Record<string, () => void> = {
+            "1": () => setPaymentMethod("CASH"),
+            "2": () => setPaymentMethod("ECASH"),
+            "3": () => setPaymentMethod("CARD"),
+            "4": suspendCurrentSale,
+            "5": () => navigate("suspended"),
+            "6": () => navigate("void"),
+            "7": openPaymentPopup,
+        };
+        const action = event.shiftKey ? bottomActions[digit] : sideActions[digit];
+        if (!action) return;
+
+        event.preventDefault();
+        action();
+    });
+
+    useEffect(() => {
+        window.addEventListener("keydown", handlePosShortcut);
+        return () => window.removeEventListener("keydown", handlePosShortcut);
+    }, []);
 
     const buttonSize = "min-w-[100px] flex-1";
     const spacing = "p-2 gap-3 m-2";
@@ -494,28 +558,28 @@ export function Cashier_PointOfSale() {
 
                                         <div className="flex w-full flex-wrap items-center justify-center gap-2">
                                             <Button
-                                                className={`${buttonSize}`}
+                                                className={`${buttonSize} [&>div]:w-full`}
                                                 variant={paymentMethod === "CASH" ? "main" : "transparent"}
                                                 size="medium"
                                                 onClick={() => setPaymentMethod("CASH")}
                                             >
-                                                Cash
+                                                <HotkeyLabel label="Cash" shortcut="Shift+1" />
                                             </Button>
                                             <Button
-                                                className={`${buttonSize}`}
+                                                className={`${buttonSize} [&>div]:w-full`}
                                                 variant={paymentMethod === "ECASH" ? "main" : "transparent"}
                                                 size="medium"
                                                 onClick={() => setPaymentMethod("ECASH")}
                                             >
-                                                E-Cash
+                                                <HotkeyLabel label="E-Cash" shortcut="Shift+2" />
                                             </Button>
                                             <Button
-                                                className={`${buttonSize}`}
+                                                className={`${buttonSize} [&>div]:w-full`}
                                                 variant={paymentMethod === "CARD" ? "main" : "transparent"}
                                                 size="medium"
                                                 onClick={() => setPaymentMethod("CARD")}
                                             >
-                                                Card
+                                                <HotkeyLabel label="Card" shortcut="Shift+3" />
                                             </Button>
                                         </div>
                                     </div>
@@ -529,30 +593,30 @@ export function Cashier_PointOfSale() {
                                         </div>
                                         <div className="flex w-full flex-wrap items-center justify-center gap-2">
                                             <Button
-                                                className={`${buttonSize}`}
+                                                className={`${buttonSize} [&>div]:w-full`}
                                                 variant="transparent"
                                                 size="medium"
                                                 onClick={suspendCurrentSale}
                                                 disabled={!cart.length}
                                             >
-                                                Suspend
+                                                <HotkeyLabel label="Suspend" shortcut="Shift+4" />
                                             </Button>
                                             <Button
-                                                className={`${buttonSize}`}
+                                                className={`${buttonSize} [&>div]:w-full`}
                                                 variant="transparent"
                                                 size="medium"
                                                 onClick={() => navigate("suspended")}
                                             >
-                                                Resume
+                                                <HotkeyLabel label="Resume" shortcut="Shift+5" />
                                             </Button>
                                             <Button
-                                                className={`${buttonSize}`}
+                                                className={`${buttonSize} [&>div]:w-full`}
                                                 variant="transparent"
                                                 size="medium"
                                                 onClick={() => navigate("void")}
                                                 disabled={!cart.length}
                                             >
-                                                Void
+                                                <HotkeyLabel label="Void" shortcut="Shift+6" />
                                             </Button>
                                         </div>
                                     </div>
@@ -564,13 +628,16 @@ export function Cashier_PointOfSale() {
                                         </Text>
                                     )}
                                     <Button
-                                        className="w-full!"
+                                        className="w-full! [&>div]:w-full"
                                         variant="main"
                                         size="medium"
                                         onClick={openPaymentPopup}
                                         disabled={!cart.length || isSubmitting}
                                     >
-                                        {isSubmitting ? "Processing..." : "Pay"}
+                                        <HotkeyLabel
+                                            label={isSubmitting ? "Processing..." : "Pay"}
+                                            shortcut="Shift+7"
+                                        />
                                     </Button>
                                 </div>
                             </Card>

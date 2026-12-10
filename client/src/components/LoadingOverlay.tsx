@@ -1,12 +1,29 @@
 import { createPortal } from "react-dom";
 
-export function LoadingOverlay() {
+type LoadingOverlayProps = {
+    open: boolean;
+    onExited?: () => void;
+};
+
+export function LoadingOverlay({ open, onExited }: LoadingOverlayProps) {
     return createPortal(
-        <div className="fixed inset-0 z-[10050] flex items-center justify-center bg-slate-dark/40 backdrop-blur-[2px]">
+        <div
+            className={`fixed inset-0 z-[10050] flex items-center justify-center bg-slate-dark/40 backdrop-blur-[2px] ${
+                open ? "bbi-loading-overlay-enter" : "bbi-loading-overlay-exit"
+            }`}
+            onAnimationEnd={(event) => {
+                if (!open && event.target === event.currentTarget) {
+                    onExited?.();
+                }
+            }}
+        >
             <div
                 role="status"
                 aria-label="Loading"
-                className="flex flex-col items-center gap-3 px-8 py-6 rounded-xl bg-off-white card-drop-shadow border border-brown/10"
+                aria-busy={open}
+                className={`flex flex-col items-center gap-3 px-8 py-6 rounded-xl bg-off-white card-drop-shadow border border-brown/10 ${
+                    open ? "bbi-loading-card-enter" : "bbi-loading-card-exit"
+                }`}
             >
                 <svg
                     className="bbi-loading-tag-svg"

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Outlet, useNavigation } from "react-router";
 import { LoadingOverlay } from "../components/LoadingOverlay";
 
@@ -14,6 +14,11 @@ let shownAt: number | null = null;
 let showDelayTimer: ReturnType<typeof setTimeout> | null = null;
 let minDisplayTimer: ReturnType<typeof setTimeout> | null = null;
 const listeners = new Set<Listener>();
+
+let suppressNext = false;
+export const suppressNextLoading = () => {
+    suppressNext = true;
+};
 
 const emit = () => listeners.forEach((l) => l());
 
@@ -81,12 +86,37 @@ export const getLoadingSnapshot = (): boolean => visible;
 
 export const useIsLoading = (): boolean => useSyncExternalStore(subscribeLoading, getLoadingSnapshot);
 
+const OVERLAY_EXIT_MS = 180;
+
 export function LoadingProvider({ children }: { children: ReactNode }) {
     const visible = useSyncExternalStore(subscribeLoading, getLoadingSnapshot);
+    const [isExiting, setIsExiting] = useState(false);
+    const [prevVisible, setPrevVisible] = useState(visible);
+
+    if (visible !== prevVisible) {
+        setPrevVisible(visible);
+        setIsExiting(!visible);
+    }
+
+    useEffect(() => {
+        if (!isExiting) return;
+        const timeout = setTimeout(() => setIsExiting(false), OVERLAY_EXIT_MS);
+        return () => clearTimeout(timeout);
+    }, [isExiting]);
+
+    const shouldRender = visible || isExiting;
+
     return (
         <>
             {children}
-            {visible ? <LoadingOverlay /> : null}
+            {shouldRender ? (
+                <LoadingOverlay
+                    open={visible}
+                    onExited={() => {
+                        setIsExiting(false);
+                    }}
+                />
+            ) : null}
         </>
     );
 }
@@ -95,14 +125,24 @@ export function LoaderWrapper() {
     const navigation = useNavigation();
     const isNavigating = navigation.state !== "idle";
     const wasNavigating = useRef(false);
+    const wasLoadingTracked = useRef(false);
 
     useEffect(() => {
         if (isNavigating && !wasNavigating.current) {
             wasNavigating.current = true;
-            beginLoading();
+            if (suppressNext) {
+                suppressNext = false;
+                wasLoadingTracked.current = false;
+            } else {
+                wasLoadingTracked.current = true;
+                beginLoading();
+            }
         } else if (!isNavigating && wasNavigating.current) {
             wasNavigating.current = false;
-            endLoading();
+            if (wasLoadingTracked.current) {
+                wasLoadingTracked.current = false;
+                endLoading();
+            }
         }
     }, [isNavigating]);
 

@@ -3,6 +3,7 @@ import { redirect, type LoaderFunctionArgs } from "react-router";
 
 // BuyBuyIn Shared Imports
 import type { PaymentMethodType, TransactionStatusType } from "@buybuyin/shared/prisma/enums";
+import type { TransactionSummaryQueryType } from "@buybuyin/shared/schema/transaction";
 
 // API Services
 import { apiJson, buildQueryString, ensureOk, extractQueryToObject, handleErrRedirect } from "./actionService";
@@ -36,6 +37,22 @@ export type TransactionEntry = {
 export type TransactionListResponse = {
     transactions: TransactionEntry[];
     pagination: { page: number; limit: number; total: number; totalPages: number };
+};
+
+export type TransactionSummaryResponse = {
+    totals: { transactions: number; totalSales: number; discounts: number; netSales: number };
+    groups: Array<{ label: string; transactions: number; totalSales: number; discounts: number; netSales: number }>;
+    dailyRows: Array<{ label: string; transactions: number; totalSales: number; discounts: number; netSales: number }>;
+    payments: Array<{ method: string; amount: number }>;
+};
+
+export const getCashierTransactionSummary = async (
+    query: TransactionSummaryQueryType
+): Promise<TransactionSummaryResponse> => {
+    const queryString = buildQueryString(query);
+    const response = await apiJson(`/transaction/summary${queryString ? `?${queryString}` : ""}`, { method: "GET" });
+    await ensureOk(response, "Failed to retrieve transaction summary");
+    return response.json();
 };
 
 // ----------------------------- LOADERS ---------------------------------------------------

@@ -1,4 +1,5 @@
 // General Imports
+import { useEffect } from "react";
 import { Outlet } from "react-router";
 
 // Components
@@ -11,9 +12,19 @@ import { Block, Campaign, LocalOffer, Paid, PriorityHigh, ShoppingCartCheckout, 
 
 // Hooks
 import { useGlobalContext } from "../shared/AccessValidator";
+import useNavigatePage from "../../hooks/useNavigatePage";
+import { ROUTES } from "../../routes/Routes";
+import { consumeCashierOpeningCountPending } from "../../utils/cashierShiftSession";
 
 export function Cashier_Dashboard() {
     const { user } = useGlobalContext();
+    const navigate = useNavigatePage();
+
+    useEffect(() => {
+        if (consumeCashierOpeningCountPending()) {
+            navigate(ROUTES.CASHIER.dashboardStartShift);
+        }
+    }, [navigate]);
 
     const cashierName = `${user?.firstName ?? ""}`;
     const syncTime = "67";
@@ -32,7 +43,7 @@ export function Cashier_Dashboard() {
 
     return (
         <Card className="w-full">
-            <Card.Body className="ui-stagger flex flex-col gap-6 py-6 px-10">
+            <Card.Body className="ui-stagger flex flex-col gap-6 py-6 px-10 bg-cream/20">
                 <div className="flex flex-row items-start justify-between gap-4">
                     <Text weight="bold" size="bigger">
                         Hey, {cashierName}!
@@ -43,7 +54,12 @@ export function Cashier_Dashboard() {
                 </div>
 
                 <div className="flex flex-row flex-wrap justify-center gap-6">
-                    <Card className="min-w-[220px] flex-1 bg-off-white p-[8px]" isGlass={false} dropShadow={false} interactive>
+                    <Card
+                        className="min-w-[220px] flex-1 bg-off-white p-[8px]"
+                        isGlass={false}
+                        dropShadow={false}
+                        interactive
+                    >
                         <Card.Body className="flex flex-col gap-4">
                             <Text weight="regular" size="medium" variant="crimson">
                                 Today's Total Sales
@@ -58,7 +74,12 @@ export function Cashier_Dashboard() {
                         </Card.Body>
                     </Card>
 
-                    <Card className="min-w-[220px] flex-1 bg-off-white p-[8px]" isGlass={false} dropShadow={false} interactive>
+                    <Card
+                        className="min-w-[220px] flex-1 bg-off-white p-[8px]"
+                        isGlass={false}
+                        dropShadow={false}
+                        interactive
+                    >
                         <Card.Body className="flex flex-col gap-4">
                             <Text weight="regular" size="medium" variant="crimson">
                                 Today's Transactions
@@ -73,7 +94,12 @@ export function Cashier_Dashboard() {
                         </Card.Body>
                     </Card>
 
-                    <Card className="min-w-[220px] flex-1 bg-off-white p-[8px]" isGlass={false} dropShadow={false} interactive>
+                    <Card
+                        className="min-w-[220px] flex-1 bg-off-white p-[8px]"
+                        isGlass={false}
+                        dropShadow={false}
+                        interactive
+                    >
                         <Card.Body className="flex flex-col gap-4">
                             <Text weight="regular" size="medium" variant="crimson">
                                 Products Sold
@@ -88,7 +114,12 @@ export function Cashier_Dashboard() {
                         </Card.Body>
                     </Card>
 
-                    <Card className="min-w-[220px] flex-1 bg-off-white p-[8px]" isGlass={false} dropShadow={false} interactive>
+                    <Card
+                        className="min-w-[220px] flex-1 bg-off-white p-[8px]"
+                        isGlass={false}
+                        dropShadow={false}
+                        interactive
+                    >
                         <Card.Body className="flex flex-col gap-4">
                             <Text weight="regular" size="medium" variant="crimson">
                                 Refunds & Voids

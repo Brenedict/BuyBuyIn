@@ -47,6 +47,7 @@ import { jwtAccessAuth } from "../middlewares/passport.middleware";
 // Services
 import RegistrationService from "../service/registration.service";
 import EmailService from "../service/email.service";
+import SubscriptionService from "../service/subscription.service";
 
 // Util
 import HashUtil from "../utils/hash.util";
@@ -141,6 +142,9 @@ export default {
                 return res.status(400).json({ message: "HQ admin is not attached to a business." });
             }
 
+            // The HQ Admin's business must hold an active subscription with branch capacity.
+            await SubscriptionService.enforceBranchLimit(businessId);
+
             // Payload from the request + the HQ Admin's business assignment
             const branchDataPayload: BranchEntityRegistrationSchemaType & { businessId: number } = {
                 ...(req.body as BranchEntityRegistrationSchemaType),
@@ -167,6 +171,11 @@ export default {
 
             if (isRegistered) {
                 return res.status(400).json({ message: "Email already registered" });
+            }
+
+            // The target business must hold an active subscription with HQ ADMIN account capacity.
+            if (accountDataPayload.businessId) {
+                await SubscriptionService.enforceAccountLimit(accountDataPayload.businessId, RoleType.HQADMIN);
             }
 
             // Result of the service response
@@ -230,6 +239,9 @@ export default {
                 return res.status(400).json({ message: "Branch is required" });
             }
 
+            // The HQ Admin's business must hold an active subscription with BRANCH MANAGER capacity.
+            await SubscriptionService.enforceAccountLimit(requestor.businessId, RoleType.BRANCHMANAGER);
+
             // Result of the service response
             const user = await RegistrationService.createNewAccount(enforcedPayload, RoleType.BRANCHMANAGER);
 
@@ -287,6 +299,9 @@ export default {
             } else {
                 enforcedPayload.branchId = null;
             }
+
+            // The branch manager's business must hold an active subscription with CASHIER capacity.
+            await SubscriptionService.enforceAccountLimit(requestor.businessId, RoleType.CASHIER);
 
             const user = await RegistrationService.createNewAccount(enforcedPayload, RoleType.CASHIER);
             if (!!user) {

@@ -17,6 +17,7 @@ import branchInventoryRoutes from "./routes/branchInventory.route";
 import transactionRoutes from "./routes/transaction.route";
 import branchWideOfferRoutes from "./routes/branchWideOffer.route";
 import dashboardRoutes from "./routes/dashboard.route";
+import subscriptionRoutes from "./routes/subscription.route";
 
 // Middlewares
 import errorMiddleware from "./middlewares/error.middleware";
@@ -73,6 +74,7 @@ app.use("/api/v1/branch-inventory", branchInventoryRoutes);
 app.use("/api/v1/transaction", transactionRoutes);
 app.use("/api/v1/branch-wide-offers", branchWideOfferRoutes);
 app.use("/api/v1/dashboard", dashboardRoutes);
+app.use("/api/v1/subscription", subscriptionRoutes);
 
 app.use(errorMiddleware.notFoundError);
 app.use(errorMiddleware.internalError);

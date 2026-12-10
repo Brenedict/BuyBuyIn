@@ -104,7 +104,7 @@ export const ROUTES = {
             subscriptions: `${base}/subscriptions`,
             subscriptionsAdd: `${base}/subscriptions/add`,
             subscriptionsEdit: (id: string) => `${base}/subscriptions/${id}/edit`,
-            subscriptionsDelete: (id: string) => `${base}/subscriptions/${id}/delete`,
+            subscriptionsManage: (id: string) => `${base}/subscriptions/${id}/manage`,
             subscriberAccounts: `${base}/subscriber-accounts`,
             subscriberAccountsAdd: `${base}/subscriber-accounts/add`,
             subscriberAccountsEdit: (id: string) => `${base}/subscriber-accounts/${id}/edit`,

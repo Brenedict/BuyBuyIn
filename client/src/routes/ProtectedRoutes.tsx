@@ -83,6 +83,20 @@ import {
     updateSubscriber,
 } from "../api/registrationService";
 
+import {
+    createPlan,
+    deletePlan,
+    getBusinessSubscription,
+    getPlan,
+    getPlansPage,
+    getSubscriptionAddPage,
+    getSubscriptionBusinesses,
+    renewBusiness,
+    setBusinessSubscriptionStatus,
+    subscribeBusiness,
+    updatePlan,
+} from "../api/subscriptionService";
+
 // Global Pages and Popups
 import { globalPopups } from "./GlobalPopupRoutes";
 
@@ -152,7 +166,7 @@ import SuperAdmin_Businesses from "../pages/super-admin/SuperAdmin.Businesses";
 import SuperAdmin_Subscriptions from "../pages/super-admin/SuperAdmin.Subscriptions";
 import SuperAdmin_SubscriberAccounts from "../pages/super-admin/SuperAdmin.SubscriberAccounts";
 
-import { DeleteSubscriptionPopup, SubscriptionFormPopup } from "../components/popups/super-admin/SubscriptionsPopups";
+import { ManageSubscriptionPopup, SubscriptionFormPopup } from "../components/popups/super-admin/SubscriptionsPopups";
 import { BusinessFormPopup, BusinessDeletePopup } from "../components/popups/super-admin/BusinessesPopups";
 import { PlansAddEditPopup, PlansDeletePopup } from "../components/popups/super-admin/PlansPopups";
 import {
@@ -556,18 +570,24 @@ export const protectedRoutes: RouteObject[] = [
                             {
                                 path: ROUTES.SUPER_ADMIN.plans,
                                 element: <SuperAdmin_Plans />,
+                                loader: getPlansPage,
                                 children: [
                                     {
                                         path: "add",
                                         element: <PlansAddEditPopup mode="add" />,
+                                        action: createPlan,
                                     },
                                     {
                                         path: ":id/edit",
                                         element: <PlansAddEditPopup mode="edit" />,
+                                        loader: getPlan,
+                                        action: updatePlan,
                                     },
                                     {
                                         path: ":id/delete",
                                         element: <PlansDeletePopup />,
+                                        loader: getPlan,
+                                        action: deletePlan,
                                     },
                                     ...globalPopups,
                                 ],
@@ -600,18 +620,25 @@ export const protectedRoutes: RouteObject[] = [
                             {
                                 path: ROUTES.SUPER_ADMIN.subscriptions,
                                 element: <SuperAdmin_Subscriptions />,
+                                loader: getSubscriptionBusinesses,
                                 children: [
                                     {
                                         path: "add",
                                         element: <SubscriptionFormPopup mode="add" />,
+                                        loader: getSubscriptionAddPage,
+                                        action: subscribeBusiness,
                                     },
                                     {
                                         path: ":id/edit",
                                         element: <SubscriptionFormPopup mode="edit" />,
+                                        loader: getBusinessSubscription,
+                                        action: renewBusiness,
                                     },
                                     {
-                                        path: ":id/delete",
-                                        element: <DeleteSubscriptionPopup />,
+                                        path: ":id/manage",
+                                        element: <ManageSubscriptionPopup />,
+                                        loader: getBusinessSubscription,
+                                        action: setBusinessSubscriptionStatus,
                                     },
                                     ...globalPopups,
                                 ],

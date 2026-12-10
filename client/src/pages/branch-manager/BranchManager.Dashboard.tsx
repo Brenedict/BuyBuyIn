@@ -167,42 +167,30 @@ export function BranchManager_Dashboard() {
                                 <Table.Header text="Payment Method" />
                                 <Table.Header text="Action" />
                             </Table.Row>
-                            {data.recentTransactions.length === 0 ? (
-                                <Table.Row>
-                                    <Table.Data text="No transactions yet." />
-                                    <Table.Data text="" />
-                                    <Table.Data text="" />
-                                    <Table.Data text="" />
-                                    <Table.Data text="" />
-                                    <Table.Data text="" />
-                                    <Table.Data text="" />
-                                </Table.Row>
-                            ) : (
-                                data.recentTransactions.map((transaction) => (
-                                    <Table.Row key={transaction.id}>
-                                        <Table.Data text={transaction.transactionCode} wrapWords />
-                                        <Table.Data text={transaction.cashierName} wrapWords />
-                                        <Table.Data text={NumberFormat(transaction.quantity)} />
-                                        <Table.Data text={NumberFormat(transaction.totalPrice, "₱")} />
-                                        <Table.Data text={formatShortDate(new Date(transaction.dateofTransaction))} />
-                                        <Table.Data text={transaction.paymentMethod} />
+                            {data.recentTransactions.map((transaction) => (
+                                <Table.Row key={transaction.id}>
+                                    <Table.Data text={transaction.transactionCode} wrapWords />
+                                    <Table.Data text={transaction.cashierName} wrapWords />
+                                    <Table.Data text={NumberFormat(transaction.quantity)} />
+                                    <Table.Data text={NumberFormat(transaction.totalPrice, "₱")} />
+                                    <Table.Data text={formatShortDate(new Date(transaction.dateofTransaction))} />
+                                    <Table.Data text={transaction.paymentMethod} />
 
-                                        <Table.Data>
-                                            <ActionButtons
-                                                id={transaction.id}
-                                                actions={[
-                                                    {
-                                                        text: "View",
-                                                        variant: "secondary",
-                                                        leftIcon: VisibilityOutlinedIcon,
-                                                        handleClick: handleView,
-                                                    },
-                                                ]}
-                                            />
-                                        </Table.Data>
-                                    </Table.Row>
-                                ))
-                            )}
+                                    <Table.Data>
+                                        <ActionButtons
+                                            id={transaction.id}
+                                            actions={[
+                                                {
+                                                    text: "View",
+                                                    variant: "secondary",
+                                                    leftIcon: VisibilityOutlinedIcon,
+                                                    handleClick: handleView,
+                                                },
+                                            ]}
+                                        />
+                                    </Table.Data>
+                                </Table.Row>
+                            ))}
                         </Table>
                     </Card.Body>
                 </Card>
@@ -237,23 +225,14 @@ export function BranchManager_Dashboard() {
                                 <Table.Header text="Role Name" />
                                 <Table.Header text="Total Sales" />
                             </Table.Row>
-                            {data.activeEmployees.length === 0 ? (
-                                <Table.Row>
-                                    <Table.Data text="No active employees." />
-                                    <Table.Data text="" />
-                                    <Table.Data text="" />
-                                    <Table.Data text="" />
+                            {data.activeEmployees.map((employee) => (
+                                <Table.Row key={employee.id}>
+                                    <Table.Data text={String(employee.id)} />
+                                    <Table.Data text={employee.name} />
+                                    <Table.Data text={employee.roleName} />
+                                    <Table.Data text={NumberFormat(employee.totalSales, "₱")} />
                                 </Table.Row>
-                            ) : (
-                                data.activeEmployees.map((employee) => (
-                                    <Table.Row key={employee.id}>
-                                        <Table.Data text={String(employee.id)} />
-                                        <Table.Data text={employee.name} />
-                                        <Table.Data text={employee.roleName} />
-                                        <Table.Data text={NumberFormat(employee.totalSales, "₱")} />
-                                    </Table.Row>
-                                ))
-                            )}
+                            ))}
                         </Table>
                     </Card.Body>
                 </Card>

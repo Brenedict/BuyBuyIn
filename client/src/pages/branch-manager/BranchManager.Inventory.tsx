@@ -81,11 +81,11 @@ function ItemRowActions({ id }: { id: string }) {
     const navigate = useNavigatePage();
 
     return (
-        <div className="flex items-center gap-2 justify-center">
+        <div className="flex items-center justify-center gap-2">
             <Button
                 size="small"
-                variant="secondary"
-                className="border-0! shadow!"
+                variant="grey"
+                className="min-w-[5.25rem] shadow-sm"
                 leftIcon={AddShoppingCartOutlinedIcon}
                 onClick={() => navigate(ROUTES.BRANCH_MANAGER.inventoryItemRestock(String(id)), true)}
             >
@@ -94,7 +94,7 @@ function ItemRowActions({ id }: { id: string }) {
             <Button
                 size="small"
                 variant="main"
-                className="border-0! shadow!"
+                className="min-w-[5.25rem] shadow-sm"
                 leftIcon={DeleteForeverOutlinedIcon}
                 onClick={() => navigate(ROUTES.BRANCH_MANAGER.inventoryItemDelete(String(id)), true)}
             >
@@ -159,7 +159,7 @@ export function BranchManager_Inventory() {
                             Inventory Tracking
                         </Text>
                         <Text variant="brown" size="big" weight="light" className="leading-snug">
-                            Monitor stock and stay ahead of restocking
+                            Monitor stock and stay ahead of restocking.
                         </Text>
                     </div>
 
@@ -204,7 +204,7 @@ export function BranchManager_Inventory() {
                         </Text>
                     </Card.Header>
                     <Card.Body removePadding>
-                        <div className="px-4 py-3 border-b border-brown/20">
+                        <div className="border-b border-brown/15 px-6 py-4">
                             <Form onChange={handleChange}>
                                 <SearchInput
                                     name="outOfStockSearch"
@@ -229,12 +229,12 @@ export function BranchManager_Inventory() {
                             pageKey="out_of_stock_page"
                         >
                             <Table.Row borderedBottom>
-                                <Table.Header text="Item" size="big" />
-                                <Table.Header text="Category" size="big" />
-                                <Table.Header text="Reorder Threshold" size="big" />
-                                <Table.Header text="Unit Price" size="big" />
-                                <Table.Header text="Supplier" size="big" />
-                                <Table.Header text="Actions" size="big" />
+                                <Table.Header text="Item" />
+                                <Table.Header text="Category" />
+                                <Table.Header text="Reorder Threshold" />
+                                <Table.Header text="Unit Price" />
+                                <Table.Header text="Supplier" />
+                                <Table.Header text="Actions" />
                             </Table.Row>
                             {outOfStock.map(renderOutOfStockRow)}
                         </Table>
@@ -249,7 +249,7 @@ export function BranchManager_Inventory() {
                         </Text>
                     </Card.Header>
                     <Card.Body removePadding>
-                        <div className="px-4 py-3 border-b border-brown/20">
+                        <div className="border-b border-brown/15 px-6 py-4">
                             <Form onChange={handleChange}>
                                 <SearchInput
                                     name="stockSearch"
@@ -274,13 +274,13 @@ export function BranchManager_Inventory() {
                             pageKey="current_stock_page"
                         >
                             <Table.Row borderedBottom>
-                                <Table.Header text="Item" size="big" />
-                                <Table.Header text="Category" size="big" />
-                                <Table.Header text="Stock Level" size="big" />
-                                <Table.Header text="Reorder Threshold" size="big" />
-                                <Table.Header text="Unit Price" size="big" />
-                                <Table.Header text="Supplier" size="big" />
-                                <Table.Header text="Actions" size="big" />
+                                <Table.Header text="Item" />
+                                <Table.Header text="Category" />
+                                <Table.Header text="Stock Level" />
+                                <Table.Header text="Reorder Threshold" />
+                                <Table.Header text="Unit Price" />
+                                <Table.Header text="Supplier" />
+                                <Table.Header text="Actions" />
                             </Table.Row>
                             {currentStock.map((item) => (
                                 <Table.Row key={item.id}>

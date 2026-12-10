@@ -174,7 +174,11 @@ function OffersListSection({ list }: { list: BranchWideOfferListResponse }) {
             </Form>
             <section className="flex flex-col gap-6 pr-3 *:shrink-0">
                 {list.items.length === 0 ? (
-                    <Text variant="slate-light">No offers found. Create one using the configuration form.</Text>
+                    <div className="rounded-xl border border-dashed border-brown/20 bg-cream/40 px-4 py-8 text-center">
+                        <Text variant="slate-light" size="normal" weight="medium">
+                            No offers found. Create one using the configuration form.
+                        </Text>
+                    </div>
                 ) : (
                     list.items.map((offer) => <OfferCard key={offer.id} offer={offer} />)
                 )}

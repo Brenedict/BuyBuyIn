@@ -478,7 +478,7 @@ export function Cashier_PointOfSale() {
                                     {cart.map((line) => (
                                         <Table.Row key={line.product.id}>
                                             <Table.Data>
-                                                <div className="flex flex-row justify-center gap-[10%] items-center">
+                                                <div className="flex flex-row items-center justify-center gap-[10%]">
                                                     {/*TODO: Change the quantity buttons and add yung basta pwede maedit yung number yeah*/}
                                                     <Button
                                                         size="smallest"
@@ -532,15 +532,6 @@ export function Cashier_PointOfSale() {
                                             />
                                         </Table.Row>
                                     ))}
-                                    {!cart.length && (
-                                        <Table.Row>
-                                            <Table.Data colSpan={5}>
-                                                <Text align="center" variant="brown">
-                                                    Search and select a product to start a sale.
-                                                </Text>
-                                            </Table.Data>
-                                        </Table.Row>
-                                    )}
                                 </Table>
                             </div>
 

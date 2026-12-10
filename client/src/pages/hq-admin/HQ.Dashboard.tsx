@@ -156,7 +156,7 @@ export function HQ_Dashboard() {
                 </div>
 
                 <Card isGlass={false}>
-                    <Card.Body>
+                    <Card.Body className="border-b border-brown/20 px-6 py-4">
                         <Text variant="crimson" size="bigger" weight="extraBold">
                             Branches
                         </Text>
@@ -228,28 +228,16 @@ export function HQ_Dashboard() {
                                 <Table.Header text="No. of Employees" />
                                 <Table.Header text="Total Sales" />
                             </Table.Row>
-                            {filteredBranches.length === 0 ? (
-                                <Table.Row>
-                                    <Table.Data text="No branches found." />
-                                    <Table.Data text="" />
-                                    <Table.Data text="" />
-                                    <Table.Data text="" />
+                            {filteredBranches.map((branch) => (
+                                <Table.Row key={branch.id}>
+                                    <Table.Data text={`BR-${branch.id}`} />
+                                    <Table.Data>
+                                        <PrimarySecondaryText primary={branch.branchName} secondary={branch.location} />
+                                    </Table.Data>
+                                    <Table.Data text={String(branch.employees)} />
+                                    <Table.Data text={NumberFormat(branch.totalSales, "₱")} />
                                 </Table.Row>
-                            ) : (
-                                filteredBranches.map((branch) => (
-                                    <Table.Row key={branch.id}>
-                                        <Table.Data text={`BR-${branch.id}`} />
-                                        <Table.Data>
-                                            <PrimarySecondaryText
-                                                primary={branch.branchName}
-                                                secondary={branch.location}
-                                            />
-                                        </Table.Data>
-                                        <Table.Data text={String(branch.employees)} />
-                                        <Table.Data text={NumberFormat(branch.totalSales, "₱")} />
-                                    </Table.Row>
-                                ))
-                            )}
+                            ))}
                         </Table>
                     </Card.Body>
                 </Card>

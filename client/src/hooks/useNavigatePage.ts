@@ -4,7 +4,7 @@ function useNavigatePage() {
     const navigate = useNavigate();
     const location = useLocation();
 
-    return (route?: string, keepQuery = false) => {
+    return (route?: string, keepQuery = true) => {
         // If called without parameters, safely go up one level (e.g. close the modal)
         if (route === undefined) {
             // ".." goes up one segment. We append location.search to keep queries.

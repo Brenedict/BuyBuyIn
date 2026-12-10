@@ -40,7 +40,7 @@ interface StatCardProps {
 
 export default function HQ_SubscriptionDetails() {
     return (
-        <Card isGlass={true} dropShadow={true} className="w-full">
+        <Card className="w-full">
             <Card.Body className="ui-stagger flex flex-col gap-6 py-6 px-10">
                 <PageHeader
                     headerText="Subscription Details"
@@ -48,7 +48,7 @@ export default function HQ_SubscriptionDetails() {
                 />
                 <CurrentPlanSection />
 
-                <div className="flex items-start gap-6">
+                <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
                     <BranchSubscriptionSection />
                     <BranchStatsSection />
                 </div>
@@ -120,28 +120,28 @@ function BranchSubscriptionSection() {
     );
 
     return (
-        <Card isGlass={false} dropShadow={false} className="w-[70%]">
+        <Card isGlass={false} className="min-w-0 flex-1">
             <Card.Header
                 toggleRightButton
                 rightButton={
-                    <Button size="medium" variant="main" leftIcon={AddIcon} className="border-none shadow-none">
+                    <Button size="medium" variant="main" leftIcon={AddIcon}>
                         Add Branch
                     </Button>
                 }
                 bordered
             >
                 <Text weight="bold" size="big" variant="crimson">
-                    Branch Subscription
+                    Branch Subscriptions
                 </Text>
             </Card.Header>
 
-            <Card.Body className="py-6 px-4">
+            <Card.Body className="px-6 py-5">
                 <Form onChange={handleChange}>
                     <TableFilterBar
                         isComplex={false}
                         searchName="search"
                         searchDefaultValue={values.search}
-                        searchPlaceholder="Search Branch Name"
+                        searchPlaceholder="Search branch name"
                     />
                 </Form>
             </Card.Body>
@@ -209,19 +209,17 @@ function BranchStatsSection() {
     const inactiveBranches = totalBranches - activeBranches;
 
     return (
-        <div className="flex w-[30%] flex-col gap-4">
+        <div className="flex w-full flex-col gap-4 xl:w-[22rem] xl:shrink-0">
             <StatCard
                 icon={StorefrontIcon}
                 badgeIcon={CheckCircleIcon}
                 badgeVariant="active"
                 count={activeBranches}
                 label="Active Branches"
-                //caption="+3 this month"
             />
 
             <StatCard
                 icon={StorefrontIcon}
-                //badgeIcon={CancelIcon}
                 badgeVariant="inactive"
                 count={inactiveBranches}
                 label="Inactive Branches"

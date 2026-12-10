@@ -3,7 +3,6 @@ import { Outlet, useLoaderData } from "react-router";
 
 // Components
 import { Card } from "../../components/Card";
-import { Text } from "../../components/Text";
 import { Button } from "../../components/Button";
 import { PageHeader } from "../../components/PageHeader";
 import Table from "../../components/Table";
@@ -53,22 +52,14 @@ export function SuperAdmin_Subscriptions() {
     return (
         <Card className="w-full">
             <Card.Body className="flex flex-col gap-6 py-6 px-10">
-                <PageHeader headerText="Subscriptions" descriptionText="Manage business subscription assignments." />
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                    <PageHeader headerText="Subscriptions" descriptionText="Manage business subscription assignments." />
+                    <Button size="medium" variant="main" onClick={handleAdd} leftIcon={AddIcon}>
+                        Add Business Subscription
+                    </Button>
+                </div>
 
                 <Card isGlass={false}>
-                    <Card.Header
-                        toggleRightButton
-                        rightButton={
-                            <Button size="medium" variant="main" onClick={handleAdd} leftIcon={AddIcon}>
-                                Add Business Subscription
-                            </Button>
-                        }
-                        bordered
-                    >
-                        <Text size="bigger" weight="extraBold" variant="crimson">
-                            Subscriptions
-                        </Text>
-                    </Card.Header>
                     <Card.Body removePadding bordered={false}>
                         <Table
                             bordered={false}

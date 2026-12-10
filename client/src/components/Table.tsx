@@ -19,9 +19,7 @@ interface RowProps {
 
 function Row({ children, borderedBottom = false, bgVariant = "off-white" }: RowProps) {
     return (
-        <tr
-            className={`border-brown ${ColorClasses[bgVariant].bg} ${borderedBottom ? "border-b " : ""} transition-colors duration-150 hover:bg-cream/70`}
-        >
+        <tr className={`border-brown ${ColorClasses[bgVariant].bg} ${borderedBottom ? "border-b " : ""}`}>
             {children}
         </tr>
     );
@@ -60,7 +58,7 @@ function Header({
     return (
         <th
             {...props}
-            className={`${wrapWords ? "wrap-anywhere" : ""} ${style} ${isPadded ? "px-6 py-3.5" : "px-2 py-3"} ${ColorClasses[bgVariant].bg} tracking-[0.01em] ${props.className ?? ""} `}
+            className={`${wrapWords ? "wrap-anywhere" : ""} ${style} ${isPadded ? "px-6 py-3.5" : "px-2 py-3"} ${ColorClasses[bgVariant].bg} border-b-2 border-brown/60 tracking-[0.01em] ${props.className ?? ""} `}
         >
             <Text size={size} weight={weight} align="center" variant={textVariant}>
                 {text}
@@ -195,9 +193,7 @@ function Table({
         const lastIndex = Math.min(end, rows.length);
         paginatedRows = rows.slice(start, end);
 
-        paginationText = `Showing ${
-            paginatedRows.length > 0 ? `${start + 1} to ${lastIndex}` : "0"
-        } out of ${rows.length}`;
+        paginationText = rows.length > 0 ? `Showing ${start + 1} to ${lastIndex} out of ${rows.length}` : "";
     }
 
     return (
@@ -213,9 +209,11 @@ function Table({
              */}
             <div className="min-h-0 flex-1 overflow-x-auto overflow-y-auto overscroll-none">
                 <table className="w-full min-w-[640px] table-auto">
-                    <thead className="[&_th]:sticky [&_th]:top-0 [&_th]:z-10">{header}</thead>
+                    <thead className="border-b-2 border-brown/60 [&_th]:sticky [&_th]:top-0 [&_th]:z-10">{header}</thead>
 
-                    <tbody className={`${footerChildren.length > 0 ? "" : "[&_tr:last-child]:border-b-0!"}`}>
+                    <tbody
+                        className={`[&_tr]:transition-colors [&_tr]:duration-150 [&_tr:hover]:bg-cream/70 ${footerChildren.length > 0 ? "" : "[&_tr:last-child]:border-b-0!"}`}
+                    >
                         {rows.length > 0 ? (paginatedRows ?? rows) : <EmptyData bgVariant={emptyDataBgVariant} />}
                     </tbody>
 

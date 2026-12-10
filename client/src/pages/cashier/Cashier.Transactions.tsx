@@ -190,6 +190,12 @@ export function Cashier_Transactions() {
                             bordered={false}
                             pagination={{
                                 maxItems: 6,
+                                bgVariant: "cream-muted",
+                                borderVariant: "brown",
+                                borderedTop: true,
+                                textSize: "description",
+                                textVariant: "crimson",
+                                textWeight: "medium",
                             }}
                         >
                             <Table.Row borderedBottom>

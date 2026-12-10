@@ -4,6 +4,7 @@ import { Card } from "../../components/Card";
 import { Text } from "../../components/Text";
 import { Button } from "../../components/Button";
 import Table from "../../components/Table";
+import { PageHeader } from "../../components/PageHeader";
 import { EditDeleteButtons, PrimarySecondaryText } from "../../components/partials/TablePartials";
 import { useFormSearchParams } from "../../hooks/useFormSearchParams";
 import useNavigatePage from "../../hooks/useNavigatePage";
@@ -107,15 +108,10 @@ export function HQ_Catalogue() {
     return (
         <Card className="w-full">
             <Card.Body className="ui-stagger flex flex-col gap-8 py-6 px-10">
-                {/* Header */}
-                <div>
-                    <Text variant="crimson" size="large" weight="extraBold">
-                        CATALOGUE
-                    </Text>
-                    <Text variant="brown" size="normal" weight="light">
-                        Define the products your branches can sell
-                    </Text>
-                </div>
+                <PageHeader
+                    headerText="Catalogue"
+                    descriptionText="Define the products your branches can sell."
+                />
 
                 {/* TABLE FILTER */}
                 <Form onChange={handleChange}>
@@ -183,11 +179,11 @@ export function HQ_Catalogue() {
                             pageKey="catalogue_page"
                         >
                             <Table.Row borderedBottom>
-                                <Table.Header text="Product" size="big" />
-                                <Table.Header text="Base Price" size="big" />
-                                <Table.Header text="Shelf Price" size="big" />
-                                <Table.Header text="Supplier" size="big" />
-                                <Table.Header text="Actions" size="big" />
+                                <Table.Header text="Product" />
+                                <Table.Header text="Base Price" />
+                                <Table.Header text="Shelf Price" />
+                                <Table.Header text="Supplier" />
+                                <Table.Header text="Actions" />
                             </Table.Row>
                             {products.map(renderCatalogueRow)}
                         </Table>
@@ -198,7 +194,11 @@ export function HQ_Catalogue() {
                 <Card isGlass={false}>
                     <Card.Header
                         toggleRightButton
-                        rightButton={<Button leftIcon={AddIcon} onClick={handleAddSupplier} size="medium" />}
+                        rightButton={
+                            <Button leftIcon={AddIcon} onClick={handleAddSupplier} size="medium">
+                                Add Supplier
+                            </Button>
+                        }
                         bordered
                     >
                         <Text variant="crimson" size="bigger" weight="extraBold">
@@ -222,11 +222,11 @@ export function HQ_Catalogue() {
                             pageKey="suppliers_page"
                         >
                             <Table.Row borderedBottom>
-                                <Table.Header text="Supplier" size="big" />
-                                <Table.Header text="Contact Person" size="big" />
-                                <Table.Header text="Contact Information" size="big" />
-                                <Table.Header text="Address" size="big" />
-                                <Table.Header text="Actions" size="big" />
+                                <Table.Header text="Supplier" />
+                                <Table.Header text="Contact Person" />
+                                <Table.Header text="Contact Information" />
+                                <Table.Header text="Address" />
+                                <Table.Header text="Actions" />
                             </Table.Row>
                             {suppliers.map((supplier) => (
                                 <Table.Row key={supplier.id}>
@@ -256,7 +256,11 @@ export function HQ_Catalogue() {
                 <Card isGlass={false}>
                     <Card.Header
                         toggleRightButton
-                        rightButton={<Button leftIcon={AddIcon} onClick={handleAddCategory} size="medium" />}
+                        rightButton={
+                            <Button leftIcon={AddIcon} onClick={handleAddCategory} size="medium">
+                                Add Category
+                            </Button>
+                        }
                         bordered
                     >
                         <Text variant="crimson" size="bigger" weight="extraBold">
@@ -280,9 +284,9 @@ export function HQ_Catalogue() {
                             pageKey="categories_page"
                         >
                             <Table.Row borderedBottom>
-                                <Table.Header text="Category" size="big" />
-                                <Table.Header text="Products" size="big" />
-                                <Table.Header text="Actions" size="big" />
+                                <Table.Header text="Category" />
+                                <Table.Header text="Products" />
+                                <Table.Header text="Actions" />
                             </Table.Row>
                             {categories.map((category) => (
                                 <Table.Row key={category.id}>

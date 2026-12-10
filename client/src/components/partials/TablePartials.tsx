@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { ColorVariant, MaterialIcon } from "../../types/common";
+import { ColorClasses, type ColorVariant, type MaterialIcon } from "../../types/common";
 import { Button, type ButtonColorVariant } from "../Button";
 import Icon from "../Icon";
 import Table from "../Table";
@@ -31,20 +31,18 @@ export interface MenuActions extends ButtonActions {
 
 export function EmptyData({ bgVariant }: { bgVariant: ColorVariant }) {
     return (
-        <Table.Row bgVariant={bgVariant}>
-            <Table.Data colSpan={9999} className="px-0">
-                <div className="flex items-center justify-center py-8">
-                    <div className="p-2 bg-crimson rounded-2xl flex justify-center items-center">
-                        <Text
-                            variant="cream"
-                            svg={{ icon: DangerousIcon, size: "medium", gap: "big", position: "left" }}
-                        >
-                            No data to show here!
+        <tr className={`${ColorClasses[bgVariant].bg} hover:!bg-transparent`}>
+            <Table.Data colSpan={9999} isPadded={false} className="px-6 py-12 text-center">
+                <div className="flex min-h-[14rem] w-full items-center justify-center">
+                    <div className="flex items-center gap-3 rounded-xl border border-brown/10 bg-cream/50 px-5 py-3">
+                        <Icon icon={DangerousIcon} size="medium" variant="slate-light" />
+                        <Text variant="slate-light" size="normal" weight="medium">
+                            No data to show here
                         </Text>
                     </div>
                 </div>
             </Table.Data>
-        </Table.Row>
+        </tr>
     );
 }
 
@@ -60,7 +58,7 @@ export function ActionButtons({
     const buttonSizeClass = size === "default" ? "small" : "smallest";
 
     return (
-        <div className="flex items-center gap-2 justify-center">
+        <div className="flex items-center justify-center gap-2">
             {actions.map((action, index) => (
                 <Button
                     leftIcon={action.leftIcon}
@@ -69,7 +67,7 @@ export function ActionButtons({
                     onClick={action.handleClick(id)}
                     key={index}
                     size={buttonSizeClass}
-                    className={`border-0! shadow!`}
+                    className="min-w-[5.25rem] shadow-sm"
                 >
                     {action.text}
                 </Button>

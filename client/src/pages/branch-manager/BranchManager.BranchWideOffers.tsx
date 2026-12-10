@@ -250,21 +250,25 @@ export function BranchManager_BranchWideOffers() {
                 <Card isGlass={false} dropShadow={true} className="mt-4 flex flex-col">
                     <Card.Header
                         bordered={false}
-                        className="flex flex-row flex-wrap items-center justify-between gap-4 px-8 pt-16"
+                        className="flex flex-row flex-wrap items-center justify-between gap-4 px-8 pt-6"
                     >
-                        <Text weight="extraBold" size="bigger" variant="crimson" className="uppercase text-3xl">
-                            OFFERS
+                        <Text weight="extraBold" size="bigger" variant="crimson">
+                            Offers
                         </Text>
                     </Card.Header>
 
-                    <Card.Body className="px-8 pb-4">
-                        <div className="border border-gray-400 rounded-3xl p-6">
+                    <Card.Body className="px-8 pb-6">
+                        <div className="rounded-2xl border border-brown/15 bg-cream/20 p-6">
                             {filteredOffers.length === 0 ? (
-                                <Text variant="slate-light">
-                                    {normalizedQuery ? `No offers match "${values.search}"` : "No offers found."}
-                                </Text>
+                                <div className="flex items-center justify-center rounded-xl border border-dashed border-brown/20 bg-off-white/60 px-6 py-10">
+                                    <Text variant="slate-light" size="normal" weight="medium">
+                                        {normalizedQuery
+                                            ? `No offers match "${values.search}".`
+                                            : "No offers found."}
+                                    </Text>
+                                </div>
                             ) : (
-                                <div className="grid grid-cols-2 xl:grid-cols-4 gap-6">
+                                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
                                     {filteredOffers.map((offer) => (
                                         <OfferCard key={offer.id} offer={offer} />
                                     ))}

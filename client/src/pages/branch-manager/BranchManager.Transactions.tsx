@@ -84,10 +84,10 @@ function StatCardsSection({ transactions }: StatCardsProps) {
         isCurrency?: boolean;
         icon: any;
     }) => (
-        <Card isGlass={false} className="flex-1 min-w-[230px]">
-            <Card.Body className="py-4 flex items-center justify-between">
-                <div className="flex flex-col gap-2">
-                    <div className="flex items-center justify-between w-full">
+        <Card isGlass={false} className="min-w-0">
+            <Card.Body className="flex items-center justify-between py-4">
+                <div className="flex w-full flex-col gap-2">
+                    <div className="flex w-full items-center justify-between gap-3">
                         <Text size="description" variant="slate-medium" weight="bold" className="uppercase">
                             {title}
                         </Text>
@@ -123,7 +123,7 @@ function StatCardsSection({ transactions }: StatCardsProps) {
     );
 
     return (
-        <div className="flex flex-wrap gap-4 w-full">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard title="Total Revenue" value={revenue} isCurrency icon={PaymentsOutlinedIcon} />
             <StatCard title="Average Order Value" value={avgOrderValue} isCurrency icon={PointOfSaleOutlinedIcon} />
             <StatCard title="Total Orders" value={totalOrders} icon={ShoppingCartOutlinedIcon} />
@@ -236,8 +236,20 @@ function TransactionListSection({ transactions, onView }: TransactionListProps) 
                 </Text>
             </Card.Body>
 
-            <Card.Body className="flex flex-col gap-4" removePadding bordered={false}>
-                <Table pagination={{ maxItems: 3 }} rounded={false} bordered={false}>
+            <Card.Body removePadding bordered={false}>
+                <Table
+                    pagination={{
+                        maxItems: 5,
+                        bgVariant: "cream-muted",
+                        borderVariant: "brown",
+                        borderedTop: true,
+                        textSize: "description",
+                        textVariant: "crimson",
+                        textWeight: "medium",
+                    }}
+                    rounded={false}
+                    bordered={false}
+                >
                     <Table.Row borderedBottom>
                         <Table.Header text="Transaction ID" />
                         <Table.Header text="Cashier Name" />
@@ -251,12 +263,12 @@ function TransactionListSection({ transactions, onView }: TransactionListProps) 
                     {transactions.map((txn) => (
                         <Table.Row key={txn.id} borderedBottom>
                             <Table.Data>
-                                <div className="w-[160px] break-all mx-auto text-center font-medium text-brown leading-tight">
+                                <div className="mx-auto w-[160px] break-all text-center font-medium leading-tight text-brown">
                                     {txn.id}
                                 </div>
                             </Table.Data>
                             <Table.Data>
-                                <div className="w-[160px] break-all mx-auto text-center font-medium text-brown leading-tight">
+                                <div className="mx-auto w-[160px] break-all text-center font-medium leading-tight text-brown">
                                     {txn.cashier}
                                 </div>
                             </Table.Data>
@@ -269,7 +281,7 @@ function TransactionListSection({ transactions, onView }: TransactionListProps) 
                                     <Button
                                         variant="secondary"
                                         size="small"
-                                        className="border-0! shadow!"
+                                        className="min-w-[5.25rem] shadow-sm"
                                         onClick={() => onView(txn.id)}
                                         leftIcon={VisibilityOutlinedIcon}
                                     >

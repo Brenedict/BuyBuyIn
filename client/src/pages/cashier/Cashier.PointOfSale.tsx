@@ -131,9 +131,20 @@ export function Cashier_PointOfSale() {
     const [checkoutError, setCheckoutError] = useState("");
     const [lastTransactionId, setLastTransactionId] = useState<number | null>(null);
 
-    const getPrice = (product: BranchInventoryProduct) => (isRetail ? product.shelfPrice : product.basePrice);
+    const getBasePrice = (product: BranchInventoryProduct) => (isRetail ? product.shelfPrice : product.basePrice);
+    const getEffectiveUnitPrice = (product: BranchInventoryProduct, quantity: number) => {
+        const basePrice = getBasePrice(product);
+        const offer = product.activeOffer;
+        if (!offer) return basePrice;
+        if (quantity < offer.requiredQuantity) return basePrice;
+        return isRetail ? offer.discountedShelfPrice : offer.discountedBasePrice;
+    };
+
     const itemCount = cart.reduce((total, line) => total + line.quantity, 0);
-    const subtotal = cart.reduce((total, line) => total + getPrice(line.product) * line.quantity, 0);
+    const subtotal = cart.reduce(
+        (total, line) => total + getEffectiveUnitPrice(line.product, line.quantity) * line.quantity,
+        0
+    );
     const [seniorDiscountCustomer, setSeniorDiscountCustomer] = useState<SeniorDiscountCustomer | null>(null);
     const appliedDiscount = seniorDiscountCustomer ? Math.round(subtotal * 0.2 * 100) / 100 : 0;
     const total = Math.max(0, subtotal - appliedDiscount);
@@ -256,7 +267,7 @@ export function Cashier_PointOfSale() {
                 items: cart.map((line) => ({
                     productId: line.product.id,
                     quantity: line.quantity,
-                    currentPrice: getPrice(line.product),
+                    currentPrice: getEffectiveUnitPrice(line.product, line.quantity),
                     isBundle: false,
                 })),
             });
@@ -284,7 +295,7 @@ export function Cashier_PointOfSale() {
                 items: cart.map((line) => ({
                     productId: line.product.id,
                     quantity: line.quantity,
-                    currentPrice: getPrice(line.product),
+                    currentPrice: getEffectiveUnitPrice(line.product, line.quantity),
                     isBundle: false,
                 })),
             });
@@ -431,7 +442,7 @@ export function Cashier_PointOfSale() {
                                                 </button>
                                             </Table.Data>
                                             <Table.Data
-                                                text={formatCurrency(getPrice(line.product))}
+                                                text={formatCurrency(getBasePrice(line.product))}
                                                 className="cursor-pointer"
                                                 onClick={() => openQuantityPopup(line.product)}
                                             />
@@ -449,7 +460,9 @@ export function Cashier_PointOfSale() {
                                                 onClick={() => openQuantityPopup(line.product)}
                                             />
                                             <Table.Data
-                                                text={formatCurrency(line.quantity * getPrice(line.product))}
+                                                text={formatCurrency(
+                                                    getEffectiveUnitPrice(line.product, line.quantity) * line.quantity
+                                                )}
                                                 className="cursor-pointer"
                                                 onClick={() => openQuantityPopup(line.product)}
                                             />

@@ -5,6 +5,7 @@ import { OfferType } from "@buybuyin/shared/prisma/enums";
 
 // Models
 import BranchWideOfferModel from "../models/branchWideOffer.model";
+import BranchInventoryModel from "../models/branchInventory.model";
 
 // Prisma config
 import prisma from "../config/prisma.config";
@@ -63,6 +64,55 @@ const resolveBranchId = (requestor: PricingRequestor): number => {
     return requestor.branchId;
 };
 
+const computeDiscountedUnitPrice = (
+    price: number,
+    discountType: "PERCENTAGE" | "FIXED_VALUE",
+    value: number
+): number => {
+    const discounted = discountType === "FIXED_VALUE" ? price - value : price * (1 - value / 100);
+    return Math.max(0, roundMoney(discounted));
+};
+
+type ActiveOfferRow = Awaited<ReturnType<typeof BranchInventoryModel.getActiveIndividualOffersForProducts>>[number];
+
+const getBestIndividualOfferUnitPrice = (
+    shelfPrice: number,
+    basePrice: number,
+    quantity: number,
+    rows: ActiveOfferRow[]
+): number | null => {
+    let bestUnitPrice: number | null = null;
+    let bestBasePrice: number | null = null;
+    let bestOfferId: number | null = null;
+
+    for (const row of rows) {
+        const branchStatus = row.branchWideOffer.branchWideOfferBranches[0]?.branchOfferStatus ?? "ENABLED";
+        if (branchStatus === "DISABLED") continue;
+        if (quantity < row.requiredQuantity) continue;
+
+        const candidateUnitPrice = computeDiscountedUnitPrice(shelfPrice, row.discountType, row.unitDiscountValue);
+        const candidateBasePrice = computeDiscountedUnitPrice(basePrice, row.discountType, row.unitDiscountValue);
+        const candidateOfferId = row.branchWideOffer.id;
+
+        const isBetter =
+            bestUnitPrice === null ||
+            candidateUnitPrice < bestUnitPrice ||
+            (candidateUnitPrice === bestUnitPrice &&
+                (bestBasePrice === null || candidateBasePrice < bestBasePrice)) ||
+            (candidateUnitPrice === bestUnitPrice &&
+                candidateBasePrice === bestBasePrice &&
+                (bestOfferId === null || candidateOfferId < bestOfferId));
+
+        if (isBetter) {
+            bestUnitPrice = candidateUnitPrice;
+            bestBasePrice = candidateBasePrice;
+            bestOfferId = candidateOfferId;
+        }
+    }
+
+    return bestUnitPrice;
+};
+
 // ----------------------------- PUBLIC FUNCTIONS ------------------------------------------
 
 export const priceItems = async (
@@ -89,10 +139,21 @@ export const priceItems = async (
         productIds.length > 0
             ? await db.product.findMany({
                   where: { id: { in: productIds } },
-                  select: { id: true, businessId: true, shelfPrice: true },
+                  select: { id: true, businessId: true, shelfPrice: true, basePrice: true },
               })
             : [];
     const productById = new Map(products.map((product) => [product.id, product]));
+
+    const activeOfferRows =
+        productIds.length > 0
+            ? await BranchInventoryModel.getActiveIndividualOffersForProducts(branchId, productIds, now)
+            : [];
+    const activeOfferRowsByProductId = new Map<number, ActiveOfferRow[]>();
+    for (const row of activeOfferRows) {
+        const existing = activeOfferRowsByProductId.get(row.productId) ?? [];
+        existing.push(row);
+        activeOfferRowsByProductId.set(row.productId, existing);
+    }
 
     const offerId = offerIds[0];
     const offer =
@@ -144,6 +205,15 @@ export const priceItems = async (
         }
     }
 
+    const resolveEffectiveProductUnitPrice = (
+        product: { id: number; shelfPrice: number; basePrice: number },
+        quantity: number
+    ): number => {
+        const baseUnitPrice = resolveProductUnitPrice(product);
+        const rows = activeOfferRowsByProductId.get(product.id) ?? [];
+        return getBestIndividualOfferUnitPrice(baseUnitPrice, product.basePrice, quantity, rows) ?? baseUnitPrice;
+    };
+
     const productLines: PricableLine[] = items.flatMap((item) => {
         if (item.productId === null) {
             return [];
@@ -151,7 +221,9 @@ export const priceItems = async (
 
         const product = productById.get(item.productId);
 
-        return product ? [{ currentPrice: resolveProductUnitPrice(product), quantity: item.quantity }] : [];
+        return product
+            ? [{ currentPrice: resolveEffectiveProductUnitPrice(product, item.quantity), quantity: item.quantity }]
+            : [];
     });
     const productSubtotal = roundMoney(sumLineSubtotals(productLines));
     const discount = offer ? calculateOverallDiscount(productSubtotal, offer, now) : 0;
@@ -169,13 +241,22 @@ export const priceItems = async (
         }
 
         const product = productById.get(item.productId as number);
+        if (!product) {
+            return {
+                productId: item.productId,
+                branchWideOfferId: null,
+                quantity: item.quantity,
+                isBundle: item.isBundle ?? false,
+                currentPrice: 0,
+            };
+        }
 
         return {
             productId: item.productId,
             branchWideOfferId: null,
             quantity: item.quantity,
             isBundle: item.isBundle ?? false,
-            currentPrice: product ? resolveProductUnitPrice(product) : 0,
+            currentPrice: resolveEffectiveProductUnitPrice(product, item.quantity),
         };
     });
 

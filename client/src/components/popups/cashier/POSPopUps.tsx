@@ -213,14 +213,18 @@ export function DiscountPopUp() {
                     disabled={!isEnabled}
                     required={isEnabled}
                 />
-                <Text variant="brown">
-                    20% discount:{" "}
-                    {new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(
-                        Math.round(subtotal * 0.2 * 100) / 100
-                    )}
-                    Current discount:{" "}
-                    {new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(discount)}
-                </Text>
+                <div className="mb-3">
+                    <Text variant="brown">
+                        20% discount:{" "}
+                        {new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(
+                            Math.round(subtotal * 0.2 * 100) / 100
+                        )}
+                    </Text>
+                    <Text variant="brown">
+                        Current discount:{" "}
+                        {new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(discount)}
+                    </Text>
+                </div>
                 {error && (
                     <Text variant="crimson" role="alert">
                         {error}

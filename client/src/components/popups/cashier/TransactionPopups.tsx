@@ -281,9 +281,16 @@ function ItemsTable({ items, onSelectItem }: ItemsTableProps) {
                     const cellClass = onSelectItem ? "cursor-pointer" : "";
                     const itemCode = item.sku ?? `SKU-${String(item.id).padStart(4, "0")}`;
                     const promoPrice = item.activeOffer
-                        ? `₱${item.activeOffer.discountedShelfPrice.toFixed(2)}${
-                              item.activeOffer.requiredQuantity > 1 ? ` (min ${item.activeOffer.requiredQuantity})` : ""
-                          }`
+                        ? (() => {
+                              const retailPromo = `₱${item.activeOffer.discountedShelfPrice.toFixed(2)}`;
+                              const wholesalePromo = `₱${item.activeOffer.discountedBasePrice.toFixed(2)}`;
+                              const label = retailPromo === wholesalePromo ? retailPromo : `${retailPromo} / ${wholesalePromo}`;
+                              const minQty =
+                                  item.activeOffer.requiredQuantity > 1
+                                      ? ` (min ${item.activeOffer.requiredQuantity})`
+                                      : "";
+                              return `${label}${minQty}`;
+                          })()
                         : "—";
 
                     return (
@@ -520,11 +527,11 @@ export function CheckPricePopup() {
                         </div>
                         <div className="flex flex-col items-center gap-1">
                             <Text size="description" weight="bold" variant="off-white">
-                                PROMO
+                                PROMO (R/WS)
                             </Text>
                             <Text size="normal" weight="bold" variant="off-white">
                                 {selectedItem?.activeOffer
-                                    ? `₱${selectedItem.activeOffer.discountedShelfPrice.toFixed(2)}`
+                                    ? `₱${selectedItem.activeOffer.discountedShelfPrice.toFixed(2)} / ₱${selectedItem.activeOffer.discountedBasePrice.toFixed(2)}`
                                     : "—"}
                             </Text>
                         </div>

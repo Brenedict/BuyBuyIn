@@ -57,7 +57,7 @@ export function QtyPopUp() {
     const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         const nextQuantity = Number(quantity);
-        if (!selectedProduct || !Number.isInteger(nextQuantity) || nextQuantity < 0) return;
+        if (!selectedProduct || !Number.isInteger(nextQuantity) || nextQuantity < 1) return;
         setProductQuantity(selectedProduct, nextQuantity);
         navigate();
     };
@@ -106,14 +106,15 @@ export function QtyPopUp() {
                         <GeneralInput
                             label="Set quantity"
                             type="number"
-                            min={0}
+                            min={1}
                             step={1}
+                            autoFocus
                             value={quantity}
                             onChange={(event) => setQuantity(event.target.value)}
                             required
                         />
                         <Text size="small" variant="brown">
-                            Use 0 to remove this item from the sale.
+                            Quantity must be at least 1. Use Void to cancel the sale.
                         </Text>
                         <Button type="submit" size="medium">
                             Apply quantity
@@ -213,14 +214,18 @@ export function DiscountPopUp() {
                     disabled={!isEnabled}
                     required={isEnabled}
                 />
-                <Text variant="brown">
-                    20% discount:{" "}
-                    {new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(
-                        Math.round(subtotal * 0.2 * 100) / 100
-                    )}
-                    Current discount:{" "}
-                    {new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(discount)}
-                </Text>
+                <div className="mb-3">
+                    <Text variant="brown">
+                        20% discount:{" "}
+                        {new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(
+                            Math.round(subtotal * 0.2 * 100) / 100
+                        )}
+                    </Text>
+                    <Text variant="brown">
+                        Current discount:{" "}
+                        {new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(discount)}
+                    </Text>
+                </div>
                 {error && (
                     <Text variant="crimson" role="alert">
                         {error}

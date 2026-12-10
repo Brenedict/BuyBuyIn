@@ -173,8 +173,11 @@ PORT=3000
 # URL of the client app, used for CORS
 FRONTEND_URL="http://localhost:5173"
 
-# PostgreSQL connection string used by Prisma
+# PostgreSQL connection string used by Prisma (development/local)
 DATABASE_URL="postgresql://johndoe:randompassword@localhost:5432/mydb?schema=public"
+
+# Production PostgreSQL connection string used when NODE_ENV=production
+PROD_DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DB?schema=public"
 
 # Separate PostgreSQL connection string used when NODE_ENV=test
 TEST_DATABASE_URL="postgresql://johndoe:randompassword@localhost:5432/mydb_test?schema=public"
@@ -202,15 +205,31 @@ Prisma's client and Zod schemas are generated into the `shared/` workspace (`sha
 # Generate Prisma Client + Zod schemas
 npm run gen:prisma
 
-# Run database migrations
+# Run database migrations (development)
 npm run mig:prisma
 ```
 
 If you plan to run the integration tests, also migrate the test database:
 
 ```bash
-NODE_ENV=test npm run mig:prisma
+npm run mig:test:prisma
 ```
+
+For production/staging deploys, apply committed migrations with:
+
+```bash
+npm run deploy:prisma
+```
+
+(This sets `NODE_ENV=production` and uses `PROD_DATABASE_URL`.)
+
+To migrate the test database:
+
+```bash
+npm run mig:test:prisma
+```
+
+(This sets `NODE_ENV=test` and uses `TEST_DATABASE_URL`.)
 
 ---
 

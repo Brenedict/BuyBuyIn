@@ -22,6 +22,8 @@
         "storybook:client": "npm run storybook -w client/",
         "sb:client": "npm run sb -w client/",
         "mig:prisma": "npm run mig:prisma -w server/",
+        "mig:test:prisma": "npm run mig:test:prisma -w server/",
+        "deploy:prisma": "npm run deploy:prisma -w server/",
         "res:prisma": "npm run res:prisma -w server/",
         "gen:prisma": "npm run gen:prisma -w server/",
         "seed:prisma": "npm run seed:prisma -w server/",

@@ -3,12 +3,21 @@
 import "dotenv/config";
 import { defineConfig } from "prisma/config";
 
-const databaseUrl = process.env.NODE_ENV === "test" ? process.env.TEST_DATABASE_URL : process.env.DATABASE_URL;
+const databaseUrl =
+    process.env.NODE_ENV === "test"
+        ? process.env.TEST_DATABASE_URL
+        : process.env.NODE_ENV === "production"
+          ? process.env.PROD_DATABASE_URL
+          : process.env.DATABASE_URL;
 
 if (!databaseUrl) {
-    throw new Error(
-        process.env.NODE_ENV === "test" ? "TEST_DATABASE_URL is not defined" : "DATABASE_URL is not defined"
-    );
+    if (process.env.NODE_ENV === "test") {
+        throw new Error("TEST_DATABASE_URL is not defined");
+    }
+    if (process.env.NODE_ENV === "production") {
+        throw new Error("PROD_DATABASE_URL is not defined");
+    }
+    throw new Error("DATABASE_URL is not defined");
 }
 
 export default defineConfig({

@@ -127,12 +127,35 @@ sudo -iu postgres psql
 Navigate back to the **root** folder (`BuyBuyIn/`) and run this scripts.
 
 ```bash
-# Adds the schemas (tables) to your local postgres
+# Adds the schemas (tables) to your local postgres (development)
 npm run mig:prisma
 
 # Creates prisma schema objects (used in frontend backend communication)
 npm run gen:prisma
 ```
+
+### Deploying migrations (production/staging)
+
+Use `prisma migrate deploy` (via this repo script) in deployment/release steps to apply committed migrations without creating new ones:
+
+```bash
+npm run deploy:prisma
+```
+
+Notes:
+- Run from the repo root (or `npm run deploy:prisma -w server/`). This script sets `NODE_ENV=production` and runs `prisma migrate deploy` in `server/`.
+- Set `PROD_DATABASE_URL` to your production database URL (see `server/prisma7.config.ts` / `server/src/config/prisma.config.ts`).
+- `migrate deploy` only applies migrations already present in `server/prisma/migrations`; it does not generate Prisma/Zod outputs. Run `npm run gen:prisma` in your build/pipeline if generated artifacts are needed there.
+
+### Test database migrations
+
+To apply migrations to the test database:
+
+```bash
+npm run mig:test:prisma
+```
+
+This sets `NODE_ENV=test` and runs `prisma migrate dev` against `TEST_DATABASE_URL`.
 
 ## 7. Seed Data (Optional)
 

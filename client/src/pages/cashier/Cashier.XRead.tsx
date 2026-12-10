@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Card } from "../../components/Card";
 import { Text } from "../../components/Text";
 import { Button } from "../../components/Button";
@@ -15,56 +16,105 @@ import { TABLE_XREAD } from "../../TESTINGDATA/xreadData";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import PrintOutlinedIcon from "@mui/icons-material/PrintOutlined";
 import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
+import useNavigatePage from "../../hooks/useNavigatePage";
+import { ROUTES } from "../../routes/Routes";
 
-function Date_Section() {
+const PAYMENT_METHODS = {
+    "All Methods": "all",
+    Cash: "Cash",
+    Card: "Card",
+    "E-Cash": "E-Cash",
+};
+
+function toDateInputValue(value: string) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function Date_Section({
+    from,
+    to,
+    search,
+    paymentMethod,
+    onFromChange,
+    onToChange,
+    onSearchChange,
+    onPaymentMethodChange,
+    onView,
+    onPrint,
+}: {
+    from: string;
+    to: string;
+    search: string;
+    paymentMethod: string;
+    onFromChange: (value: string) => void;
+    onToChange: (value: string) => void;
+    onSearchChange: (value: string) => void;
+    onPaymentMethodChange: (value: string) => void;
+    onView: () => void;
+    onPrint: () => void;
+}) {
     const gap = "gap-[0.8rem]";
-    const paymentMethods = { option1: "Cash", option2: "Card", option3: "E-Cash" };
     return (
         <Card isGlass={false}>
             <Card.Body className="flex flex-col justify-center gap-[2rem]">
-                <div className={`flex w-[100%] flex-col justify-center ${gap}`}>
-                    <div className={`flex w-[100%] flex-row items-center justify-center ${gap} `}>
-                        <div className={`flex w-[40%] flex-col ${gap}`}>
+                <div className={`flex w-full flex-col justify-center ${gap}`}>
+                    <div className={`flex w-full flex-wrap items-end justify-center ${gap}`}>
+                        <div className={`flex min-w-48 flex-1 flex-col ${gap}`}>
                             <Text size="medium" weight="medium" variant="crimson">
-                                Date Range
+                                From
                             </Text>
-                            <GeneralInput type="date"></GeneralInput>
+                            <GeneralInput
+                                id="xread-from"
+                                aria-label="From date"
+                                type="date"
+                                value={from}
+                                onChange={(event) => onFromChange(event.target.value)}
+                            />
                         </div>
-                        <Text className="self-end pb-[0.7rem]">TO</Text>
-                        <div className={`flex w-[40%] flex-col ${gap}`}>
-                            <Text size="medium" weight="medium" variant="crimson" className="invisible">
-                                Date Range
+                        <div className={`flex min-w-48 flex-1 flex-col ${gap}`}>
+                            <Text size="medium" weight="medium" variant="crimson">
+                                To
                             </Text>
-                            <GeneralInput type="date"></GeneralInput>
+                            <GeneralInput
+                                id="xread-to"
+                                aria-label="To date"
+                                type="date"
+                                value={to}
+                                onChange={(event) => onToChange(event.target.value)}
+                            />
                         </div>
-                        <Button variant="secondary" size="medium" className="self-end" leftIcon={VisibilityOutlinedIcon}>
+                        <Button variant="secondary" size="medium" leftIcon={VisibilityOutlinedIcon} onClick={onView}>
                             VIEW
                         </Button>
                     </div>
                 </div>
                 <div className={`flex w-full flex-col justify-center ${gap}`}>
-                    <div className={`flex flex-row items-center justify-center ${gap} `}>
-                        <div className={`flex w-[40%] flex-col justifty-center ${gap}`}>
+                    <div className={`flex flex-wrap items-end justify-center ${gap}`}>
+                        <div className={`flex min-w-48 flex-1 flex-col ${gap}`}>
                             <Text size="medium" weight="medium" variant="crimson">
                                 Search
                             </Text>
 
-                            <SearchInput className="bg-off-white "></SearchInput>
+                            <SearchInput
+                                id="xread-search"
+                                value={search}
+                                onChange={(event) => onSearchChange(event.target.value)}
+                            />
                         </div>
-                        <Text className="invisible">TO</Text>
-                        <div className={`flex w-[40%] flex-col justifty-center ${gap}`}>
-                            <Text size="medium" weight="medium" variant="crimson">
-                                Payment Methods
-                            </Text>
-
+                        <div className={`flex min-w-48 flex-1 flex-col ${gap}`}>
                             <SelectInput
-                                className="w-[35%]"
-                                options={paymentMethods}
-                                name="paymentMethods"
-                                defaultValue={paymentMethods.option1}
+                                id="xread-payment-method"
+                                label="Payment Methods"
+                                className="w-full"
+                                options={PAYMENT_METHODS}
+                                name="paymentMethod"
+                                defaultValue={paymentMethod}
+                                onChange={(event) => onPaymentMethodChange(event.target.value)}
                             ></SelectInput>
                         </div>
-                        <Button size="medium" className="self-end" leftIcon={PrintOutlinedIcon}>
+                        <Button size="medium" leftIcon={PrintOutlinedIcon} onClick={onPrint}>
                             Print
                         </Button>
                     </div>
@@ -74,7 +124,13 @@ function Date_Section() {
     );
 }
 
-function XREAD_Table() {
+function XREAD_Table({
+    transactions,
+    onView,
+}: {
+    transactions: typeof TABLE_XREAD;
+    onView: (receiptNo: string) => void;
+}) {
     return (
         <Card isGlass={false}>
             <Card.Header>
@@ -105,9 +161,10 @@ function XREAD_Table() {
                         <Table.Header text="Reference No." />
                         <Table.Header text="Payment Method" />
                         <Table.Header text="Amount" />
+                        <Table.Header text="Details" />
                     </Table.Row>
-                    {TABLE_XREAD.map((entry, index) => (
-                        <Table.Row key={index}>
+                    {transactions.map((entry) => (
+                        <Table.Row key={entry.receiptNo}>
                             <Table.Data text={entry.date} />
                             <Table.Data text={entry.time} />
                             <Table.Data text={entry.receiptNo} />
@@ -115,6 +172,16 @@ function XREAD_Table() {
                             <Table.Data text={entry.paymentMethod} />
 
                             <Table.Data text={"₱ " + entry.amount} />
+                            <Table.Data>
+                                <Button
+                                    type="button"
+                                    size="small"
+                                    variant="secondary"
+                                    onClick={() => onView(entry.receiptNo)}
+                                >
+                                    VIEW
+                                </Button>
+                            </Table.Data>
                         </Table.Row>
                     ))}
                 </Table>
@@ -124,17 +191,61 @@ function XREAD_Table() {
 }
 
 export function Cashier_XRead() {
+    const navigate = useNavigatePage();
+    const [from, setFrom] = useState("");
+    const [to, setTo] = useState("");
+    const [search, setSearch] = useState("");
+    const [paymentMethod, setPaymentMethod] = useState("all");
+    const transactions = TABLE_XREAD.filter((entry) => {
+        const dateValue = toDateInputValue(entry.date);
+        const matchesDate = (!from || (dateValue && dateValue >= from)) && (!to || (dateValue && dateValue <= to));
+        const matchesPayment = paymentMethod === "all" || entry.paymentMethod === paymentMethod;
+        const searchValue = search.trim().toLowerCase();
+        const matchesSearch =
+            !searchValue ||
+            [entry.receiptNo, entry.refNo, entry.paymentMethod].some((value) =>
+                value.toLowerCase().includes(searchValue)
+            );
+        return matchesDate && matchesPayment && matchesSearch;
+    });
+    const buildQuery = () => {
+        const query = new URLSearchParams({ from, to, paymentMethod });
+        return query.toString();
+    };
+
     return (
         <Card className="w-full">
             <Card.Body className="ui-stagger flex flex-col gap-6 py-6 px-10">
                 <div className="flex flex-row items-start justify-between gap-4">
-                    <PageHeader headerText="X-Read" descriptionText="Review shift readings and reference transactions." />
-                    <Button variant="main" size="medium" leftIcon={LogoutOutlinedIcon}>
+                    <PageHeader
+                        headerText="X-Read"
+                        descriptionText="Review shift readings and reference transactions."
+                    />
+                    <Button
+                        variant="main"
+                        size="medium"
+                        leftIcon={LogoutOutlinedIcon}
+                        onClick={() => navigate(ROUTES.CASHIER.xReadEndShift)}
+                    >
                         End Shift
                     </Button>
                 </div>
-                <Date_Section></Date_Section>
-                <XREAD_Table></XREAD_Table>
+                <Date_Section
+                    from={from}
+                    to={to}
+                    search={search}
+                    paymentMethod={paymentMethod}
+                    onFromChange={setFrom}
+                    onToChange={setTo}
+                    onSearchChange={setSearch}
+                    onPaymentMethodChange={setPaymentMethod}
+                    onView={() => navigate(`${ROUTES.CASHIER.xReadReport}?${buildQuery()}`)}
+                    onPrint={() => navigate(`${ROUTES.CASHIER.xReadPrint}?${buildQuery()}`)}
+                />
+                <XREAD_Table
+                    transactions={transactions}
+                    onView={(receiptNo) => navigate(ROUTES.CASHIER.xReadTransactionView(receiptNo))}
+                />
             </Card.Body>
 
             <Outlet />

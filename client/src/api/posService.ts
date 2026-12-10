@@ -10,6 +10,18 @@ export type PosTransactionResponse = {
     message: string;
 };
 
+export type PosGatewayPaymentResponse = {
+    transactionId: number;
+    checkoutUrl: string;
+    totalPrice: number;
+};
+
+export type PosGatewayPaymentStatus = {
+    id: number;
+    status: "PENDING" | "VOID" | "COMPLETE" | "REFUNDED";
+    totalPrice: number;
+};
+
 export type PosTransactionListItem = {
     id: number;
     totalPrice: number;
@@ -58,6 +70,31 @@ export const createPosTransaction = async (
 
     if (!response.ok) {
         throw await readError(response, "Unable to complete this transaction.");
+    }
+
+    return response.json();
+};
+
+export const createPosGatewayPayment = async (
+    transaction: TransactionFormCreateType
+): Promise<PosGatewayPaymentResponse> => {
+    const response = await apiJson("/transaction/payments", {
+        method: "POST",
+        body: JSON.stringify(transaction),
+    });
+
+    if (!response.ok) {
+        throw await readError(response, "Unable to start Xendit checkout.");
+    }
+
+    return response.json();
+};
+
+export const getPosGatewayPaymentStatus = async (transactionId: number): Promise<PosGatewayPaymentStatus> => {
+    const response = await apiJson(`/transaction/payments/${transactionId}`, { method: "GET" });
+
+    if (!response.ok) {
+        throw await readError(response, "Unable to check payment status.");
     }
 
     return response.json();

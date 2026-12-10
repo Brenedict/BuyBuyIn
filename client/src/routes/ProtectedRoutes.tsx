@@ -135,6 +135,10 @@ import {
     VoidCurrentSalePopup,
 } from "../components/popups/cashier/TransactionPopups";
 
+import { SalesSummaryViewPopup } from "../components/popups/cashier/SalesSummaryPopups";
+import { StartShiftPopup, EndShiftPopup } from "../components/popups/cashier/ShiftPopups";
+import { XReadPrintPopup, XReadReportPopup, XReadViewPopup } from "../components/popups/cashier/XReadPopups";
+
 // HQ Admin Pages and Popups
 import HQ_BranchWideOffers from "../pages/hq-admin/HQ.BranchWideOffers";
 import HQ_Dashboard from "../pages/hq-admin/HQ.Dashboard";
@@ -214,14 +218,13 @@ export const protectedRoutes: RouteObject[] = [
                                     {
                                         path: "transactions/:id/view",
                                         element: (
-                                            <BranchManagerTransactionPopup
-                                                returnTo={ROUTES.BRANCH_MANAGER.dashboard}
-                                            />
+                                            <BranchManagerTransactionPopup returnTo={ROUTES.BRANCH_MANAGER.dashboard} />
                                         ),
                                         loader: getBranchManagerTransaction,
                                     },
                                     ...globalPopups,
-                                ],                            },
+                                ],
+                            },
                             {
                                 path: ROUTES.BRANCH_MANAGER.inventory,
                                 element: <BranchManager_Inventory />,
@@ -319,7 +322,8 @@ export const protectedRoutes: RouteObject[] = [
                                             <BranchManagerTransactionPopup
                                                 returnTo={ROUTES.BRANCH_MANAGER.transactions}
                                             />
-                                        ),                                        loader: getBranchManagerTransaction,
+                                        ),
+                                        loader: getBranchManagerTransaction,
                                     },
                                     ...globalPopups,
                                 ],
@@ -339,12 +343,12 @@ export const protectedRoutes: RouteObject[] = [
                             {
                                 path: ROUTES.CASHIER.dashboard,
                                 element: <Cashier_Dashboard />,
-                                children: [...globalPopups],
+                                children: [{ path: "start-shift", element: <StartShiftPopup /> }, ...globalPopups],
                             },
                             {
                                 path: ROUTES.CASHIER.transactions,
                                 element: <Cashier_Transactions />,
-                                children: [...globalPopups],
+                                children: [{ path: "view", element: <SalesSummaryViewPopup /> }, ...globalPopups],
                             },
                             {
                                 path: ROUTES.CASHIER.pointOfSale,
@@ -368,7 +372,13 @@ export const protectedRoutes: RouteObject[] = [
                             {
                                 path: ROUTES.CASHIER.xRead,
                                 element: <Cashier_XRead />,
-                                children: [...globalPopups],
+                                children: [
+                                    { path: "end-shift", element: <EndShiftPopup /> },
+                                    { path: "report", element: <XReadReportPopup /> },
+                                    { path: "print", element: <XReadPrintPopup /> },
+                                    { path: "transactions/:receiptNo/view", element: <XReadViewPopup /> },
+                                    ...globalPopups,
+                                ],
                             },
                         ],
                     },

@@ -106,6 +106,10 @@ export default {
     // Deprecated: input.currentPrice (on items) and input.discount are still accepted but ignored.
     // Unit prices, the discount, and the total are all derived server-side by TransactionPricingService.
     async createTransaction(requestor: Requestor, input: TransactionFormCreateType): Promise<TransactionRow> {
+        if (input.paymentMethod !== "CASH") {
+            throw new HttpError(400, "E-cash and card payments must use gateway checkout.");
+        }
+
         const branchId = resolveBranchId(requestor);
         const normalizedItems = normalizeTransactionItems(input.items);
         const priced = await TransactionPricingService.priceItems(normalizedItems, requestor);
@@ -139,6 +143,48 @@ export default {
 
         if (!transaction) {
             throw new HttpError(500, "Failed to create transaction");
+        }
+
+        return transaction;
+    },
+
+    async createPendingPaymentTransaction(requestor: Requestor, input: TransactionFormCreateType): Promise<TransactionRow> {
+        if (input.paymentMethod === "CASH") {
+            throw new HttpError(400, "Cash payments do not use gateway checkout.");
+        }
+
+        const branchId = resolveBranchId(requestor);
+        const normalizedItems = normalizeTransactionItems(input.items);
+        const priced = await TransactionPricingService.priceItems(normalizedItems, requestor);
+
+        const transaction = await prisma.$transaction(async (tx) => {
+            const created = await tx.transaction.create({
+                data: {
+                    totalPrice: priced.totalPrice,
+                    dateofTransaction: new Date(),
+                    paymentMethod: input.paymentMethod,
+                    status: "PENDING",
+                    discount: priced.discount,
+                    branchId,
+                    userId: requestor.id,
+                },
+            });
+
+            await tx.transactionItem.createMany({
+                data: priced.rows.map((item) => ({
+                    ...item,
+                    transactionId: created.id,
+                })),
+            });
+
+            return tx.transaction.findUnique({
+                where: { id: created.id },
+                select: TRANSACTION_SELECT,
+            });
+        });
+
+        if (!transaction) {
+            throw new HttpError(500, "Failed to create pending transaction");
         }
 
         return transaction;

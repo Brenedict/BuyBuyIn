@@ -6,6 +6,7 @@ import { checkAuthService } from "../api/authService";
 import { apiFetch } from "../api/httpClient";
 import InMemoryStore from "../api/inMemoryStore";
 import { ROUTES } from "./Routes";
+import { markCashierOpeningCountPending } from "../utils/cashierShiftSession";
 
 const PROTECTED_ROOT = "/";
 
@@ -35,6 +36,7 @@ export const loginAction = async ({ request }: ActionFunctionArgs) => {
             if (typeof window !== "undefined") {
                 sessionStorage.setItem(WELCOME_FLAG_KEY, "1");
             }
+            markCashierOpeningCountPending();
             return redirect(PROTECTED_ROOT);
         }
     }

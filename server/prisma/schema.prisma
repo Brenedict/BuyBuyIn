@@ -36,6 +36,7 @@ enum PaymentMethodType {
 }
 
 enum TransactionStatusType {
+    PENDING
     VOID
     COMPLETE
     REFUNDED
@@ -191,6 +192,8 @@ model Transaction {
     paymentMethod     PaymentMethodType
     status            TransactionStatusType
     discount          Float
+    xenditInvoiceId   String?               @unique
+    xenditInvoiceUrl  String?
 
     // Many-to-one connections
     branch   Branch? @relation(fields: [branchId], references: [id])
@@ -278,8 +281,8 @@ model Category {
     // One-to-many connections
     productCategories ProductCategory[]
 
-    @@index([businessId])
     @@unique([businessId, categoryName])
+    @@index([businessId])
 }
 
 model BranchWideOfferProduct {

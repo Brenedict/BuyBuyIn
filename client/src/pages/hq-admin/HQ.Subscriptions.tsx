@@ -1,6 +1,6 @@
 // General Import
 import { useMemo } from "react";
-import { Form, Outlet } from "react-router";
+import { Form, Outlet, useLoaderData } from "react-router";
 
 // Components
 import { Card } from "../../components/Card";
@@ -11,19 +11,22 @@ import { TableFilterBar } from "../../components/TableFilterBar";
 import { PageHeader } from "../../components/PageHeader";
 
 // Material UI Icons
-import AddIcon from "@mui/icons-material/Add";
+import FilterListIcon from "@mui/icons-material/FilterList";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import StorefrontIcon from "@mui/icons-material/Storefront";
 
 // Utils
 import { formatFullDate } from "../../utils/dateUtils";
 
-// Test Data
-import { HQ_SUBSCRIPTION, HQ_BRANCH_SUBSCRIPTIONS } from "../../TESTINGDATA/subscriptionsData";
-import type { BranchSubscription } from "../../TESTINGDATA/subscriptionsData";
-
 // Hooks
 import { useFormSearchParams } from "../../hooks/useFormSearchParams";
+import useNavigatePage from "../../hooks/useNavigatePage";
+
+// Routes
+import { ROUTES } from "../../routes/Routes";
+
+// Types
+import type { HQSubscriptionPageData } from "@buybuyin/shared/schema/subscription";
 
 interface BranchStatusProps {
     status: "active" | "inactive";
@@ -37,6 +40,8 @@ interface StatCardProps {
     label: string;
     caption?: string;
 }
+
+type BranchRow = HQSubscriptionPageData["branches"][number];
 
 export default function HQ_SubscriptionDetails() {
     return (
@@ -60,8 +65,9 @@ export default function HQ_SubscriptionDetails() {
 }
 
 function CurrentPlanSection() {
-    // Test data containing the current HQ subscription plan
-    const testPlan = HQ_SUBSCRIPTION;
+    const navigate = useNavigatePage();
+    const data = useLoaderData() as HQSubscriptionPageData;
+    const subscription = data.subscription;
 
     return (
         <Card isGlass={false} dropShadow={false} className="w-full">
@@ -75,32 +81,47 @@ function CurrentPlanSection() {
                         <StorefrontIcon className="text-crimson" fontSize="large" />
 
                         <Text align="left" font="default" size="larger" variant="crimson" weight="extraBold">
-                            {testPlan?.planName}
+                            {subscription?.packageName ?? "No active plan"}
                         </Text>
 
-                        <div className="rounded-xl bg-crimson px-3 py-1 text-small-description font-bold text-cream">
-                            {testPlan?.billingCycle}
-                        </div>
+                        {subscription && (
+                            <div className="rounded-xl bg-crimson px-3 py-1 text-small-description font-bold text-cream">
+                                {subscription.duration} month{subscription.duration === 1 ? "" : "s"}
+                            </div>
+                        )}
                     </div>
+
+                    {!subscription && (
+                        <Text size="description" variant="slate-light">
+                            No subscription is currently active for this business.
+                        </Text>
+                    )}
                 </div>
 
                 <div className="flex flex-col gap-2 text-right">
                     <div className="flex justify-end gap-8">
                         <Text variant="slate-light">Next Billing Date</Text>
-                        <Text weight="bold">{formatFullDate(new Date(testPlan?.nextBillingDate))}</Text>
+                        <Text weight="bold">
+                            {subscription?.expiresAt ? formatFullDate(new Date(subscription.expiresAt)) : "—"}
+                        </Text>
                     </div>
 
                     <div className="flex justify-end gap-8">
                         <Text variant="slate-light">Payment Method</Text>
-                        <Text weight="bold">{testPlan?.paymentMethod}</Text>
+                        <Text weight="bold">
+                            {data.paymentMethod
+                                ? `•••• ${data.paymentMethod.cardLast4}`
+                                : "Not configured"}
+                        </Text>
                     </div>
 
-                    <a
-                        href="#"
-                        className="mt-5 border-none bg-transparent p-0 text-larger-description font-larger text-crimson shadow-none hover:underline "
+                    <button
+                        type="button"
+                        onClick={() => navigate(ROUTES.HQ_ADMIN.subscriptionsManageBilling, true)}
+                        className="mt-5 cursor-pointer self-end border-none bg-transparent p-0 text-larger-description font-larger text-crimson shadow-none hover:underline "
                     >
                         MANAGE BILLING
-                    </a>
+                    </button>
                 </div>
             </Card.Body>
         </Card>
@@ -108,35 +129,31 @@ function CurrentPlanSection() {
 }
 
 function BranchSubscriptionSection() {
-    const { values, handleChange } = useFormSearchParams({ search: "" });
+    const navigate = useNavigatePage();
+    const data = useLoaderData() as HQSubscriptionPageData;
+    const { values, handleChange } = useFormSearchParams({ search: "", status: "" });
 
-    // Filters the branch list based on the search param
     const filteredBranches = useMemo(
         () =>
-            HQ_BRANCH_SUBSCRIPTIONS.filter((branch: BranchSubscription) =>
-                branch.branchName.toLowerCase().includes(values.search.toLowerCase())
-            ),
-        [values.search]
+            data.branches.filter((branch: BranchRow) => {
+                const matchesSearch = branch.location.toLowerCase().includes(values.search.toLowerCase());
+                const status = branch.isActive ? "active" : "inactive";
+                const matchesStatus = values.status === "" || values.status === "all" || status === values.status;
+                return matchesSearch && matchesStatus;
+            }),
+        [data.branches, values.search, values.status]
     );
 
     return (
         <Card isGlass={false} className="min-w-0 flex-1">
-            <Card.Header
-                toggleRightButton
-                rightButton={
-                    <Button size="medium" variant="main" leftIcon={AddIcon}>
-                        Add Branch
-                    </Button>
-                }
-                bordered
-            >
+            <Card.Header bordered>
                 <Text weight="bold" size="big" variant="crimson">
                     Branch Subscriptions
                 </Text>
             </Card.Header>
 
-            <Card.Body className="px-6 py-5">
-                <Form onChange={handleChange}>
+            <Card.Body className="flex gap-4 px-6 py-5">
+                <Form onChange={handleChange} className="grow">
                     <TableFilterBar
                         isComplex={false}
                         searchName="search"
@@ -144,6 +161,17 @@ function BranchSubscriptionSection() {
                         searchPlaceholder="Search branch name"
                     />
                 </Form>
+
+                <Button
+                    type="button"
+                    variant="grey"
+                    leftIcon={FilterListIcon}
+                    className="h-full border-none shadow-none"
+                    size="medium"
+                    onClick={() => navigate(ROUTES.HQ_ADMIN.subscriptionsFilterStatus, true)}
+                >
+                    Filter Status
+                </Button>
             </Card.Body>
 
             <Table
@@ -166,21 +194,21 @@ function BranchSubscriptionSection() {
                     <Table.Header text="Status" className="w-[25%] text-center" />
                 </Table.Row>
 
-                {filteredBranches.map((branch: BranchSubscription) => (
-                    <Table.Row key={branch.id}>
-                        <Table.Data text={branch.branchName} className="w-[25%]" />
-
-                        <Table.Data text={branch.branchAddress} className="w-[50%]" />
-
-                        <Table.Data className="w-[25%]">
-                            <div className="flex justify-center">
-                                <BranchStatusBadge status={branch.status as BranchStatusProps["status"]} />
-                            </div>
-                        </Table.Data>
-                    </Table.Row>
-                ))}
+                {filteredBranches.map((branch: BranchRow) => {
+                    const status: BranchStatusProps["status"] = branch.isActive ? "active" : "inactive";
+                    return (
+                        <Table.Row key={branch.id}>
+                            <Table.Data text={`Branch #${branch.id}`} className="w-[25%]" />
+                            <Table.Data text={branch.location} className="w-[50%]" />
+                            <Table.Data className="w-[25%]">
+                                <div className="flex justify-center">
+                                    <BranchStatusBadge status={status} />
+                                </div>
+                            </Table.Data>
+                        </Table.Row>
+                    );
+                })}
             </Table>
-
         </Card>
     );
 }
@@ -199,13 +227,9 @@ function BranchStatusBadge({ status }: BranchStatusProps) {
 }
 
 function BranchStatsSection() {
-    // Derives the branch counts straight from the test data
-    const totalBranches = HQ_BRANCH_SUBSCRIPTIONS.length;
-
-    const activeBranches = HQ_BRANCH_SUBSCRIPTIONS.filter(
-        (branch: BranchSubscription) => branch.status === "active"
-    ).length;
-
+    const data = useLoaderData() as HQSubscriptionPageData;
+    const totalBranches = data.branches.length;
+    const activeBranches = data.branches.filter((branch) => branch.isActive).length;
     const inactiveBranches = totalBranches - activeBranches;
 
     return (
@@ -259,8 +283,8 @@ function StatCard({ icon: Icon, badgeIcon: BadgeIcon, badgeVariant, count, label
                     {count}
                 </Text>
 
-                <Text weight="bold" size="description" variant="crimson">
-                    {label.toUpperCase()}
+                <Text size="normal" variant="brown" weight="medium">
+                    {label}
                 </Text>
             </Card.Body>
         </Card>

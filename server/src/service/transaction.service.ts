@@ -1,11 +1,13 @@
 // General Imports
 import type { TransactionUpdateInput, TransactionWhereInput } from "@buybuyin/shared/prisma/models";
 import type { User } from "@buybuyin/shared/prisma/browser";
-import type { Prisma } from "@buybuyin/shared/prisma/client";
+import { Prisma } from "@buybuyin/shared/prisma/client";
 import type {
     TransactionFormCreateType,
     TransactionFormUpdateType,
     TransactionQueryType,
+    TransactionSyncBatchType,
+    TransactionSyncItemType,
 } from "@buybuyin/shared/schema/transaction";
 
 // Models
@@ -103,6 +105,202 @@ const increaseInventory = async (
     }
 };
 
+type SyncItemResult = {
+    idempotencyKey: string;
+    status: "synced" | "duplicate" | "conflict" | "error";
+    transactionId?: number;
+    message?: string;
+    conflicts?: Array<{ productId: number; requested: number; available: number }>;
+};
+
+type InventoryRow = { id: number; productId: number | null; quantity: number };
+
+const getSoldQuantityByProduct = (rows: Array<{ productId: number | null; quantity: number }>): Map<number, number> => {
+    const soldByProduct = new Map<number, number>();
+    for (const row of rows) {
+        if (row.productId === null) continue;
+        soldByProduct.set(row.productId, (soldByProduct.get(row.productId) ?? 0) + row.quantity);
+    }
+    return soldByProduct;
+};
+
+const syncSingleTransaction = async (
+    requestor: Requestor,
+    item: TransactionSyncItemType,
+    branchId: number
+): Promise<SyncItemResult> => {
+    if (item.paymentMethod !== "CASH") {
+        return {
+            idempotencyKey: item.idempotencyKey,
+            status: "error",
+            message: "Only CASH transactions can be synced offline.",
+        };
+    }
+
+    const existing = await TransactionModel.getTransactionByIdempotencyKey(item.idempotencyKey);
+    if (existing) {
+        if (existing.branch?.id !== branchId) {
+            return {
+                idempotencyKey: item.idempotencyKey,
+                status: "error",
+                message: "Idempotency key already used by another branch.",
+            };
+        }
+        return {
+            idempotencyKey: item.idempotencyKey,
+            status: "duplicate",
+            transactionId: existing.id,
+            message: "Transaction already synced.",
+        };
+    }
+
+    const normalizedItems = normalizeTransactionItems(item.items);
+    const priced = await TransactionPricingService.priceItems(
+        normalizedItems,
+        requestor,
+        prisma,
+        item.dateofTransaction ?? new Date(),
+        item.discount ?? 0
+    );
+
+    const soldByProduct = getSoldQuantityByProduct(priced.rows);
+    const productIds = [...soldByProduct.keys()];
+
+    try {
+        const result = await prisma.$transaction(async (tx) => {
+            // Re-check inside tx to reduce race window; unique constraint is the final guard.
+            const duplicate = await tx.transaction.findUnique({
+                where: { idempotencyKey: item.idempotencyKey },
+                select: { id: true, branchId: true },
+            });
+            if (duplicate) {
+                if (duplicate.branchId !== branchId) {
+                    throw new HttpError(409, "Idempotency key already used by another branch.");
+                }
+                return { kind: "duplicate" as const, transactionId: duplicate.id };
+            }
+
+            const conflicts: Array<{ productId: number; requested: number; available: number }> = [];
+
+            if (productIds.length > 0) {
+                const inventoryRows = await tx.$queryRaw<InventoryRow[]>(
+                    Prisma.sql`
+                        SELECT id, "productId", quantity
+                        FROM "BranchInventoryItem"
+                        WHERE "branchId" = ${branchId} AND "productId" IN (${Prisma.join(productIds)})
+                        FOR UPDATE
+                    `
+                );
+                const inventoryByProductId = new Map<number, InventoryRow>();
+                for (const row of inventoryRows) {
+                    if (row.productId !== null) inventoryByProductId.set(row.productId, row);
+                }
+
+                for (const [productId, soldQty] of soldByProduct.entries()) {
+                    const inventory = inventoryByProductId.get(productId);
+                    if (!inventory) {
+                        conflicts.push({ productId, requested: soldQty, available: 0 });
+                        continue;
+                    }
+                    if (inventory.quantity < soldQty) {
+                        conflicts.push({ productId, requested: soldQty, available: inventory.quantity });
+                    }
+                }
+
+                // Never drop a collected cash sale: clamp stock to zero instead of rejecting.
+                for (const [productId, soldQty] of soldByProduct.entries()) {
+                    const inventory = inventoryByProductId.get(productId);
+                    if (!inventory) continue;
+                    const nextQuantity = Math.max(0, inventory.quantity - soldQty);
+                    await tx.branchInventoryItem.update({
+                        where: { id: inventory.id },
+                        data: { quantity: nextQuantity },
+                    });
+                }
+            }
+
+            const created = await tx.transaction.create({
+                data: {
+                    totalPrice: priced.totalPrice,
+                    dateofTransaction: item.dateofTransaction ?? new Date(),
+                    paymentMethod: "CASH",
+                    status: conflicts.length > 0 ? "PENDING" : "COMPLETE",
+                    discount: priced.discount,
+                    branchId,
+                    userId: requestor.id,
+                    idempotencyKey: item.idempotencyKey,
+                    syncedAt: new Date(),
+                    syncOrigin: "OFFLINE",
+                },
+                select: { id: true },
+            });
+
+            await tx.transactionItem.createMany({
+                data: priced.rows.map((row) => ({
+                    ...row,
+                    transactionId: created.id,
+                })),
+            });
+
+            return {
+                kind: "created" as const,
+                transactionId: created.id,
+                conflicts,
+            };
+        });
+
+        if (result.kind === "duplicate") {
+            return {
+                idempotencyKey: item.idempotencyKey,
+                status: "duplicate",
+                transactionId: result.transactionId,
+                message: "Transaction already synced.",
+            };
+        }
+
+        if (result.conflicts.length > 0) {
+            return {
+                idempotencyKey: item.idempotencyKey,
+                status: "conflict",
+                transactionId: result.transactionId,
+                message: "Transaction synced with inventory conflicts; stock was clamped and transaction marked PENDING.",
+                conflicts: result.conflicts,
+            };
+        }
+
+        return {
+            idempotencyKey: item.idempotencyKey,
+            status: "synced",
+            transactionId: result.transactionId,
+        };
+    } catch (error) {
+        // Unique constraint race: treat as duplicate.
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+            const duplicate = await TransactionModel.getTransactionByIdempotencyKey(item.idempotencyKey);
+            if (duplicate && duplicate.branch?.id !== branchId) {
+                return {
+                    idempotencyKey: item.idempotencyKey,
+                    status: "error",
+                    message: "Idempotency key already used by another branch.",
+                };
+            }
+            return {
+                idempotencyKey: item.idempotencyKey,
+                status: "duplicate",
+                transactionId: duplicate?.id,
+                message: "Transaction already synced.",
+            };
+        }
+
+        const message = error instanceof Error ? error.message : "Failed to sync transaction.";
+        return {
+            idempotencyKey: item.idempotencyKey,
+            status: "error",
+            message,
+        };
+    }
+};
+
 // ----------------------------- PUBLIC FUNCTIONS ------------------------------------------
 
 export default {
@@ -162,43 +360,93 @@ export default {
         }
 
         const branchId = resolveBranchId(requestor);
+
+        if (input.idempotencyKey) {
+            const existing = await TransactionModel.getTransactionByIdempotencyKey(input.idempotencyKey);
+            if (existing) {
+                if (existing.branch?.id !== branchId) {
+                    throw new HttpError(409, "Idempotency key already used by another branch.");
+                }
+                return existing;
+            }
+        }
+
         const normalizedItems = normalizeTransactionItems(input.items);
         const priced = await TransactionPricingService.priceItems(normalizedItems, requestor, prisma, new Date(), input.discount ?? 0);
 
-        const transaction = await prisma.$transaction(async (tx) => {
-            await decreaseInventory(tx, branchId, priced.rows);
+        try {
+            const transaction = await prisma.$transaction(async (tx) => {
+                if (input.idempotencyKey) {
+                    const duplicate = await tx.transaction.findUnique({
+                        where: { idempotencyKey: input.idempotencyKey },
+                        select: TRANSACTION_SELECT,
+                    });
+                    if (duplicate) {
+                        if (duplicate.branch?.id !== branchId) {
+                            throw new HttpError(409, "Idempotency key already used by another branch.");
+                        }
+                        return duplicate;
+                    }
+                }
 
-            const created = await tx.transaction.create({
-                data: {
-                    totalPrice: priced.totalPrice,
-                    dateofTransaction: new Date(),
-                    paymentMethod: input.paymentMethod,
-                    status: "COMPLETE",
-                    discount: priced.discount,
-                    branchId,
-                    userId: requestor.id,
-                },
-                select: TRANSACTION_SELECT,
+                await decreaseInventory(tx, branchId, priced.rows);
+
+                const created = await tx.transaction.create({
+                    data: {
+                        totalPrice: priced.totalPrice,
+                        dateofTransaction: new Date(),
+                        paymentMethod: input.paymentMethod,
+                        status: "COMPLETE",
+                        discount: priced.discount,
+                        branchId,
+                        userId: requestor.id,
+                        ...(input.idempotencyKey ? { idempotencyKey: input.idempotencyKey } : {}),
+                    },
+                    select: TRANSACTION_SELECT,
+                });
+
+                await tx.transactionItem.createMany({
+                    data: priced.rows.map((item) => ({
+                        ...item,
+                        transactionId: created.id,
+                    })),
+                });
+
+                return tx.transaction.findUnique({
+                    where: { id: created.id },
+                    select: TRANSACTION_SELECT,
+                });
             });
 
-            await tx.transactionItem.createMany({
-                data: priced.rows.map((item) => ({
-                    ...item,
-                    transactionId: created.id,
-                })),
-            });
+            if (!transaction) {
+                throw new HttpError(500, "Failed to create transaction");
+            }
 
-            return tx.transaction.findUnique({
-                where: { id: created.id },
-                select: TRANSACTION_SELECT,
-            });
-        });
+            return transaction;
+        } catch (error) {
+            if (input.idempotencyKey && error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+                const duplicate = await TransactionModel.getTransactionByIdempotencyKey(input.idempotencyKey);
+                if (duplicate) {
+                    if (duplicate.branch?.id !== branchId) {
+                        throw new HttpError(409, "Idempotency key already used by another branch.");
+                    }
+                    return duplicate;
+                }
+            }
+            throw error;
+        }
+    },
 
-        if (!transaction) {
-            throw new HttpError(500, "Failed to create transaction");
+    async syncTransactions(requestor: Requestor, input: TransactionSyncBatchType) {
+        const branchId = resolveBranchId(requestor);
+        const results: SyncItemResult[] = [];
+
+        for (const item of input.transactions) {
+            const result = await syncSingleTransaction(requestor, item, branchId);
+            results.push(result);
         }
 
-        return transaction;
+        return { results };
     },
 
     async createPendingPaymentTransaction(requestor: Requestor, input: TransactionFormCreateType): Promise<TransactionRow> {

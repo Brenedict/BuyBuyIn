@@ -135,12 +135,29 @@ model BusinessSubscription {
     branchManagerLimit Int
     cashierLimit       Int
     isDisabled         Boolean  @default(false)
+    autoRenew          Boolean  @default(true)
 
     // Many-to-one connections
     subscription   Subscription? @relation(fields: [subscriptionId], references: [id])
     subscriptionId Int?
     business       Business?     @relation(fields: [businessId], references: [id])
     businessId     Int?
+}
+
+model BusinessPaymentMethod {
+    id             Int     @id @default(autoincrement())
+    cardHolderName String  @db.VarChar(256)
+    cardLast4      String  @db.VarChar(4)
+    expirationDate String  @db.VarChar(7)
+    billingEmail   String  @db.VarChar(256)
+    isDefault      Boolean @default(true)
+
+    createdAt DateTime @default(now()) @db.Timestamptz(0)
+    updatedAt DateTime @updatedAt @db.Timestamptz(0)
+
+    // One-to-one connection
+    business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+    businessId Int      @unique
 }
 
 model Business {
@@ -156,6 +173,9 @@ model Business {
     categories            Category[]
     users                 User[]
     branchWideOffers      BranchWideOffer[]
+
+    // One-to-one connection
+    paymentMethod BusinessPaymentMethod?
 }
 
 model Branch {
@@ -195,6 +215,11 @@ model Transaction {
     discount          Float
     xenditInvoiceId   String?               @unique
     xenditInvoiceUrl  String?
+    /// Client-generated key for offline-to-online sync dedupe (nullable for legacy rows).
+    idempotencyKey    String?               @unique @db.VarChar(128)
+    syncedAt          DateTime?             @db.Timestamptz(0)
+    /// Origin of the transaction record, e.g. "OFFLINE" when synced from local POS.
+    syncOrigin        String?               @db.VarChar(32)
 
     // Many-to-one connections
     branch   Branch? @relation(fields: [branchId], references: [id])

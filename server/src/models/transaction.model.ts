@@ -17,6 +17,9 @@ export const TRANSACTION_SELECT = {
     paymentMethod: true,
     status: true,
     discount: true,
+    idempotencyKey: true,
+    syncedAt: true,
+    syncOrigin: true,
     branch: { select: { id: true, location: true } },
     user: { select: { id: true, firstName: true, lastName: true } },
     transactionItems: {
@@ -44,6 +47,13 @@ export default {
     async getTransactionById(id: number) {
         return prisma.transaction.findUnique({
             where: { id },
+            select: TRANSACTION_SELECT,
+        });
+    },
+
+    async getTransactionByIdempotencyKey(idempotencyKey: string) {
+        return prisma.transaction.findUnique({
+            where: { idempotencyKey },
             select: TRANSACTION_SELECT,
         });
     },

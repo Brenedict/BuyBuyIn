@@ -2,6 +2,9 @@
 import { useEffect, useState } from "react";
 import { Form, useNavigation, useSearchParams } from "react-router";
 
+// Material UI Icons
+import WifiOffIcon from "@mui/icons-material/WifiOff";
+
 // Components
 import { BuyBuyInWordmark } from "../../components/BuyBuyInWordmark";
 import PasswordInput from "../../components/inputs/PasswordInput";
@@ -10,6 +13,8 @@ import { Button } from "../../components/Button";
 import { LoginNotifPopup } from "../../components/popups/global/AccountPopups";
 import { AppBackground } from "../../components/AppBackground";
 import { Text } from "../../components/Text";
+
+import { useOfflineStatus } from "../../hooks/useOfflineStatus";
 
 import introWordmarkSvg from "../../assets/buybuyin-wordmark-intro.svg?raw";
 
@@ -34,6 +39,7 @@ export function Login() {
     const [notifModalOpen, setNotifModalOpen] = useState(false);
     const navigation = useNavigation();
     const isSubmitting = navigation.state === "submitting";
+    const { isOffline } = useOfflineStatus();
     const [introPhase, setIntroPhase] = useState<IntroPhase>(() => {
         if (typeof window === "undefined") return "done";
         return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "done" : "intro";
@@ -151,6 +157,20 @@ export function Login() {
                     <div aria-hidden className="login-card-wash" />
 
                     <Form method="post" className="relative z-20 flex w-full flex-col gap-6">
+                        {isOffline && (
+                            <div
+                                role="status"
+                                aria-live="polite"
+                                className="login-field-reveal flex w-full items-center gap-1.5 rounded-lg border border-crimson/15 bg-crimson/5 px-3 py-2"
+                                style={{ ["--ui-delay" as string]: "160ms" }}
+                            >
+                                <WifiOffIcon sx={{ fontSize: 16 }} className="shrink-0 text-crimson" />
+                                <Text size="small-description" weight="semibold" variant="crimson">
+                                    You're offline. Some actions may be unavailable.
+                                </Text>
+                            </div>
+                        )}
+
                         <div className="login-field-reveal w-full" style={{ ["--ui-delay" as string]: "220ms" }}>
                             <label
                                 htmlFor="email"

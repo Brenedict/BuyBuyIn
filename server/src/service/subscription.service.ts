@@ -1,7 +1,10 @@
 // BuyBuyin Shared Imports
 import { computeSubscriptionCost, getAllowedBranches, type SubscriptionPlan } from "@buybuyin/shared/subscription/plans";
 import type { RoleType } from "@buybuyin/shared/prisma/enums";
-import type { SubscriptionPlanCreateSchemaType } from "@buybuyin/shared/schema/subscription";
+import type {
+    PaymentMethodUpsertSchemaType,
+    SubscriptionPlanCreateSchemaType,
+} from "@buybuyin/shared/schema/subscription";
 
 // Config
 import prisma from "../config/prisma.config";
@@ -12,6 +15,7 @@ import BranchModel from "../models/branch.model";
 import UserModel from "../models/user.model";
 import SubscriptionModel from "../models/subscription.model";
 import BusinessSubscriptionModel from "../models/businessSubscription.model";
+import BusinessPaymentMethodModel from "../models/businessPaymentMethod.model";
 
 // Utils
 import { HttpError } from "../utils/error.util";
@@ -85,7 +89,11 @@ export default {
             packageName: row.subscription.packageName,
             duration: row.subscription.duration,
             numberBranches: row.subscription.numberBranches,
+            baseCost: row.subscription.baseCost,
+            additionalBranchCost: row.subscription.additionalBranchCost,
             expiresAt,
+            isDisabled: row.isDisabled,
+            autoRenew: row.autoRenew,
         };
     },
 
@@ -108,9 +116,12 @@ export default {
             packageName: row.subscription.packageName,
             duration: row.subscription.duration,
             numberBranches: row.subscription.numberBranches,
+            baseCost: row.subscription.baseCost,
+            additionalBranchCost: row.subscription.additionalBranchCost,
             expiresAt,
             isActive: !row.isDisabled && expiresAt > new Date(),
             isDisabled: row.isDisabled,
+            autoRenew: row.autoRenew,
         };
     },
 
@@ -133,7 +144,16 @@ export default {
                     orderBy: { dateApplied: "desc" },
                     take: 1,
                     include: {
-                        subscription: { select: { packageType: true, packageName: true, duration: true } },
+                        subscription: {
+                            select: {
+                                packageType: true,
+                                packageName: true,
+                                duration: true,
+                                numberBranches: true,
+                                baseCost: true,
+                                additionalBranchCost: true,
+                            },
+                        },
                     },
                 },
             },
@@ -152,8 +172,12 @@ export default {
                 packageType: string;
                 packageName: string;
                 duration: number;
+                numberBranches: number;
+                baseCost: number;
+                additionalBranchCost: number;
                 expiresAt: Date;
                 isDisabled: boolean;
+                autoRenew: boolean;
             } = null;
             let isActive = false;
 
@@ -171,8 +195,12 @@ export default {
                     packageType: row.subscription.packageType,
                     packageName: row.subscription.packageName,
                     duration: row.subscription.duration,
+                    numberBranches: row.subscription.numberBranches,
+                    baseCost: row.subscription.baseCost,
+                    additionalBranchCost: row.subscription.additionalBranchCost,
                     expiresAt,
                     isDisabled: row.isDisabled,
+                    autoRenew: row.autoRenew,
                 };
             }
 
@@ -226,6 +254,7 @@ export default {
             hqAdminLimit: plan.hqAdminAccountLimit,
             branchManagerLimit: plan.branchManagerAccountLimit,
             cashierLimit: plan.cashierAccountLimit,
+            autoRenew: latest.autoRenew,
             subscriptionId: latest.subscriptionId as number,
             businessId,
         });
@@ -238,6 +267,122 @@ export default {
         if (!latest) throw new HttpError(404, "Business has no subscription");
 
         return BusinessSubscriptionModel.updateStatus(latest.id, isDisabled);
+    },
+
+    // Toggles auto-renew for the business's latest subscription (HQ ADMIN, own business).
+    async setAutoRenew(businessId: number, autoRenew: boolean) {
+        const latest = await BusinessSubscriptionModel.getLatestByBusiness(businessId);
+        if (!latest) throw new HttpError(404, "Business has no subscription");
+
+        return BusinessSubscriptionModel.updateAutoRenew(latest.id, autoRenew);
+    },
+
+    // Switches a business to a different plan immediately (HQ ADMIN, own business).
+    // Creates a new BusinessSubscription period row, preserving additional branches by default.
+    async changePlan(businessId: number, subscriptionId: number, additionalBranches?: number) {
+        const business = await BusinessModel.getById(businessId);
+        if (!business) throw new HttpError(404, "Business not found");
+
+        const plan = await SubscriptionModel.getById(subscriptionId);
+        if (!plan) throw new HttpError(404, "Subscription plan not found");
+
+        const latest = await BusinessSubscriptionModel.getLatestByBusiness(businessId);
+        const extraBranches = additionalBranches ?? latest?.additionalBranches ?? 0;
+        const allowedBranches = getAllowedBranches(plan, extraBranches);
+        const currentBranches = await BranchModel.countByBusiness(businessId);
+
+        if (currentBranches > allowedBranches) {
+            throw new HttpError(
+                400,
+                `Selected plan allows ${allowedBranches} branch(es), but this business already has ${currentBranches}. Reduce branches or choose a larger plan.`
+            );
+        }
+
+        return BusinessSubscriptionModel.create({
+            dateApplied: new Date(),
+            additionalBranches: extraBranches,
+            totalCost: computeSubscriptionCost(plan, extraBranches),
+            hqAdminLimit: plan.hqAdminAccountLimit,
+            branchManagerLimit: plan.branchManagerAccountLimit,
+            cashierLimit: plan.cashierAccountLimit,
+            autoRenew: latest?.autoRenew ?? true,
+            subscriptionId: plan.id,
+            businessId,
+        });
+    },
+
+    // Returns the HQ subscription page payload for the requestor's own business.
+    async getHQSubscriptionPageData(businessId: number) {
+        const business = await BusinessModel.getById(businessId);
+        if (!business) throw new HttpError(404, "Business not found");
+
+        const [plans, latest, branches, paymentMethod] = await Promise.all([
+            SubscriptionModel.getAll(),
+            this.getLatestSubscriptionForBusiness(businessId),
+            BranchModel.getByBusinessId(businessId),
+            BusinessPaymentMethodModel.getByBusinessId(businessId),
+        ]);
+
+        const usedBranches = branches.length;
+        const allowedBranches = latest ? getAllowedBranches(latest, latest.additionalBranches) : 0;
+
+        return {
+            business: { id: business.id, name: business.name, location: business.location },
+            subscription: latest,
+            plans: plans.map(toPlanEntry),
+            branchUsage: { usedBranches, allowedBranches },
+            branches: branches.map((branch) => ({
+                id: branch.id,
+                location: branch.location,
+                accountLimit: branch.accountLimit,
+                // No per-branch subscription status exists in the schema; treat existing branches as active.
+                isActive: true,
+            })),
+            paymentMethod: paymentMethod
+                ? {
+                      id: paymentMethod.id,
+                      cardHolderName: paymentMethod.cardHolderName,
+                      cardLast4: paymentMethod.cardLast4,
+                      expirationDate: paymentMethod.expirationDate,
+                      billingEmail: paymentMethod.billingEmail,
+                      isDefault: paymentMethod.isDefault,
+                  }
+                : null,
+        };
+    },
+
+    // Returns the stored payment method for a business (safe fields only).
+    async getPaymentMethodForBusiness(businessId: number) {
+        const business = await BusinessModel.getById(businessId);
+        if (!business) throw new HttpError(404, "Business not found");
+
+        const paymentMethod = await BusinessPaymentMethodModel.getByBusinessId(businessId);
+        if (!paymentMethod) return null;
+
+        return {
+            id: paymentMethod.id,
+            cardHolderName: paymentMethod.cardHolderName,
+            cardLast4: paymentMethod.cardLast4,
+            expirationDate: paymentMethod.expirationDate,
+            billingEmail: paymentMethod.billingEmail,
+            isDefault: paymentMethod.isDefault,
+        };
+    },
+
+    // Stores/updates a business payment method. Only safe fields are persisted (no CVV, no full card number).
+    async upsertPaymentMethod(businessId: number, payload: PaymentMethodUpsertSchemaType) {
+        const business = await BusinessModel.getById(businessId);
+        if (!business) throw new HttpError(404, "Business not found");
+
+        const cardLast4 = payload.cardNumber.slice(-4);
+
+        return BusinessPaymentMethodModel.upsertByBusinessId(businessId, {
+            cardHolderName: payload.cardHolderName,
+            cardLast4,
+            expirationDate: payload.expirationDate,
+            billingEmail: payload.billingEmail,
+            isDefault: payload.isDefault,
+        });
     },
 
     // --------------------- PLAN MANAGEMENT (SUPER ADMIN) ---------------------

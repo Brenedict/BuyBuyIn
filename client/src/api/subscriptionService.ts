@@ -14,10 +14,15 @@ import {
     BusinessSubscriptionStatusSchema,
     SubscriptionPlanCreateSchema,
     SubscriptionPlanUpdateSchema,
+    SubscriptionChangePlanSchema,
+    SubscriptionAutoRenewSchema,
+    PaymentMethodUpsertSchema,
     type BusinessSubscriptionEntry,
     type BusinessSubscriptionListEntry,
     type SubscriptionPlanEntry,
+    type HQSubscriptionPageData,
 } from "@buybuyin/shared/schema/subscription";
+import { BranchEntityRegistrationSchema } from "@buybuyin/shared/schema/registration";
 
 // Routes
 import { ROUTES } from "../routes/Routes";
@@ -222,5 +227,111 @@ export const setBusinessSubscriptionStatus = async ({ params, request }: ActionF
         return redirectWithQuery(request, ROUTES.SUPER_ADMIN.subscriptions, `NOTIF=${message}`);
     } catch (err) {
         return handleErrRedirect(err, request, ROUTES.SUPER_ADMIN.subscriptions);
+    }
+};
+
+// GET: HQ subscription details page (own business).
+export const getHQSubscriptionPage = async ({ request }: LoaderFunctionArgs): Promise<HQSubscriptionPageData> => {
+    try {
+        const res = await apiJson("/subscription/me", { method: "GET" });
+        await ensureOk(res, "Failed to retrieve subscription details");
+        return res.json();
+    } catch (err) {
+        throw handleErrRedirect(err, request, ROUTES.HQ_ADMIN.subscriptions);
+    }
+};
+
+// POST: HQ admin saves own business payment method (stored only; no payment processing).
+export const saveHQPaymentMethod = async ({ request }: ActionFunctionArgs) => {
+    try {
+        const formData = await request.formData();
+        if (!formData.has("isDefault")) {
+            formData.set("isDefault", "false");
+        }
+        const payload = validateForm(formData, PaymentMethodUpsertSchema, "Invalid payment method data");
+
+        const res = await apiJson("/subscription/me/payment-method", {
+            method: "POST",
+            body: JSON.stringify(payload),
+        });
+        await ensureOkOrRedirect(
+            res,
+            "Failed to save payment method",
+            request,
+            ROUTES.HQ_ADMIN.subscriptionsNewPaymentMethod
+        );
+
+        return redirectWithQuery(
+            request,
+            ROUTES.HQ_ADMIN.subscriptionsManageBilling,
+            "NOTIF=Payment method saved"
+        );
+    } catch (err) {
+        return handleErrRedirect(err, request, ROUTES.HQ_ADMIN.subscriptionsNewPaymentMethod);
+    }
+};
+
+// POST: HQ admin switches own business plan (applies immediately).
+export const changeHQSubscriptionPlan = async ({ request }: ActionFunctionArgs) => {
+    try {
+        const formData = await request.formData();
+        const payload = validateForm(formData, SubscriptionChangePlanSchema, "Invalid subscription data");
+
+        const res = await apiJson("/subscription/change-plan", {
+            method: "POST",
+            body: JSON.stringify(payload),
+        });
+        await ensureOkOrRedirect(
+            res,
+            "Failed to change subscription plan",
+            request,
+            ROUTES.HQ_ADMIN.subscriptionsChangePlan
+        );
+
+        return redirectWithQuery(request, ROUTES.HQ_ADMIN.subscriptions, "NOTIF=Subscription plan updated successfully");
+    } catch (err) {
+        return handleErrRedirect(err, request, ROUTES.HQ_ADMIN.subscriptionsChangePlan);
+    }
+};
+
+// PATCH: HQ admin toggles auto-renew for their own business subscription.
+export const setHQAutoRenew = async ({ request }: ActionFunctionArgs) => {
+    try {
+        const formData = await request.formData();
+        // Checkbox: when unchecked, FormData omits the field; default to false.
+        if (!formData.has("autoRenew")) {
+            formData.set("autoRenew", "false");
+        }
+        const payload = validateForm(formData, SubscriptionAutoRenewSchema, "Invalid auto-renew data");
+
+        const res = await apiJson("/subscription/me/auto-renew", {
+            method: "PATCH",
+            body: JSON.stringify(payload),
+        });
+        await ensureOkOrRedirect(
+            res,
+            "Failed to update auto-renew setting",
+            request,
+            ROUTES.HQ_ADMIN.subscriptionsManageBilling
+        );
+
+        return redirectWithQuery(request, ROUTES.HQ_ADMIN.subscriptions, "NOTIF=Billing settings updated");
+    } catch (err) {
+        return handleErrRedirect(err, request, ROUTES.HQ_ADMIN.subscriptionsManageBilling);
+    }
+};
+
+// POST: Creates a branch from the HQ subscriptions page (redirects back to subscriptions).
+export const createBranchFromSubscriptions = async ({ request }: ActionFunctionArgs) => {
+    try {
+        const formData = await request.formData();
+        const branch = validateForm(formData, BranchEntityRegistrationSchema, "Invalid branch data");
+
+        const res = await apiJson("/registration/branch-entity", { method: "POST", body: JSON.stringify(branch) });
+        await ensureOkOrRedirect(res, "Failed to create branch", request, ROUTES.HQ_ADMIN.subscriptionsBranchAdd);
+
+        return redirectWithQuery(request, ROUTES.HQ_ADMIN.subscriptions, "NOTIF=Branch successfully added");
+    } catch (err) {
+        return handleErrRedirect(err, request, ROUTES.HQ_ADMIN.subscriptionsBranchAdd);
     }
 };

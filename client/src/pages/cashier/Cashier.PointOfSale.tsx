@@ -11,6 +11,11 @@ import useNavigatePage from "../../hooks/useNavigatePage";
 import { ROUTES } from "../../routes/Routes";
 import type { BranchInventoryProduct } from "@buybuyin/shared/schema/branchInventory";
 import { createPosGatewayPayment, createPosTransaction, searchPosInventory } from "../../api/posService";
+import InMemoryStore from "../../api/inMemoryStore";
+import { useOfflineStatus } from "../../hooks/useOfflineStatus";
+import { fetchAndImportPosSnapshot } from "../../offline/snapshotImport";
+import { decrementLocalInventory } from "../../offline/posRepository";
+import { enqueueOfflineTransaction, refreshPendingCount } from "../../offline/sync";
 import {
     PosProvider,
     type PosCartLine,
@@ -134,6 +139,7 @@ function SideBar({ isRetail, onToggleRetail }: { isRetail: boolean; onToggleReta
 export function Cashier_PointOfSale() {
     //TODO: Temporary search workaround to be changed once pop ups are approved
     const navigate = useNavigatePage();
+    const offline = useOfflineStatus();
     const [isRetail, setIsRetail] = useState(true);
     const [cart, setCart] = useState<PosCartLine[]>([]);
     const [quantityProduct, setQuantityProduct] = useState<BranchInventoryProduct | null>(null);
@@ -141,7 +147,24 @@ export function Cashier_PointOfSale() {
     const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("CASH");
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [checkoutError, setCheckoutError] = useState("");
+    const [checkoutNotice, setCheckoutNotice] = useState("");
     const [lastTransactionId, setLastTransactionId] = useState<number | null>(null);
+
+    useEffect(() => {
+        void refreshPendingCount();
+    }, []);
+
+    useEffect(() => {
+        if (!offline.isOffline) {
+            void fetchAndImportPosSnapshot();
+        }
+    }, [offline.isOffline]);
+
+    useEffect(() => {
+        if (offline.isOffline && paymentMethod !== "CASH") {
+            setPaymentMethod("CASH");
+        }
+    }, [offline.isOffline, paymentMethod]);
 
     const getBasePrice = (product: BranchInventoryProduct) => (isRetail ? product.shelfPrice : product.basePrice);
     const getEffectiveUnitPrice = (product: BranchInventoryProduct, quantity: number) => {
@@ -269,18 +292,62 @@ export function Cashier_PointOfSale() {
     const completePayment = async (method: PaymentMethod): Promise<number> => {
         if (!cart.length || isSubmitting) throw new Error("There are no items to pay for.");
 
+        if (offline.isOffline && method !== "CASH") {
+            const message = "Only cash payments are available while offline.";
+            setCheckoutError(message);
+            throw new Error(message);
+        }
+
         setIsSubmitting(true);
         setCheckoutError("");
+        setCheckoutNotice("");
         try {
+            const transactionItems = cart.map((line) => ({
+                productId: line.product.id,
+                quantity: line.quantity,
+                currentPrice: getEffectiveUnitPrice(line.product, line.quantity),
+                isBundle: false,
+            }));
+
+            if (offline.isOffline) {
+                const user = InMemoryStore.getUserContext();
+                const idempotencyKey = crypto.randomUUID();
+                const totalPrice = Math.max(
+                    0,
+                    Math.round(
+                        (transactionItems.reduce((sum, item) => sum + item.currentPrice * item.quantity, 0) -
+                            appliedDiscount) *
+                            100
+                    ) / 100
+                );
+
+                await enqueueOfflineTransaction({
+                    idempotencyKey,
+                    userId: user?.id,
+                    totalPrice,
+                    dateofTransaction: new Date().toISOString(),
+                    paymentMethod: "CASH",
+                    status: "COMPLETE",
+                    discount: appliedDiscount,
+                    items: transactionItems,
+                });
+
+                await decrementLocalInventory(
+                    transactionItems.map((item) => ({ productId: item.productId, quantity: item.quantity }))
+                );
+
+                const localReceiptId = Date.now();
+                setLastTransactionId(localReceiptId);
+                setCart([]);
+                setSeniorDiscountCustomer(null);
+                setCheckoutNotice("Offline cash sale saved locally. It will sync when connection returns.");
+                return localReceiptId;
+            }
+
             const result = await createPosTransaction({
                 paymentMethod: method,
                 discount: appliedDiscount,
-                items: cart.map((line) => ({
-                    productId: line.product.id,
-                    quantity: line.quantity,
-                    currentPrice: getEffectiveUnitPrice(line.product, line.quantity),
-                    isBundle: false,
-                })),
+                items: transactionItems,
             });
             setLastTransactionId(result.transaction.id);
             setCart([]);
@@ -296,9 +363,15 @@ export function Cashier_PointOfSale() {
 
     const startGatewayPayment = async (method: Exclude<PaymentMethod, "CASH">) => {
         if (!cart.length || isSubmitting) throw new Error("There are no items to pay for.");
+        if (offline.isOffline) {
+            const message = "E-cash/card payments are unavailable while offline. Use cash.";
+            setCheckoutError(message);
+            throw new Error(message);
+        }
 
         setIsSubmitting(true);
         setCheckoutError("");
+        setCheckoutNotice("");
         try {
             return await createPosGatewayPayment({
                 paymentMethod: method,
@@ -320,6 +393,11 @@ export function Cashier_PointOfSale() {
 
     const openPaymentPopup = () => {
         if (!cart.length || isSubmitting) return;
+        if (offline.isOffline && paymentMethod !== "CASH") {
+            setCheckoutError("Only cash payments are available while offline.");
+            setPaymentMethod("CASH");
+            return;
+        }
         navigate(`payment/${paymentMethod.toLowerCase()}`);
     };
 
@@ -357,8 +435,20 @@ export function Cashier_PointOfSale() {
         };
         const bottomActions: Record<string, () => void> = {
             "1": () => setPaymentMethod("CASH"),
-            "2": () => setPaymentMethod("ECASH"),
-            "3": () => setPaymentMethod("CARD"),
+            "2": () => {
+                if (offline.isOffline) {
+                    setCheckoutError("Only cash payments are available while offline.");
+                    return;
+                }
+                setPaymentMethod("ECASH");
+            },
+            "3": () => {
+                if (offline.isOffline) {
+                    setCheckoutError("Only cash payments are available while offline.");
+                    return;
+                }
+                setPaymentMethod("CARD");
+            },
             "4": suspendCurrentSale,
             "5": () => navigate("suspended"),
             "6": () => navigate("void"),
@@ -560,7 +650,14 @@ export function Cashier_PointOfSale() {
                                                 className={`${buttonSize} [&>div]:w-full`}
                                                 variant={paymentMethod === "ECASH" ? "main" : "transparent"}
                                                 size="medium"
-                                                onClick={() => setPaymentMethod("ECASH")}
+                                                onClick={() => {
+                                                    if (offline.isOffline) {
+                                                        setCheckoutError("Only cash payments are available while offline.");
+                                                        return;
+                                                    }
+                                                    setPaymentMethod("ECASH");
+                                                }}
+                                                disabled={offline.isOffline}
                                             >
                                                 <HotkeyLabel label="E-Cash" shortcut="Shift+2" />
                                             </Button>
@@ -568,11 +665,23 @@ export function Cashier_PointOfSale() {
                                                 className={`${buttonSize} [&>div]:w-full`}
                                                 variant={paymentMethod === "CARD" ? "main" : "transparent"}
                                                 size="medium"
-                                                onClick={() => setPaymentMethod("CARD")}
+                                                onClick={() => {
+                                                    if (offline.isOffline) {
+                                                        setCheckoutError("Only cash payments are available while offline.");
+                                                        return;
+                                                    }
+                                                    setPaymentMethod("CARD");
+                                                }}
+                                                disabled={offline.isOffline}
                                             >
                                                 <HotkeyLabel label="Card" shortcut="Shift+3" />
                                             </Button>
                                         </div>
+                                        {offline.isOffline && (
+                                            <Text size="small" variant="crimson" align="center" role="status">
+                                                Offline mode: only CASH is available. Sales will be queued for sync.
+                                            </Text>
+                                        )}
                                     </div>
                                     <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-2">
                                         <div className="flex flex-row w-full items-center justify-center gap-2">
@@ -616,6 +725,11 @@ export function Cashier_PointOfSale() {
                                     {checkoutError && (
                                         <Text className="mb-2" variant="crimson" role="alert">
                                             {checkoutError}
+                                        </Text>
+                                    )}
+                                    {checkoutNotice && (
+                                        <Text className="mb-2" variant="brown" role="status">
+                                            {checkoutNotice}
                                         </Text>
                                     )}
                                     <Button

@@ -1,5 +1,7 @@
 // API Services
 import InMemoryStore from "./inMemoryStore";
+import OfflineStore from "./offlineStore";
+import { pingHealth } from "../utils/network";
 
 const FALLBACK_API_URL = "http://localhost:3000/api/v1";
 
@@ -23,21 +25,47 @@ const addAuthHeader = (headers?: HeadersInit): Headers => {
     return merged;
 };
 
+const isNetworkError = (error: unknown): boolean => {
+    return error instanceof TypeError;
+};
+
 export const apiFetch = async (route: string, options: FetchOptions = {}): Promise<Response> => {
     const { retry = true, ...rest } = options;
     const headers = addAuthHeader(rest.headers as HeadersInit);
-    const res = await fetch(getApiUrl(route), {
-        ...rest,
-        headers,
-        credentials: "include",
-    });
+
+    let res: Response;
+    try {
+        res = await fetch(getApiUrl(route), {
+            ...rest,
+            headers,
+            credentials: "include",
+        });
+    } catch (error) {
+        if (isNetworkError(error)) {
+            OfflineStore.setOffline(true);
+        }
+        throw error;
+    }
+
+    // A response of any status means we reached the server.
+    OfflineStore.setOffline(false);
 
     // If we got 401 and haven't retried yet, try refreshing the token
     if (res.status === 401 && retry) {
-        const refreshRes = await fetch(getApiUrl("/auth/refresh"), {
-            method: "POST",
-            credentials: "include",
-        });
+        let refreshRes: Response;
+        try {
+            refreshRes = await fetch(getApiUrl("/auth/refresh"), {
+                method: "POST",
+                credentials: "include",
+            });
+        } catch (error) {
+            if (isNetworkError(error)) {
+                OfflineStore.setOffline(true);
+            }
+            throw error;
+        }
+
+        OfflineStore.setOffline(false);
 
         if (refreshRes.ok) {
             const { accessToken } = await refreshRes.json();
@@ -48,4 +76,8 @@ export const apiFetch = async (route: string, options: FetchOptions = {}): Promi
     }
 
     return res;
+};
+
+export const pingApiHealth = async (signal?: AbortSignal): Promise<boolean> => {
+    return pingHealth(signal);
 };

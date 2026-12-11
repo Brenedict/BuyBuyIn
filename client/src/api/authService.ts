@@ -7,8 +7,15 @@ import { type UserGlobalContextSchemaType } from "@buybuyin/shared/schema/user";
 // API Services
 import { apiFetch } from "./httpClient";
 import InMemoryStore from "./inMemoryStore";
+import OfflineStore from "./offlineStore";
 import { ROLE_HOME, ROUTES } from "../routes/Routes";
 import { getUserContextLoader } from "./userService";
+import {
+    getOfflineCashierSession,
+    hasExplicitLogoutMarker,
+    markExplicitLogout,
+    saveOfflineSession,
+} from "../utils/offlineSession";
 
 // TODO: Temporary (wala pang /user/me)
 export type AuthState = {
@@ -35,8 +42,32 @@ let inflightAuthState: Promise<AuthState | null> | null = null;
 // Handles missing authstate
 const resolveAuthState = async (): Promise<AuthState | null> => {
     const cachedUser = InMemoryStore.getUserContext();
+    const isOffline = !navigator.onLine || OfflineStore.getState().isOffline;
+
     if (cachedUser) {
+        if (isOffline && cachedUser.role === "CASHIER") {
+            if (!InMemoryStore.getAccessToken()) {
+                InMemoryStore.setAccessToken("offline-session");
+            }
+            return { isAuthenticated: true, accessToken: InMemoryStore.getAccessToken(), user: cachedUser };
+        }
+
         return { isAuthenticated: true, accessToken: InMemoryStore.getAccessToken(), user: cachedUser };
+    }
+
+    if (isOffline) {
+        if (hasExplicitLogoutMarker()) {
+            return null;
+        }
+
+        const cachedOffline = getOfflineCashierSession();
+        if (cachedOffline) {
+            InMemoryStore.setUserContext(cachedOffline.user);
+            InMemoryStore.setAccessToken("offline-session");
+            return { isAuthenticated: true, accessToken: "offline-session", user: cachedOffline.user };
+        }
+
+        return null;
     }
 
     if (!inflightAuthState) {
@@ -49,6 +80,10 @@ const resolveAuthState = async (): Promise<AuthState | null> => {
 
             const user = await getUserContextLoader();
             InMemoryStore.setUserContext(user);
+
+            if (user?.role === "CASHIER") {
+                saveOfflineSession(user);
+            }
 
             return { isAuthenticated: true, accessToken: InMemoryStore.getAccessToken(), user };
         })().finally(() => {
@@ -91,17 +126,18 @@ export const logoutService = async (): Promise<boolean> => {
     } catch {
         return false;
     } finally {
+        // Keep the cached offline CASHIER session so offline re-login/restore works on the same device.
+        // Only in-memory auth state is cleared; localStorage offline session is preserved intentionally.
         InMemoryStore.setAccessToken(null);
         InMemoryStore.setUserContext(null);
     }
 };
 
 export const logoutAction = async () => {
-    const success = await logoutService();
+    // Always redirect locally; server logout may fail offline, but in-memory auth is already cleared.
+    // Mark explicit logout so /auth does not auto-restore a cached offline CASHIER session.
+    markExplicitLogout();
+    await logoutService();
 
-    if (success) {
-        return redirect(ROUTES.AUTH);
-    }
-
-    return null;
+    return redirect(ROUTES.AUTH);
 };

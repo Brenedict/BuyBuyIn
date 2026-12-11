@@ -1,6 +1,7 @@
 import type { BranchInventoryListResponse, BranchInventoryProduct } from "@buybuyin/shared/schema/branchInventory";
 import type { TransactionFormCreateType } from "@buybuyin/shared/schema/transaction";
 import { apiJson } from "./actionService";
+import OfflineStore from "./offlineStore";
 
 export type PosTransactionResponse = {
     transaction: {
@@ -48,16 +49,39 @@ const readError = async (response: Response, fallback: string): Promise<Error> =
     }
 };
 
-export const searchPosInventory = async (search: string): Promise<BranchInventoryProduct[]> => {
-    const query = new URLSearchParams({ search, page: "1", limit: "100" });
-    const response = await apiJson(`/branch-inventory?${query}`, { method: "GET" });
+const searchLocalInventory = async (search: string): Promise<BranchInventoryProduct[]> => {
+    const { searchLocalPosProducts } = await import("../offline/posRepository");
+    return searchLocalPosProducts(search);
+};
 
-    if (!response.ok) {
-        throw await readError(response, "Unable to search this branch's inventory.");
+export const searchPosInventory = async (search: string): Promise<BranchInventoryProduct[]> => {
+    const isOffline = OfflineStore.getState().isOffline || (typeof navigator !== "undefined" && !navigator.onLine);
+
+    if (isOffline) {
+        return searchLocalInventory(search);
     }
 
-    const inventory: BranchInventoryListResponse = await response.json();
-    return inventory.items.filter((item) => item.quantity > 0).map((item) => item.product);
+    try {
+        const query = new URLSearchParams({ search, page: "1", limit: "100" });
+        const response = await apiJson(`/branch-inventory?${query}`, { method: "GET" });
+
+        if (!response.ok) {
+            throw await readError(response, "Unable to search this branch's inventory.");
+        }
+
+        const inventory: BranchInventoryListResponse = await response.json();
+        return inventory.items.filter((item) => item.quantity > 0).map((item) => item.product);
+    } catch (error) {
+        // If the request failed due to connectivity, fall back to local snapshot.
+        if (OfflineStore.getState().isOffline || error instanceof TypeError) {
+            try {
+                return await searchLocalInventory(search);
+            } catch {
+                // fall through to original error
+            }
+        }
+        throw error;
+    }
 };
 
 export const createPosTransaction = async (

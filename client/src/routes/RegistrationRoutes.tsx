@@ -5,16 +5,23 @@
  */
 // ==============================================================
 
+/* eslint-disable react-refresh/only-export-components */
+import { lazy, Suspense } from "react";
 import { type RouteObject } from "react-router";
 import { ROUTES } from "./Routes";
 import { checkAccountRegistrationToken, completeAccountRegistration } from "../api/registrationService";
-import AccountRegistration from "../pages/shared/AccountRegistration";
+
+const AccountRegistration = lazy(() => import("../pages/shared/AccountRegistration"));
 
 export const accountVerificationRoutes: RouteObject[] = [
     {
         // Route hit from the emailed verification link: /verify-email?token=...
         path: ROUTES.VERIFY_ACCOUNT,
-        element: <AccountRegistration />,
+        element: (
+            <Suspense fallback={null}>
+                <AccountRegistration />
+            </Suspense>
+        ),
         loader: checkAccountRegistrationToken,
         action: completeAccountRegistration,
     },

@@ -12,6 +12,12 @@ import {
     type BusinessSubscriptionStatusSchemaType,
     SubscriptionPlanCreateSchema,
     type SubscriptionPlanCreateSchemaType,
+    SubscriptionChangePlanSchema,
+    type SubscriptionChangePlanSchemaType,
+    SubscriptionAutoRenewSchema,
+    type SubscriptionAutoRenewSchemaType,
+    PaymentMethodUpsertSchema,
+    type PaymentMethodUpsertSchemaType,
 } from "@buybuyin/shared/schema/subscription";
 
 // Middlewares
@@ -162,6 +168,96 @@ export default {
             return res.json({
                 message: payload.action === "disable" ? "Subscription disabled" : "Subscription enabled",
             });
+        },
+    ],
+
+    // Returns the HQ subscription page data for the logged-in HQ admin's own business.
+    meGet: [
+        jwtAccessAuth,
+        requireAccessLevel("HQADMIN", "minimum"),
+        async (req: Request, res: Response) => {
+            const requestor = req.user as User;
+            if (!requestor.businessId) {
+                return res.status(400).json({ message: "HQ admin is not attached to a business." });
+            }
+
+            const data = await SubscriptionService.getHQSubscriptionPageData(requestor.businessId);
+            return res.json(data);
+        },
+    ],
+
+    // Switches the logged-in HQ admin's business to a different plan immediately.
+    changePlanPost: [
+        jwtAccessAuth,
+        requireAccessLevel("HQADMIN", "minimum"),
+        validateSchema("body", SubscriptionChangePlanSchema),
+        async (req: Request, res: Response) => {
+            const requestor = req.user as User;
+            if (!requestor.businessId) {
+                return res.status(400).json({ message: "HQ admin is not attached to a business." });
+            }
+
+            const payload = req.body as SubscriptionChangePlanSchemaType;
+            await SubscriptionService.changePlan(
+                requestor.businessId,
+                payload.subscriptionId,
+                payload.additionalBranches
+            );
+
+            return res.status(201).json({ message: "Subscription plan updated" });
+        },
+    ],
+
+    // Toggles auto-renew for the logged-in HQ admin's business subscription.
+    autoRenewPatch: [
+        jwtAccessAuth,
+        requireAccessLevel("HQADMIN", "minimum"),
+        validateSchema("body", SubscriptionAutoRenewSchema),
+        async (req: Request, res: Response) => {
+            const requestor = req.user as User;
+            if (!requestor.businessId) {
+                return res.status(400).json({ message: "HQ admin is not attached to a business." });
+            }
+
+            const payload = req.body as SubscriptionAutoRenewSchemaType;
+            await SubscriptionService.setAutoRenew(requestor.businessId, payload.autoRenew);
+
+            return res.json({
+                message: payload.autoRenew ? "Auto-renew enabled" : "Auto-renew disabled",
+            });
+        },
+    ],
+
+    // Returns the stored payment method for the logged-in HQ admin's business.
+    paymentMethodGet: [
+        jwtAccessAuth,
+        requireAccessLevel("HQADMIN", "minimum"),
+        async (req: Request, res: Response) => {
+            const requestor = req.user as User;
+            if (!requestor.businessId) {
+                return res.status(400).json({ message: "HQ admin is not attached to a business." });
+            }
+
+            const paymentMethod = await SubscriptionService.getPaymentMethodForBusiness(requestor.businessId);
+            return res.json(paymentMethod);
+        },
+    ],
+
+    // Saves/updates the payment method for the logged-in HQ admin's business (stored only; no payment processing).
+    paymentMethodPost: [
+        jwtAccessAuth,
+        requireAccessLevel("HQADMIN", "minimum"),
+        validateSchema("body", PaymentMethodUpsertSchema),
+        async (req: Request, res: Response) => {
+            const requestor = req.user as User;
+            if (!requestor.businessId) {
+                return res.status(400).json({ message: "HQ admin is not attached to a business." });
+            }
+
+            const payload = req.body as PaymentMethodUpsertSchemaType;
+            await SubscriptionService.upsertPaymentMethod(requestor.businessId, payload);
+
+            return res.status(201).json({ message: "Payment method saved" });
         },
     ],
 

@@ -38,6 +38,8 @@ export const TransactionFormCreateSchema = z.object({
     paymentMethod: z.enum(["CASH", "ECASH", "CARD"]),
     discount: z.number().min(0).default(0),
     items: z.array(TransactionItemSchema).min(1),
+    /// Optional client-generated key for offline-to-online sync dedupe.
+    idempotencyKey: z.string().min(1).max(128).optional(),
 });
 
 export const GatewayPaymentCreateSchema = TransactionFormCreateSchema.extend({
@@ -51,6 +53,25 @@ export const TransactionFormUpdateSchema = z.object({
     items: z.array(TransactionItemSchema).optional(),
 });
 
+// ----------------------------- SYNC SCHEMAS ---------------------------------------------
+
+export const TransactionSyncItemSchema = z.object({
+    idempotencyKey: z.string().min(1).max(128),
+    // Accepted for client compatibility; server uses authenticated user scope.
+    branchId: z.number().int().positive().optional(),
+    userId: z.number().int().positive().optional(),
+    totalPrice: z.number().nonnegative().optional(),
+    dateofTransaction: z.coerce.date().optional(),
+    paymentMethod: z.enum(["CASH", "ECASH", "CARD"]),
+    status: z.enum(["PENDING", "VOID", "COMPLETE", "REFUNDED"]).optional(),
+    discount: z.number().min(0).default(0),
+    items: z.array(TransactionItemSchema).min(1),
+});
+
+export const TransactionSyncBatchSchema = z.object({
+    transactions: z.array(TransactionSyncItemSchema).min(1).max(200),
+});
+
 // ----------------------------- TYPES -----------------------------------------------------
 
 export type TransactionQueryType = z.infer<typeof TransactionQuerySchema>;
@@ -58,3 +79,5 @@ export type TransactionSummaryQueryType = z.infer<typeof TransactionSummaryQuery
 export type TransactionFormCreateType = z.infer<typeof TransactionFormCreateSchema>;
 export type GatewayPaymentCreateType = z.infer<typeof GatewayPaymentCreateSchema>;
 export type TransactionFormUpdateType = z.infer<typeof TransactionFormUpdateSchema>;
+export type TransactionSyncItemType = z.infer<typeof TransactionSyncItemSchema>;
+export type TransactionSyncBatchType = z.infer<typeof TransactionSyncBatchSchema>;

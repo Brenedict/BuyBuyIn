@@ -1,0 +1,324 @@
+[
+  {
+    "key": "overall-10",
+    "businessKey": "main",
+    "offerName": "10% Off Overall",
+    "description": "Applied to seeded transactions through the shared pricing service",
+    "offerType": "OVERALL",
+    "offerStatus": "ENABLED",
+    "discountType": "PERCENTAGE",
+    "overallDiscountValue": 10,
+    "isExclusive": false,
+    "startDaysAgo": 30,
+    "endDaysFromNow": 30,
+    "branchKeys": [
+      "main",
+      "north",
+      "south",
+      "east",
+      "west",
+      "central",
+      "laguna",
+      "davao"
+    ],
+    "products": []
+  },
+  {
+    "key": "canvas-tote-special",
+    "businessKey": "main",
+    "offerName": "Canvas Tote Bag Special",
+    "description": "Individual offer for the offers page; never used as a transaction discount",
+    "offerType": "INDIVIDUAL",
+    "offerStatus": "ENABLED",
+    "discountType": null,
+    "overallDiscountValue": null,
+    "isExclusive": false,
+    "startDaysAgo": 30,
+    "endDaysFromNow": 30,
+    "branchKeys": [
+      "main"
+    ],
+    "products": [
+      {
+        "productName": "Canvas Tote Bag (Eco Cream)",
+        "unitDiscountValue": 25,
+        "requiredQuantity": 1,
+        "discountType": "FIXED_VALUE"
+      }
+    ]
+  },
+  {
+    "key": "summer-overall-5",
+    "businessKey": "main",
+    "offerName": "Summer 5% Off",
+    "description": "Seasonal overall discount for summer shoppers",
+    "offerType": "OVERALL",
+    "offerStatus": "ENABLED",
+    "discountType": "PERCENTAGE",
+    "overallDiscountValue": 5,
+    "isExclusive": false,
+    "startDaysAgo": 15,
+    "endDaysFromNow": 45,
+    "branchKeys": [
+      "main",
+      "east",
+      "west"
+    ],
+    "products": []
+  },
+  {
+    "key": "bundle-crewneck",
+    "businessKey": "main",
+    "offerName": "Crewneck Bundle Deal",
+    "description": "Buy 2 crewnecks get fixed discount per unit",
+    "offerType": "INDIVIDUAL",
+    "offerStatus": "ENABLED",
+    "discountType": null,
+    "overallDiscountValue": null,
+    "isExclusive": false,
+    "startDaysAgo": 20,
+    "endDaysFromNow": 40,
+    "branchKeys": [
+      "main",
+      "north",
+      "south"
+    ],
+    "products": [
+      {
+        "productName": "Classic Cotton Crewneck (White - L)",
+        "unitDiscountValue": 50,
+        "requiredQuantity": 2,
+        "discountType": "FIXED_VALUE"
+      },
+      {
+        "productName": "Classic Cotton Crewneck (Black - M)",
+        "unitDiscountValue": 50,
+        "requiredQuantity": 2,
+        "discountType": "FIXED_VALUE"
+      }
+    ]
+  },
+  {
+    "key": "jeans-percent-off",
+    "businessKey": "main",
+    "offerName": "Jeans 15% Off",
+    "description": "Percentage discount on selected jeans",
+    "offerType": "INDIVIDUAL",
+    "offerStatus": "ENABLED",
+    "discountType": null,
+    "overallDiscountValue": null,
+    "isExclusive": false,
+    "startDaysAgo": 10,
+    "endDaysFromNow": 60,
+    "branchKeys": [
+      "main",
+      "central",
+      "laguna"
+    ],
+    "products": [
+      {
+        "productName": "Slim Fit Denim Jeans (Dark Wash - 32)",
+        "unitDiscountValue": 15,
+        "requiredQuantity": 1,
+        "discountType": "PERCENTAGE"
+      },
+      {
+        "productName": "Slim Fit Denim Jeans (Black - 30)",
+        "unitDiscountValue": 15,
+        "requiredQuantity": 1,
+        "discountType": "PERCENTAGE"
+      }
+    ]
+  },
+  {
+    "key": "weekend-overall-200",
+    "businessKey": "main",
+    "offerName": "Weekend Flat 200 Off",
+    "description": "Fixed overall discount for weekend promo",
+    "offerType": "OVERALL",
+    "offerStatus": "DISABLED",
+    "discountType": "FIXED_VALUE",
+    "overallDiscountValue": 200,
+    "isExclusive": false,
+    "startDaysAgo": 5,
+    "endDaysFromNow": 25,
+    "branchKeys": [
+      "north",
+      "south"
+    ],
+    "products": []
+  },
+  {
+    "key": "hoodie-special",
+    "businessKey": "main",
+    "offerName": "Hoodie Season Special",
+    "description": "Discount on hoodies for rainy season",
+    "offerType": "INDIVIDUAL",
+    "offerStatus": "ENABLED",
+    "discountType": null,
+    "overallDiscountValue": null,
+    "isExclusive": true,
+    "startDaysAgo": 30,
+    "endDaysFromNow": 30,
+    "branchKeys": [
+      "main",
+      "north",
+      "east",
+      "davao"
+    ],
+    "products": [
+      {
+        "productName": "Oversized Streetwear Hoodie (Sage - L)",
+        "unitDiscountValue": 150,
+        "requiredQuantity": 1,
+        "discountType": "FIXED_VALUE"
+      },
+      {
+        "productName": "Pullover Hoodie (Black - M)",
+        "unitDiscountValue": 10,
+        "requiredQuantity": 1,
+        "discountType": "PERCENTAGE"
+      }
+    ]
+  },
+  {
+    "key": "back-to-school",
+    "businessKey": "main",
+    "offerName": "Back To School Bundle",
+    "description": "School essentials individual offer",
+    "offerType": "INDIVIDUAL",
+    "offerStatus": "DRAFT",
+    "discountType": null,
+    "overallDiscountValue": null,
+    "isExclusive": false,
+    "startDaysAgo": 0,
+    "endDaysFromNow": 90,
+    "branchKeys": [
+      "main",
+      "laguna",
+      "davao"
+    ],
+    "products": [
+      {
+        "productName": "School Uniform Polo (White - M)",
+        "unitDiscountValue": 50,
+        "requiredQuantity": 2,
+        "discountType": "FIXED_VALUE"
+      },
+      {
+        "productName": "School Uniform Blouse (White - S)",
+        "unitDiscountValue": 50,
+        "requiredQuantity": 2,
+        "discountType": "FIXED_VALUE"
+      },
+      {
+        "productName": "Notebook Spiral 100pg",
+        "unitDiscountValue": 5,
+        "requiredQuantity": 3,
+        "discountType": "FIXED_VALUE"
+      }
+    ]
+  },
+  {
+    "key": "clearance-overall-15",
+    "businessKey": "main",
+    "offerName": "Clearance 15% Off",
+    "description": "Clearance overall discount draft",
+    "offerType": "OVERALL",
+    "offerStatus": "DRAFT",
+    "discountType": "PERCENTAGE",
+    "overallDiscountValue": 15,
+    "isExclusive": false,
+    "startDaysAgo": 0,
+    "endDaysFromNow": 15,
+    "branchKeys": [
+      "south",
+      "west"
+    ],
+    "products": []
+  },
+  {
+    "key": "footwear-deal",
+    "businessKey": "main",
+    "offerName": "Footwear Deal",
+    "description": "Discount on selected footwear",
+    "offerType": "INDIVIDUAL",
+    "offerStatus": "ENABLED",
+    "discountType": null,
+    "overallDiscountValue": null,
+    "isExclusive": false,
+    "startDaysAgo": 7,
+    "endDaysFromNow": 30,
+    "branchKeys": [
+      "main",
+      "north",
+      "south",
+      "central"
+    ],
+    "products": [
+      {
+        "productName": "White Sneakers (Size 40)",
+        "unitDiscountValue": 10,
+        "requiredQuantity": 1,
+        "discountType": "PERCENTAGE"
+      },
+      {
+        "productName": "Rubber Sandals (Brown - 41)",
+        "unitDiscountValue": 50,
+        "requiredQuantity": 1,
+        "discountType": "FIXED_VALUE"
+      }
+    ]
+  },
+  {
+    "key": "accessories-promo",
+    "businessKey": "main",
+    "offerName": "Accessories Promo",
+    "description": "Small promo on accessories",
+    "offerType": "INDIVIDUAL",
+    "offerStatus": "DISABLED",
+    "discountType": null,
+    "overallDiscountValue": null,
+    "isExclusive": false,
+    "startDaysAgo": 60,
+    "endDaysFromNow": 5,
+    "branchKeys": [
+      "main",
+      "west",
+      "central"
+    ],
+    "products": [
+      {
+        "productName": "Sunglasses Classic (Black)",
+        "unitDiscountValue": 20,
+        "requiredQuantity": 1,
+        "discountType": "PERCENTAGE"
+      },
+      {
+        "productName": "Wallet Bifold (Brown)",
+        "unitDiscountValue": 30,
+        "requiredQuantity": 1,
+        "discountType": "FIXED_VALUE"
+      }
+    ]
+  },
+  {
+    "key": "loyalty-overall-8",
+    "businessKey": "main",
+    "offerName": "Loyalty 8% Off",
+    "description": "Loyalty overall discount for selected branches",
+    "offerType": "OVERALL",
+    "offerStatus": "ENABLED",
+    "discountType": "PERCENTAGE",
+    "overallDiscountValue": 8,
+    "isExclusive": false,
+    "startDaysAgo": 45,
+    "endDaysFromNow": 120,
+    "branchKeys": [
+      "laguna",
+      "davao",
+      "central"
+    ],
+    "products": []
+  }
+]

@@ -14,6 +14,7 @@ import { ActionButtons } from "../../components/partials/TablePartials";
 import { AnalyticsCard, PerformanceCard, SalesOverviewCard } from "../../components/partials/DashboardPartials";
 import { formatShortDate } from "../../utils/dateUtils";
 import { type ChartColorName } from "../../utils/chartColors";
+import { formatUserId } from "../../utils/formatId";
  
 
 // Hooks
@@ -227,7 +228,7 @@ export function BranchManager_Dashboard() {
                             </Table.Row>
                             {data.activeEmployees.map((employee) => (
                                 <Table.Row key={employee.id}>
-                                    <Table.Data text={String(employee.id)} />
+                                    <Table.Data text={formatUserId(employee.id)} />
                                     <Table.Data text={employee.name} />
                                     <Table.Data text={employee.roleName} />
                                     <Table.Data text={NumberFormat(employee.totalSales, "₱")} />

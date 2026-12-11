@@ -16,6 +16,7 @@ import useNavigatePage from "../../../hooks/useNavigatePage";
 
 // API Services
 import type { TransactionEntry, TransactionItemEntry } from "../../../api/transactionService";
+import { formatTransactionId } from "../../../utils/formatId";
 
 const PAYMENT_METHOD_LABELS: Record<PaymentMethodType, string> = {
     CASH: "Cash",
@@ -111,7 +112,7 @@ export function BranchManagerTransactionPopup({ returnTo }: { returnTo: string }
 
     return (
         <PopUp
-            title={`ID: ${transaction.id}`}
+            title={`ID: ${formatTransactionId(transaction.id)}`}
             subtitle="Transaction Details"
             size="lg"
             className="overflow-hidden"

@@ -17,6 +17,7 @@ import StorefrontIcon from "@mui/icons-material/Storefront";
 
 // Utils
 import { formatFullDate } from "../../utils/dateUtils";
+import { formatBranchId } from "../../utils/formatId";
 
 // Hooks
 import { useFormSearchParams } from "../../hooks/useFormSearchParams";
@@ -198,7 +199,7 @@ function BranchSubscriptionSection() {
                     const status: BranchStatusProps["status"] = branch.isActive ? "active" : "inactive";
                     return (
                         <Table.Row key={branch.id}>
-                            <Table.Data text={`Branch #${branch.id}`} className="w-[25%]" />
+                            <Table.Data text={formatBranchId(branch.id)} className="w-[25%]" />
                             <Table.Data text={branch.location} className="w-[50%]" />
                             <Table.Data className="w-[25%]">
                                 <div className="flex justify-center">

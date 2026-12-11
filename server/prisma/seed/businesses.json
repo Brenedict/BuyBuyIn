@@ -1,0 +1,38 @@
+{
+  "main": {
+    "key": "main",
+    "name": "BuyBuyIn Trading Corp.",
+    "location": "Quezon City, Metro Manila",
+    "subscription": {
+      "planPackageType": "BASIC",
+      "additionalBranches": 0,
+      "dateApplied": "now",
+      "autoRenew": true
+    },
+    "paymentMethod": {
+      "cardHolderName": "BuyBuyIn Trading Corp.",
+      "cardLast4": "4562",
+      "expirationDate": "08/30",
+      "billingEmail": "billing@buybuyin.com",
+      "isDefault": true
+    }
+  },
+  "hq-demo": {
+    "key": "hq-demo",
+    "name": "BuyBuyIn HQ Demo Corp.",
+    "location": "Metro Manila",
+    "subscription": {
+      "planPackageType": "ENTERPRISE",
+      "additionalBranches": 2,
+      "dateApplied": "2027-12-18T00:00:00.000Z",
+      "autoRenew": true
+    },
+    "paymentMethod": {
+      "cardHolderName": "BuyBuyIn HQ",
+      "cardLast4": "4242",
+      "expirationDate": "12/28",
+      "billingEmail": "billing@buybuyin.com",
+      "isDefault": true
+    }
+  }
+}

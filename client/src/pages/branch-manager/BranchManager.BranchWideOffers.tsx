@@ -29,6 +29,7 @@ import type { BranchWideOfferEntry, BranchWideOfferStatusType } from "@buybuyin/
 // Routes & Utils
 import { ROUTES } from "../../routes/Routes";
 import { formatMonthDay } from "../../utils/dateUtils";
+import { formatBranchId } from "../../utils/formatId";
 
 type StatusVariant = "enabled" | "disabled" | "draft";
 
@@ -148,7 +149,7 @@ export function BranchManager_BranchWideOffers() {
     const { values, handleChange } = useFormSearchParams({ search: "", page: "" });
 
     const branch = options.branches[0];
-    const branchDetails = branch ? `Branch #${branch.branchId}` : "No branch assigned";
+    const branchDetails = branch ? `Branch ${formatBranchId(branch.branchId)}` : "No branch assigned";
 
     const normalizedQuery = values.search.trim().toLowerCase();
     const filteredOffers = list.items.filter((offer) => {

@@ -23,6 +23,8 @@ import {
     type SuspendedPosSale,
 } from "../../context/PosContext";
 
+import { formatTransactionId } from "../../utils/formatId";
+
 import { Add, Remove } from "@mui/icons-material";
 
 type PaymentMethod = "CASH" | "ECASH" | "CARD";
@@ -524,7 +526,7 @@ export function Cashier_PointOfSale() {
                                                 weight="medium"
                                                 size="normal"
                                             >
-                                                Transaction #: {lastTransactionId ?? "Not saved"}
+                                                Transaction #: {lastTransactionId === null ? "Not saved" : formatTransactionId(lastTransactionId)}
                                             </Text>
                                             <Text
                                                 className="min-w-0 [&>p]:wrap-break-word"

@@ -20,6 +20,7 @@ import {
 } from "../../components/partials/DashboardPartials";
 import { TableFilterBar } from "../../components/TableFilterBar";
 import { type ChartColorName } from "../../utils/chartColors";
+import { formatBranchId } from "../../utils/formatId";
 
 export function NumberFormat(value: number, symbol?: string) {
     return `${symbol ?? ""} ${value.toLocaleString()}`;
@@ -230,7 +231,7 @@ export function HQ_Dashboard() {
                             </Table.Row>
                             {filteredBranches.map((branch) => (
                                 <Table.Row key={branch.id}>
-                                    <Table.Data text={`BR-${branch.id}`} />
+                                    <Table.Data text={formatBranchId(branch.id)} />
                                     <Table.Data>
                                         <PrimarySecondaryText primary={branch.branchName} secondary={branch.location} />
                                     </Table.Data>

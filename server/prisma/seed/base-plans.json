@@ -1,0 +1,38 @@
+[
+  {
+    "packageType": "BASIC",
+    "packageName": "Basic",
+    "description": "For small businesses getting started",
+    "numberBranches": 1,
+    "baseCost": 1999,
+    "additionalBranchCost": 999,
+    "duration": 1,
+    "hqAdminAccountLimit": 2,
+    "branchManagerAccountLimit": 2,
+    "cashierAccountLimit": 5
+  },
+  {
+    "packageType": "PRO",
+    "packageName": "Pro",
+    "description": "For growing businesses with more branches",
+    "numberBranches": 5,
+    "baseCost": 4999,
+    "additionalBranchCost": 999,
+    "duration": 1,
+    "hqAdminAccountLimit": 10,
+    "branchManagerAccountLimit": 10,
+    "cashierAccountLimit": 25
+  },
+  {
+    "packageType": "ENTERPRISE",
+    "packageName": "Enterprise",
+    "description": "For large businesses needing maximum capacity",
+    "numberBranches": 10,
+    "baseCost": 8999,
+    "additionalBranchCost": 999,
+    "duration": 1,
+    "hqAdminAccountLimit": 20,
+    "branchManagerAccountLimit": 20,
+    "cashierAccountLimit": 50
+  }
+]

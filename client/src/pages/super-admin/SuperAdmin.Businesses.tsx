@@ -19,6 +19,7 @@ import useNavigatePage from "../../hooks/useNavigatePage";
 
 // API Services
 import type { RegistrationBusinessEntry } from "@buybuyin/shared/schema/registration";
+import { formatBusinessId } from "../../utils/formatId";
 
 export function SuperAdmin_Businesses() {
     // Used for redirecting
@@ -64,7 +65,7 @@ export function SuperAdmin_Businesses() {
 
                             {businesses.map((business) => (
                                 <Table.Row key={business.id}>
-                                    <Table.Data size="normal" text={String(business.id)} />
+                                    <Table.Data size="normal" text={formatBusinessId(business.id)} />
                                     <Table.Data size="normal" text={business.name} />
                                     <Table.Data size="normal" text={business.location} />
                                     <Table.Data>

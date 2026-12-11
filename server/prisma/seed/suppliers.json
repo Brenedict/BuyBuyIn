@@ -1,0 +1,242 @@
+[
+  {
+    "businessKey": "main",
+    "supplierName": "OfficeWorld PH",
+    "contactPerson": "John Doe",
+    "email": "restock@officeworldph.net",
+    "contactNumber": "09817929146",
+    "address": "123 Ayala Avenue, Makati City, Metro Manila, 1226"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Printex PH",
+    "contactPerson": "Jane Doe",
+    "email": "order@printexph.com",
+    "contactNumber": "09957222447",
+    "address": "45 Quezon Avenue, Diliman, Quezon City, 1101"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Taytay Garments Co.",
+    "contactPerson": "Mateo Santos",
+    "email": "b2b@taytaygarments.ph",
+    "contactNumber": "09175558899",
+    "address": "Block 4, Lot 12, Kadalagahan St., Taytay, Rizal, 1920"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Manila Textile Distributors",
+    "contactPerson": "Sofia Reyes",
+    "email": "wholesale@manilatextile.com",
+    "contactNumber": "09183334455",
+    "address": "842 Juan Luna St., Binondo, Manila, 1006"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Vivas Apparel Manufacturing",
+    "contactPerson": "Carlos Vivas",
+    "email": "factory@vivasapparel.com.ph",
+    "contactNumber": "09227776611",
+    "address": "12 Industrial Highway, Bagumbayan, Taguig City, 1630"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Island Styles Garments",
+    "contactPerson": "Mikaela Cruz",
+    "email": "hello@islandstyles.ph",
+    "contactNumber": "09176664422",
+    "address": "22 Sampaguita St., Lucban, Quezon, 4328"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Northpoint Office Supplies",
+    "contactPerson": "Ramon dela Rosa",
+    "email": "sales@northpointoffice.ph",
+    "contactNumber": "09170001111",
+    "address": "88 EDSA, Quezon City, 1105"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Luzon Paper Traders",
+    "contactPerson": "Elena Bautista",
+    "email": "orders@luzonpaper.ph",
+    "contactNumber": "09170001112",
+    "address": "15 Magsaysay Blvd., Caloocan City, 1400"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Metro Stitch Works",
+    "contactPerson": "Jomar Villanueva",
+    "email": "contact@metrostitch.ph",
+    "contactNumber": "09170001113",
+    "address": "9 Textile Road, Valenzuela City, 1440"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Cebu Comfort Wear",
+    "contactPerson": "Liza Tan",
+    "email": "supply@cebucomfort.ph",
+    "contactNumber": "09170001114",
+    "address": "56 Osmena Blvd., Cebu City, 6000"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Davao Active Gear",
+    "contactPerson": "Noel Mercado",
+    "email": "hello@davaoactive.ph",
+    "contactNumber": "09170001115",
+    "address": "12 JP Laurel Ave., Davao City, 8000"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Baguio Knits Co.",
+    "contactPerson": "Grace Uy",
+    "email": "orders@baguioknits.ph",
+    "contactNumber": "09170001116",
+    "address": "34 Session Road, Baguio City, 2600"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Laguna Leather Goods",
+    "contactPerson": "Patrick Sy",
+    "email": "sales@lagunaleather.ph",
+    "contactNumber": "09170001117",
+    "address": "7 National Highway, Calamba, Laguna, 4027"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Pampanga Denim House",
+    "contactPerson": "Rhea Gomez",
+    "email": "b2b@pampangadenim.ph",
+    "contactNumber": "09170001118",
+    "address": "102 MacArthur Hwy, San Fernando, Pampanga, 2000"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Iloilo Basics Supply",
+    "contactPerson": "Marco Flores",
+    "email": "info@iloilobasics.ph",
+    "contactNumber": "09170001119",
+    "address": "18 Jaro Plaza, Iloilo City, 5000"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Rizal Print & Pack",
+    "contactPerson": "Tessa Navarro",
+    "email": "print@rizalpack.ph",
+    "contactNumber": "09170001120",
+    "address": "3 Ortigas Ave. Ext., Cainta, Rizal, 1900"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Makati Fashion Source",
+    "contactPerson": "Adrian Lim",
+    "email": "source@makatifashion.ph",
+    "contactNumber": "09170001121",
+    "address": "210 Chino Roces Ave., Makati City, 1231"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Quezon Sportswear Inc.",
+    "contactPerson": "Bea Ramos",
+    "email": "orders@quezonsporswear.ph",
+    "contactNumber": "09170001122",
+    "address": "77 Commonwealth Ave., Quezon City, 1121"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Pasig Urban Threads",
+    "contactPerson": "Ian Castillo",
+    "email": "sales@pasigurban.ph",
+    "contactNumber": "09170001123",
+    "address": "5 F. Ortigas Jr. Road, Pasig City, 1605"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Bulacan Cotton Mills",
+    "contactPerson": "Maricel David",
+    "email": "mills@bulacancotton.ph",
+    "contactNumber": "09170001124",
+    "address": "44 McArthur Hwy, Malolos, Bulacan, 3000"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Tagaytay Outerwear Co.",
+    "contactPerson": "Joey Salazar",
+    "email": "hello@tagaytayouter.ph",
+    "contactNumber": "09170001125",
+    "address": "9 Aguinaldo Hwy, Tagaytay City, 4120"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Batangas Footwear & Bags",
+    "contactPerson": "Lorna Perez",
+    "email": "supply@batangasfb.ph",
+    "contactNumber": "09170001126",
+    "address": "21 P. Burgos St., Batangas City, 4200"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Manila Essentials Trading",
+    "contactPerson": "Henry Ong",
+    "email": "trade@manilaessentials.ph",
+    "contactNumber": "09170001127",
+    "address": "300 Recto Ave., Manila, 1008"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Cavite Garment Hub",
+    "contactPerson": "Faye Mendoza",
+    "email": "hub@cavitegarment.ph",
+    "contactNumber": "09170001128",
+    "address": "15 Governor's Drive, Dasmarinas, Cavite, 4114"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Subic Lifestyle Brands",
+    "contactPerson": "Kevin Corpuz",
+    "email": "brands@subiclifestyle.ph",
+    "contactNumber": "09170001129",
+    "address": "8 Waterfront Road, Subic Bay, Olongapo, 2200"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Nueva Ecija Workwear",
+    "contactPerson": "Dina Aquino",
+    "email": "orders@neworkwear.ph",
+    "contactNumber": "09170001130",
+    "address": "66 Maharlika Hwy, Cabanatuan City, 3100"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Palawan Resort Wear",
+    "contactPerson": "Myles Santos",
+    "email": "resort@palawanwear.ph",
+    "contactNumber": "09170001131",
+    "address": "2 Rizal Ave., Puerto Princesa, Palawan, 5300"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Bacolod Everyday Apparel",
+    "contactPerson": "Celine Go",
+    "email": "hello@bacolodeveryday.ph",
+    "contactNumber": "09170001132",
+    "address": "11 Lacson St., Bacolod City, 6100"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Zamboanga Fabric Depot",
+    "contactPerson": "Omar Hassan",
+    "email": "depot@zamboangafabric.ph",
+    "contactNumber": "09170001133",
+    "address": "90 Veterans Ave., Zamboanga City, 7000"
+  },
+  {
+    "businessKey": "main",
+    "supplierName": "Mindoro Accessories Co.",
+    "contactPerson": "Ivy Reyes",
+    "email": "contact@mindoroaccessories.ph",
+    "contactNumber": "09170001134",
+    "address": "5 M.H. del Pilar St., Calapan, Mindoro, 5200"
+  }
+]

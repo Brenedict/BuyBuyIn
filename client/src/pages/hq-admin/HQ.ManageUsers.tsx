@@ -29,6 +29,7 @@ import { ROUTES } from "../../routes/Routes";
 // API Services
 import type { ManageUsersPageData } from "../../api/registrationService";
 import { AccountStatusType } from "@buybuyin/shared/prisma/enums";
+import { formatBranchId, formatUserId } from "../../utils/formatId";
 
 /* MAIN COMPONENT */
 export default function HQAdmin_ManageUsers() {
@@ -282,7 +283,7 @@ function BranchesSection({
                     </Table.Row>
                     {filteredBranches.map((branch: any) => (
                         <Table.Row key={branch.id} borderedBottom>
-                            <Table.Data text={String(branch.id)} />
+                            <Table.Data text={formatBranchId(branch.id)} />
                             <Table.Data text={branch.location} />
                             <Table.Data text={branch.accountLimit.toString()} />
                             <Table.Data>
@@ -371,7 +372,7 @@ function BranchManagersSection({
                     </Table.Row>
                     {filteredManagers.map((manager: any) => (
                         <Table.Row key={manager.id} borderedBottom>
-                            <Table.Data text={String(manager.id)} />
+                            <Table.Data text={formatUserId(manager.id)} />
                             <Table.Data text={manager.branch?.location ?? "—"} />
                             <Table.Data text={manager.firstName} />
                             <Table.Data text={manager.lastName} />

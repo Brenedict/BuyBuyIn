@@ -33,6 +33,7 @@ import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 // Routes & Utils
 import { ROUTES } from "../../routes/Routes";
 import { formatShortDate, type TransactionTimeframe } from "../../utils/dateUtils";
+import { formatTransactionId, formatUserId } from "../../utils/formatId";
 
 export function NumberFormat(value: number, symbol?: string) {
     return `${symbol ?? ""}${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -264,7 +265,7 @@ function TransactionListSection({ transactions, onView }: TransactionListProps) 
                         <Table.Row key={txn.id} borderedBottom>
                             <Table.Data>
                                 <div className="mx-auto w-[160px] break-all text-center font-medium leading-tight text-brown">
-                                    {txn.id}
+                                    {formatTransactionId(txn.id)}
                                 </div>
                             </Table.Data>
                             <Table.Data>
@@ -308,7 +309,7 @@ export default function BranchManager_Transactions() {
     const rows: TransactionRow[] = transactions.map((txn) => ({
         id: txn.id,
         userId: txn.user?.id ?? null,
-        cashier: txn.user ? `${txn.user.firstName} ${txn.user.lastName}`.trim() || String(txn.user.id) : "-",
+        cashier: txn.user ? `${txn.user.firstName} ${txn.user.lastName}`.trim() || formatUserId(txn.user.id) : "-",
         quantity: txn.transactionItems.length,
         price: txn.totalPrice,
         dateofTransaction: txn.dateofTransaction,

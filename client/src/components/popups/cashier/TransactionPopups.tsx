@@ -14,6 +14,7 @@ import { usePos } from "../../../context/PosContext";
 import { getPosTransactions, type PosTransactionListItem } from "../../../api/posService";
 
 import type { BranchInventoryProduct } from "@buybuyin/shared/schema/branchInventory";
+import { formatTransactionId } from "../../../utils/formatId";
 
 export function ResumeTransactionsPopup() {
     const navigate = useNavigatePage();
@@ -157,7 +158,7 @@ export function ReprintTransactionsPopup() {
                         return (
                             <Table.Row key={transaction.id} bgVariant={isSelected ? "cream" : "off-white"}>
                                 <Table.Data
-                                    text={`#${String(transaction.id).padStart(9, "0")}`}
+                                    text={formatTransactionId(transaction.id)}
                                     className="cursor-pointer"
                                     onClick={handleSelect}
                                 />

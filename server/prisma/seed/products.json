@@ -1,0 +1,1202 @@
+[
+  {
+    "businessKey": "main",
+    "productName": "Thermal Receipt Paper 80mm",
+    "categoryName": "Printing",
+    "supplierName": "Printex PH",
+    "basePrice": 28.8,
+    "shelfPrice": 48.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Ballpen Black (Box/12)",
+    "categoryName": "General",
+    "supplierName": "OfficeWorld PH",
+    "basePrice": 43.2,
+    "shelfPrice": 72.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Premium Pique Polo Shirt (Navy - L)",
+    "categoryName": "Polo Shirts",
+    "supplierName": "Taytay Garments Co.",
+    "basePrice": 359.4,
+    "shelfPrice": 599.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Performance Jogger Pants (Charcoal - M)",
+    "categoryName": "Activewear",
+    "supplierName": "Vivas Apparel Manufacturing",
+    "basePrice": 479.4,
+    "shelfPrice": 799.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Athletic Mesh Gym Shorts (Black - XL)",
+    "categoryName": "Activewear",
+    "supplierName": "Vivas Apparel Manufacturing",
+    "basePrice": 270.0,
+    "shelfPrice": 450.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Knitted Crop Cardigan (Beige - FS)",
+    "categoryName": "Jackets",
+    "supplierName": "Island Styles Garments",
+    "basePrice": 419.4,
+    "shelfPrice": 699.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Canvas Tote Bag (Eco Cream)",
+    "categoryName": "Accessories",
+    "supplierName": "Manila Textile Distributors",
+    "basePrice": 150.0,
+    "shelfPrice": 250.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "High-Waisted Denim Shorts (Light Wash - 28)",
+    "categoryName": "Shorts",
+    "supplierName": "Manila Textile Distributors",
+    "basePrice": 419.4,
+    "shelfPrice": 699.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Classic Cotton Crewneck (White - L)",
+    "categoryName": "T-Shirts",
+    "supplierName": "Taytay Garments Co.",
+    "basePrice": 239.4,
+    "shelfPrice": 399.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Waterproof Windbreaker Jacket (Navy - M)",
+    "categoryName": "Jackets",
+    "supplierName": "Vivas Apparel Manufacturing",
+    "basePrice": 1139.4,
+    "shelfPrice": 1899.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Classic Cotton Crewneck (Black - M)",
+    "categoryName": "T-Shirts",
+    "supplierName": "Taytay Garments Co.",
+    "basePrice": 239.4,
+    "shelfPrice": 399.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Slim Fit Denim Jeans (Dark Wash - 32)",
+    "categoryName": "Jeans",
+    "supplierName": "Manila Textile Distributors",
+    "basePrice": 779.4,
+    "shelfPrice": 1299.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Oversized Streetwear Hoodie (Sage - L)",
+    "categoryName": "Hoodies",
+    "supplierName": "Vivas Apparel Manufacturing",
+    "basePrice": 899.4,
+    "shelfPrice": 1499.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Floral Summer Midi Dress (Pastel - S)",
+    "categoryName": "Dresses",
+    "supplierName": "Island Styles Garments",
+    "basePrice": 539.4,
+    "shelfPrice": 899.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "A4 Bond Paper Ream",
+    "categoryName": "Printing",
+    "supplierName": "Printex PH",
+    "basePrice": 132.0,
+    "shelfPrice": 220.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "POS Receipt Roll 57mm",
+    "categoryName": "Printing",
+    "supplierName": "Rizal Print & Pack",
+    "basePrice": 21.0,
+    "shelfPrice": 35.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Ink Cartridge Black",
+    "categoryName": "Printing",
+    "supplierName": "Northpoint Office Supplies",
+    "basePrice": 510.0,
+    "shelfPrice": 850.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Ink Cartridge Color",
+    "categoryName": "Printing",
+    "supplierName": "OfficeWorld PH",
+    "basePrice": 570.0,
+    "shelfPrice": 950.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Sticker Paper Matte A4",
+    "categoryName": "Printing",
+    "supplierName": "Printex PH",
+    "basePrice": 108.0,
+    "shelfPrice": 180.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Notebook Spiral 100pg",
+    "categoryName": "General",
+    "supplierName": "OfficeWorld PH",
+    "basePrice": 27.0,
+    "shelfPrice": 45.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Scotch Tape 1in",
+    "categoryName": "General",
+    "supplierName": "Northpoint Office Supplies",
+    "basePrice": 15.0,
+    "shelfPrice": 25.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Stapler Heavy Duty",
+    "categoryName": "General",
+    "supplierName": "Manila Essentials Trading",
+    "basePrice": 96.0,
+    "shelfPrice": 160.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Marker Permanent Black",
+    "categoryName": "General",
+    "supplierName": "Luzon Paper Traders",
+    "basePrice": 33.0,
+    "shelfPrice": 55.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Clipboard A4 Plastic",
+    "categoryName": "General",
+    "supplierName": "OfficeWorld PH",
+    "basePrice": 45.0,
+    "shelfPrice": 75.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Premium Pique Polo Shirt (White - M)",
+    "categoryName": "Polo Shirts",
+    "supplierName": "Taytay Garments Co.",
+    "basePrice": 359.4,
+    "shelfPrice": 599.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Premium Pique Polo Shirt (Black - XL)",
+    "categoryName": "Polo Shirts",
+    "supplierName": "Makati Fashion Source",
+    "basePrice": 359.4,
+    "shelfPrice": 599.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Classic Polo Shirt (Maroon - L)",
+    "categoryName": "Polo Shirts",
+    "supplierName": "Cavite Garment Hub",
+    "basePrice": 329.4,
+    "shelfPrice": 549.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Dri-Fit Polo Shirt (Gray - M)",
+    "categoryName": "Polo Shirts",
+    "supplierName": "Bulacan Cotton Mills",
+    "basePrice": 389.4,
+    "shelfPrice": 649.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Embroidered Polo Shirt (Navy - S)",
+    "categoryName": "Polo Shirts",
+    "supplierName": "Taytay Garments Co.",
+    "basePrice": 419.4,
+    "shelfPrice": 699.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Performance Jogger Pants (Black - L)",
+    "categoryName": "Activewear",
+    "supplierName": "Vivas Apparel Manufacturing",
+    "basePrice": 479.4,
+    "shelfPrice": 799.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Athletic Mesh Gym Shorts (Navy - M)",
+    "categoryName": "Activewear",
+    "supplierName": "Davao Active Gear",
+    "basePrice": 270.0,
+    "shelfPrice": 450.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Compression Leggings (Black - S)",
+    "categoryName": "Activewear",
+    "supplierName": "Quezon Sportswear Inc.",
+    "basePrice": 390.0,
+    "shelfPrice": 650.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Sports Bra (Gray - M)",
+    "categoryName": "Activewear",
+    "supplierName": "Subic Lifestyle Brands",
+    "basePrice": 299.4,
+    "shelfPrice": 499.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Running Tank Top (White - L)",
+    "categoryName": "Activewear",
+    "supplierName": "Vivas Apparel Manufacturing",
+    "basePrice": 239.4,
+    "shelfPrice": 399.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Lightweight Bomber Jacket (Olive - M)",
+    "categoryName": "Jackets",
+    "supplierName": "Vivas Apparel Manufacturing",
+    "basePrice": 1019.4,
+    "shelfPrice": 1699.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Denim Jacket (Blue - L)",
+    "categoryName": "Jackets",
+    "supplierName": "Tagaytay Outerwear Co.",
+    "basePrice": 959.4,
+    "shelfPrice": 1599.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Fleece Zip Jacket (Black - XL)",
+    "categoryName": "Jackets",
+    "supplierName": "Island Styles Garments",
+    "basePrice": 779.4,
+    "shelfPrice": 1299.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Windbreaker Jacket (Red - M)",
+    "categoryName": "Jackets",
+    "supplierName": "Cebu Comfort Wear",
+    "basePrice": 839.4,
+    "shelfPrice": 1399.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Varsity Jacket (Navy - L)",
+    "categoryName": "Jackets",
+    "supplierName": "Vivas Apparel Manufacturing",
+    "basePrice": 1139.4,
+    "shelfPrice": 1899.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Leather Belt (Brown - 34)",
+    "categoryName": "Belts",
+    "supplierName": "Laguna Leather Goods",
+    "basePrice": 210.0,
+    "shelfPrice": 350.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Canvas Belt (Black - 32)",
+    "categoryName": "Belts",
+    "supplierName": "Batangas Footwear & Bags",
+    "basePrice": 150.0,
+    "shelfPrice": 250.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Braided Belt (Tan - 36)",
+    "categoryName": "Belts",
+    "supplierName": "Manila Textile Distributors",
+    "basePrice": 179.4,
+    "shelfPrice": 299.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Dress Belt (Black - 34)",
+    "categoryName": "Belts",
+    "supplierName": "Mindoro Accessories Co.",
+    "basePrice": 270.0,
+    "shelfPrice": 450.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Baseball Cap (Navy)",
+    "categoryName": "Caps & Hats",
+    "supplierName": "Mindoro Accessories Co.",
+    "basePrice": 179.4,
+    "shelfPrice": 299.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Bucket Hat (Beige)",
+    "categoryName": "Caps & Hats",
+    "supplierName": "Pasig Urban Threads",
+    "basePrice": 209.4,
+    "shelfPrice": 349.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Snapback Cap (Black)",
+    "categoryName": "Caps & Hats",
+    "supplierName": "Davao Active Gear",
+    "basePrice": 239.4,
+    "shelfPrice": 399.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Sun Visor (White)",
+    "categoryName": "Caps & Hats",
+    "supplierName": "Manila Essentials Trading",
+    "basePrice": 149.4,
+    "shelfPrice": 249.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Cargo Shorts (Khaki - 32)",
+    "categoryName": "Shorts",
+    "supplierName": "Manila Textile Distributors",
+    "basePrice": 389.4,
+    "shelfPrice": 649.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Board Shorts (Blue - L)",
+    "categoryName": "Shorts",
+    "supplierName": "Pasig Urban Threads",
+    "basePrice": 329.4,
+    "shelfPrice": 549.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Chino Shorts (Navy - 30)",
+    "categoryName": "Shorts",
+    "supplierName": "Cebu Comfort Wear",
+    "basePrice": 359.4,
+    "shelfPrice": 599.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Athletic Shorts (Gray - M)",
+    "categoryName": "Shorts",
+    "supplierName": "Palawan Resort Wear",
+    "basePrice": 239.4,
+    "shelfPrice": 399.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Classic Cotton Crewneck (Gray - XL)",
+    "categoryName": "T-Shirts",
+    "supplierName": "Taytay Garments Co.",
+    "basePrice": 239.4,
+    "shelfPrice": 399.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "V-Neck Tee (White - M)",
+    "categoryName": "T-Shirts",
+    "supplierName": "Bacolod Everyday Apparel",
+    "basePrice": 209.4,
+    "shelfPrice": 349.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Graphic Tee (Black - L)",
+    "categoryName": "T-Shirts",
+    "supplierName": "Iloilo Basics Supply",
+    "basePrice": 269.4,
+    "shelfPrice": 449.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Pocket Tee (Olive - M)",
+    "categoryName": "T-Shirts",
+    "supplierName": "Bulacan Cotton Mills",
+    "basePrice": 239.4,
+    "shelfPrice": 399.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Oversized Tee (Cream - L)",
+    "categoryName": "T-Shirts",
+    "supplierName": "Taytay Garments Co.",
+    "basePrice": 299.4,
+    "shelfPrice": 499.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Slim Fit Denim Jeans (Black - 30)",
+    "categoryName": "Jeans",
+    "supplierName": "Manila Textile Distributors",
+    "basePrice": 779.4,
+    "shelfPrice": 1299.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Relaxed Fit Jeans (Blue - 34)",
+    "categoryName": "Jeans",
+    "supplierName": "Pampanga Denim House",
+    "basePrice": 719.4,
+    "shelfPrice": 1199.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Straight Cut Jeans (Gray - 32)",
+    "categoryName": "Jeans",
+    "supplierName": "Makati Fashion Source",
+    "basePrice": 749.4,
+    "shelfPrice": 1249.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Skinny Jeans (Dark Blue - 28)",
+    "categoryName": "Jeans",
+    "supplierName": "Cavite Garment Hub",
+    "basePrice": 809.4,
+    "shelfPrice": 1349.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Pullover Hoodie (Black - M)",
+    "categoryName": "Hoodies",
+    "supplierName": "Vivas Apparel Manufacturing",
+    "basePrice": 839.4,
+    "shelfPrice": 1399.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Zip-Up Hoodie (Gray - L)",
+    "categoryName": "Hoodies",
+    "supplierName": "Tagaytay Outerwear Co.",
+    "basePrice": 899.4,
+    "shelfPrice": 1499.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Graphic Hoodie (White - XL)",
+    "categoryName": "Hoodies",
+    "supplierName": "Pasig Urban Threads",
+    "basePrice": 959.4,
+    "shelfPrice": 1599.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Cropped Hoodie (Pink - S)",
+    "categoryName": "Hoodies",
+    "supplierName": "Baguio Knits Co.",
+    "basePrice": 719.4,
+    "shelfPrice": 1199.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Floral Summer Midi Dress (Blue - M)",
+    "categoryName": "Dresses",
+    "supplierName": "Island Styles Garments",
+    "basePrice": 539.4,
+    "shelfPrice": 899.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Casual Shirt Dress (White - L)",
+    "categoryName": "Dresses",
+    "supplierName": "Palawan Resort Wear",
+    "basePrice": 599.4,
+    "shelfPrice": 999.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Maxi Dress (Red - S)",
+    "categoryName": "Dresses",
+    "supplierName": "Makati Fashion Source",
+    "basePrice": 719.4,
+    "shelfPrice": 1199.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Bodycon Dress (Black - M)",
+    "categoryName": "Dresses",
+    "supplierName": "Bacolod Everyday Apparel",
+    "basePrice": 659.4,
+    "shelfPrice": 1099.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Chino Pants (Khaki - 32)",
+    "categoryName": "Pants",
+    "supplierName": "Pampanga Denim House",
+    "basePrice": 539.4,
+    "shelfPrice": 899.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Cargo Pants (Olive - 34)",
+    "categoryName": "Pants",
+    "supplierName": "Cavite Garment Hub",
+    "basePrice": 599.4,
+    "shelfPrice": 999.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Dress Pants (Black - 32)",
+    "categoryName": "Pants",
+    "supplierName": "Nueva Ecija Workwear",
+    "basePrice": 659.4,
+    "shelfPrice": 1099.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Linen Pants (Beige - M)",
+    "categoryName": "Pants",
+    "supplierName": "Makati Fashion Source",
+    "basePrice": 569.4,
+    "shelfPrice": 949.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Wide Leg Pants (White - S)",
+    "categoryName": "Pants",
+    "supplierName": "Pampanga Denim House",
+    "basePrice": 629.4,
+    "shelfPrice": 1049.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Pleated Skirt (Navy - M)",
+    "categoryName": "Skirts",
+    "supplierName": "Island Styles Garments",
+    "basePrice": 419.4,
+    "shelfPrice": 699.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Denim Skirt (Blue - S)",
+    "categoryName": "Skirts",
+    "supplierName": "Makati Fashion Source",
+    "basePrice": 449.4,
+    "shelfPrice": 749.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "A-Line Skirt (Black - L)",
+    "categoryName": "Skirts",
+    "supplierName": "Pasig Urban Threads",
+    "basePrice": 479.4,
+    "shelfPrice": 799.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Mini Skirt (Plaid - M)",
+    "categoryName": "Skirts",
+    "supplierName": "Bacolod Everyday Apparel",
+    "basePrice": 359.4,
+    "shelfPrice": 599.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Men's Boxer Briefs (3-Pack)",
+    "categoryName": "Underwear",
+    "supplierName": "Bulacan Cotton Mills",
+    "basePrice": 239.4,
+    "shelfPrice": 399.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Women's Cotton Briefs (3-Pack)",
+    "categoryName": "Underwear",
+    "supplierName": "Iloilo Basics Supply",
+    "basePrice": 209.4,
+    "shelfPrice": 349.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Men's Boxer Shorts (2-Pack)",
+    "categoryName": "Underwear",
+    "supplierName": "Cebu Comfort Wear",
+    "basePrice": 179.4,
+    "shelfPrice": 299.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Seamless Panty (2-Pack)",
+    "categoryName": "Underwear",
+    "supplierName": "Manila Essentials Trading",
+    "basePrice": 167.4,
+    "shelfPrice": 279.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Ankle Socks (3-Pack White)",
+    "categoryName": "Socks",
+    "supplierName": "Bulacan Cotton Mills",
+    "basePrice": 119.4,
+    "shelfPrice": 199.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Crew Socks (3-Pack Black)",
+    "categoryName": "Socks",
+    "supplierName": "Cebu Comfort Wear",
+    "basePrice": 119.4,
+    "shelfPrice": 199.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Sports Socks (3-Pack Gray)",
+    "categoryName": "Socks",
+    "supplierName": "Iloilo Basics Supply",
+    "basePrice": 149.4,
+    "shelfPrice": 249.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Dress Socks (2-Pack Navy)",
+    "categoryName": "Socks",
+    "supplierName": "Northpoint Office Supplies",
+    "basePrice": 107.4,
+    "shelfPrice": 179.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Canvas Backpack (Black)",
+    "categoryName": "Bags",
+    "supplierName": "Laguna Leather Goods",
+    "basePrice": 779.4,
+    "shelfPrice": 1299.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Leather Sling Bag (Brown)",
+    "categoryName": "Bags",
+    "supplierName": "Manila Textile Distributors",
+    "basePrice": 599.4,
+    "shelfPrice": 999.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Drawstring Bag (Navy)",
+    "categoryName": "Bags",
+    "supplierName": "Batangas Footwear & Bags",
+    "basePrice": 179.4,
+    "shelfPrice": 299.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Travel Duffel Bag (Gray)",
+    "categoryName": "Bags",
+    "supplierName": "Mindoro Accessories Co.",
+    "basePrice": 899.4,
+    "shelfPrice": 1499.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Mini Crossbody Bag (Tan)",
+    "categoryName": "Bags",
+    "supplierName": "Laguna Leather Goods",
+    "basePrice": 479.4,
+    "shelfPrice": 799.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "White Sneakers (Size 40)",
+    "categoryName": "Footwear",
+    "supplierName": "Batangas Footwear & Bags",
+    "basePrice": 1079.4,
+    "shelfPrice": 1799.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Running Shoes (Black - 42)",
+    "categoryName": "Footwear",
+    "supplierName": "Laguna Leather Goods",
+    "basePrice": 1319.4,
+    "shelfPrice": 2199.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Canvas Slip-Ons (White - 39)",
+    "categoryName": "Footwear",
+    "supplierName": "Subic Lifestyle Brands",
+    "basePrice": 599.4,
+    "shelfPrice": 999.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Rubber Sandals (Brown - 41)",
+    "categoryName": "Footwear",
+    "supplierName": "Manila Essentials Trading",
+    "basePrice": 299.4,
+    "shelfPrice": 499.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Office Loafers (Black - 42)",
+    "categoryName": "Footwear",
+    "supplierName": "Batangas Footwear & Bags",
+    "basePrice": 1019.4,
+    "shelfPrice": 1699.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Track Jacket (Blue - L)",
+    "categoryName": "Sportswear",
+    "supplierName": "Quezon Sportswear Inc.",
+    "basePrice": 719.4,
+    "shelfPrice": 1199.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Track Pants (Black - M)",
+    "categoryName": "Sportswear",
+    "supplierName": "Davao Active Gear",
+    "basePrice": 599.4,
+    "shelfPrice": 999.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Swim Trunks (Navy - L)",
+    "categoryName": "Swimwear",
+    "supplierName": "Palawan Resort Wear",
+    "basePrice": 359.4,
+    "shelfPrice": 599.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "One-Piece Swimsuit (Black - M)",
+    "categoryName": "Swimwear",
+    "supplierName": "Subic Lifestyle Brands",
+    "basePrice": 539.4,
+    "shelfPrice": 899.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Rash Guard (Blue - L)",
+    "categoryName": "Swimwear",
+    "supplierName": "Davao Active Gear",
+    "basePrice": 479.4,
+    "shelfPrice": 799.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Men's Dress Shirt (White - L)",
+    "categoryName": "Formal Wear",
+    "supplierName": "Makati Fashion Source",
+    "basePrice": 599.4,
+    "shelfPrice": 999.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Men's Dress Shirt (Blue - M)",
+    "categoryName": "Formal Wear",
+    "supplierName": "Taytay Garments Co.",
+    "basePrice": 599.4,
+    "shelfPrice": 999.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Blazer (Black - L)",
+    "categoryName": "Formal Wear",
+    "supplierName": "Cavite Garment Hub",
+    "basePrice": 1499.4,
+    "shelfPrice": 2499.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Pencil Skirt (Black - M)",
+    "categoryName": "Formal Wear",
+    "supplierName": "Pasig Urban Threads",
+    "basePrice": 539.4,
+    "shelfPrice": 899.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Pajama Set (Blue - M)",
+    "categoryName": "Sleepwear",
+    "supplierName": "Cebu Comfort Wear",
+    "basePrice": 479.4,
+    "shelfPrice": 799.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Nightgown (Pink - S)",
+    "categoryName": "Sleepwear",
+    "supplierName": "Iloilo Basics Supply",
+    "basePrice": 419.4,
+    "shelfPrice": 699.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Lounge Shorts (Gray - L)",
+    "categoryName": "Sleepwear",
+    "supplierName": "Bacolod Everyday Apparel",
+    "basePrice": 239.4,
+    "shelfPrice": 399.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Sleep Tee (White - XL)",
+    "categoryName": "Sleepwear",
+    "supplierName": "Bulacan Cotton Mills",
+    "basePrice": 209.4,
+    "shelfPrice": 349.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Kids Graphic Tee (Yellow - S)",
+    "categoryName": "Kids Wear",
+    "supplierName": "Bacolod Everyday Apparel",
+    "basePrice": 179.4,
+    "shelfPrice": 299.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Kids Shorts (Blue - M)",
+    "categoryName": "Kids Wear",
+    "supplierName": "Iloilo Basics Supply",
+    "basePrice": 209.4,
+    "shelfPrice": 349.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Kids Hoodie (Red - S)",
+    "categoryName": "Kids Wear",
+    "supplierName": "Cebu Comfort Wear",
+    "basePrice": 419.4,
+    "shelfPrice": 699.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Kids Dress (Pink - S)",
+    "categoryName": "Kids Wear",
+    "supplierName": "Taytay Garments Co.",
+    "basePrice": 359.4,
+    "shelfPrice": 599.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "School Uniform Polo (White - M)",
+    "categoryName": "Uniforms",
+    "supplierName": "Nueva Ecija Workwear",
+    "basePrice": 299.4,
+    "shelfPrice": 499.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "School Uniform Blouse (White - S)",
+    "categoryName": "Uniforms",
+    "supplierName": "Cavite Garment Hub",
+    "basePrice": 299.4,
+    "shelfPrice": 499.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Work Polo (Navy - L)",
+    "categoryName": "Uniforms",
+    "supplierName": "Bulacan Cotton Mills",
+    "basePrice": 329.4,
+    "shelfPrice": 549.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Work Pants (Black - 32)",
+    "categoryName": "Uniforms",
+    "supplierName": "Taytay Garments Co.",
+    "basePrice": 419.4,
+    "shelfPrice": 699.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Yoga Mat Strap (Black)",
+    "categoryName": "Accessories",
+    "supplierName": "Manila Textile Distributors",
+    "basePrice": 119.4,
+    "shelfPrice": 199.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Sunglasses Classic (Black)",
+    "categoryName": "Accessories",
+    "supplierName": "Mindoro Accessories Co.",
+    "basePrice": 299.4,
+    "shelfPrice": 499.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Umbrella Folding (Navy)",
+    "categoryName": "Accessories",
+    "supplierName": "Laguna Leather Goods",
+    "basePrice": 210.0,
+    "shelfPrice": 350.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Wallet Bifold (Brown)",
+    "categoryName": "Accessories",
+    "supplierName": "Manila Essentials Trading",
+    "basePrice": 270.0,
+    "shelfPrice": 450.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Beanie (Gray)",
+    "categoryName": "Caps & Hats",
+    "supplierName": "Mindoro Accessories Co.",
+    "basePrice": 179.4,
+    "shelfPrice": 299.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Foldable Fan (White)",
+    "categoryName": "General",
+    "supplierName": "Northpoint Office Supplies",
+    "basePrice": 72.0,
+    "shelfPrice": 120.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Reusable Water Bottle (500ml)",
+    "categoryName": "Accessories",
+    "supplierName": "Manila Textile Distributors",
+    "basePrice": 179.4,
+    "shelfPrice": 299.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Keychain Lanyard (Black)",
+    "categoryName": "Accessories",
+    "supplierName": "Mindoro Accessories Co.",
+    "basePrice": 59.4,
+    "shelfPrice": 99.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Tote Bag Large (Black)",
+    "categoryName": "Bags",
+    "supplierName": "Manila Textile Distributors",
+    "basePrice": 210.0,
+    "shelfPrice": 350.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Linen Button-Down Shirt (White - L)",
+    "categoryName": "Formal Wear",
+    "supplierName": "Makati Fashion Source",
+    "basePrice": 659.4,
+    "shelfPrice": 1099.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Denim Overalls (Blue - M)",
+    "categoryName": "Pants",
+    "supplierName": "Cavite Garment Hub",
+    "basePrice": 839.4,
+    "shelfPrice": 1399.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Cotton Lounge Pants (Gray - L)",
+    "categoryName": "Sleepwear",
+    "supplierName": "Cebu Comfort Wear",
+    "basePrice": 359.4,
+    "shelfPrice": 599.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Kids Jogger Pants (Navy - M)",
+    "categoryName": "Kids Wear",
+    "supplierName": "Bacolod Everyday Apparel",
+    "basePrice": 299.4,
+    "shelfPrice": 499.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Sports Cap (Red)",
+    "categoryName": "Caps & Hats",
+    "supplierName": "Pasig Urban Threads",
+    "basePrice": 167.4,
+    "shelfPrice": 279.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Running Belt Pouch (Black)",
+    "categoryName": "Accessories",
+    "supplierName": "Laguna Leather Goods",
+    "basePrice": 239.4,
+    "shelfPrice": 399.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "High-Cut Socks (2-Pack White)",
+    "categoryName": "Socks",
+    "supplierName": "Bulacan Cotton Mills",
+    "basePrice": 95.4,
+    "shelfPrice": 159.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Thermal Mug (350ml)",
+    "categoryName": "General",
+    "supplierName": "Manila Essentials Trading",
+    "basePrice": 270.0,
+    "shelfPrice": 450.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "ID Card Holder (Clear)",
+    "categoryName": "General",
+    "supplierName": "Luzon Paper Traders",
+    "basePrice": 36.0,
+    "shelfPrice": 60.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Lanyard Strap (Blue)",
+    "categoryName": "General",
+    "supplierName": "OfficeWorld PH",
+    "basePrice": 27.0,
+    "shelfPrice": 45.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Packing Tape 2in",
+    "categoryName": "General",
+    "supplierName": "Northpoint Office Supplies",
+    "basePrice": 33.0,
+    "shelfPrice": 55.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Scissors 8in",
+    "categoryName": "General",
+    "supplierName": "Manila Essentials Trading",
+    "basePrice": 51.0,
+    "shelfPrice": 85.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Binder Clip Set",
+    "categoryName": "General",
+    "supplierName": "Luzon Paper Traders",
+    "basePrice": 39.0,
+    "shelfPrice": 65.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Push Pins Box",
+    "categoryName": "General",
+    "supplierName": "OfficeWorld PH",
+    "basePrice": 24.0,
+    "shelfPrice": 40.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Whiteboard Marker Blue",
+    "categoryName": "General",
+    "supplierName": "Northpoint Office Supplies",
+    "basePrice": 33.0,
+    "shelfPrice": 55.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Envelope Brown A4 (10pcs)",
+    "categoryName": "General",
+    "supplierName": "Manila Essentials Trading",
+    "basePrice": 42.0,
+    "shelfPrice": 70.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Basic Polo Shirt (Green - M)",
+    "categoryName": "Polo Shirts",
+    "supplierName": "Makati Fashion Source",
+    "basePrice": 299.4,
+    "shelfPrice": 499.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Basic Polo Shirt (Gray - XL)",
+    "categoryName": "Polo Shirts",
+    "supplierName": "Cavite Garment Hub",
+    "basePrice": 299.4,
+    "shelfPrice": 499.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Dry Fit Shorts (Black - M)",
+    "categoryName": "Activewear",
+    "supplierName": "Davao Active Gear",
+    "basePrice": 252.0,
+    "shelfPrice": 420.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Dry Fit Shorts (Navy - L)",
+    "categoryName": "Activewear",
+    "supplierName": "Quezon Sportswear Inc.",
+    "basePrice": 252.0,
+    "shelfPrice": 420.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Cargo Joggers (Black - L)",
+    "categoryName": "Pants",
+    "supplierName": "Nueva Ecija Workwear",
+    "basePrice": 599.4,
+    "shelfPrice": 999.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Casual Chinos (Navy - 30)",
+    "categoryName": "Pants",
+    "supplierName": "Makati Fashion Source",
+    "basePrice": 539.4,
+    "shelfPrice": 899.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Summer Dress (Yellow - M)",
+    "categoryName": "Dresses",
+    "supplierName": "Island Styles Garments",
+    "basePrice": 509.4,
+    "shelfPrice": 849.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Office Blouse (Cream - S)",
+    "categoryName": "Formal Wear",
+    "supplierName": "Taytay Garments Co.",
+    "basePrice": 539.4,
+    "shelfPrice": 899.0
+  },
+  {
+    "businessKey": "main",
+    "productName": "Generic General Item 1",
+    "categoryName": "General",
+    "supplierName": "Northpoint Office Supplies",
+    "basePrice": 186.0,
+    "shelfPrice": 310.0
+  }
+]

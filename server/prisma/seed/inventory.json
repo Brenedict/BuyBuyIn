@@ -1,0 +1,7202 @@
+[
+  {
+    "branchKey": "main",
+    "productName": "Thermal Receipt Paper 80mm",
+    "quantity": 9,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "main",
+    "productName": "Ballpen Black (Box/12)",
+    "quantity": 28,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "main",
+    "productName": "Premium Pique Polo Shirt (Navy - L)",
+    "quantity": 36,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "main",
+    "productName": "Performance Jogger Pants (Charcoal - M)",
+    "quantity": 44,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "main",
+    "productName": "Athletic Mesh Gym Shorts (Black - XL)",
+    "quantity": 52,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "main",
+    "productName": "Knitted Crop Cardigan (Beige - FS)",
+    "quantity": 60,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "main",
+    "productName": "Canvas Tote Bag (Eco Cream)",
+    "quantity": 14,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "main",
+    "productName": "High-Waisted Denim Shorts (Light Wash - 28)",
+    "quantity": 76,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "main",
+    "productName": "Classic Cotton Crewneck (White - L)",
+    "quantity": 84,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "main",
+    "productName": "Waterproof Windbreaker Jacket (Navy - M)",
+    "quantity": 92,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "main",
+    "productName": "Classic Cotton Crewneck (Black - M)",
+    "quantity": 100,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "main",
+    "productName": "Slim Fit Denim Jeans (Dark Wash - 32)",
+    "quantity": 108,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "main",
+    "productName": "Oversized Streetwear Hoodie (Sage - L)",
+    "quantity": 19,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "main",
+    "productName": "Floral Summer Midi Dress (Pastel - S)",
+    "quantity": 124,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "main",
+    "productName": "A4 Bond Paper Ream",
+    "quantity": 132,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "main",
+    "productName": "POS Receipt Roll 57mm",
+    "quantity": 140,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "main",
+    "productName": "Ink Cartridge Black",
+    "quantity": 148,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "main",
+    "productName": "Ink Cartridge Color",
+    "quantity": 0,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "main",
+    "productName": "Sticker Paper Matte A4",
+    "quantity": 24,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "main",
+    "productName": "Notebook Spiral 100pg",
+    "quantity": 52,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "main",
+    "productName": "Scotch Tape 1in",
+    "quantity": 60,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "main",
+    "productName": "Stapler Heavy Duty",
+    "quantity": 68,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "main",
+    "productName": "Marker Permanent Black",
+    "quantity": 76,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "main",
+    "productName": "Clipboard A4 Plastic",
+    "quantity": 0,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "main",
+    "productName": "Premium Pique Polo Shirt (White - M)",
+    "quantity": 29,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "main",
+    "productName": "Premium Pique Polo Shirt (Black - XL)",
+    "quantity": 100,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "main",
+    "productName": "Classic Polo Shirt (Maroon - L)",
+    "quantity": 108,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "main",
+    "productName": "Dri-Fit Polo Shirt (Gray - M)",
+    "quantity": 116,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "main",
+    "productName": "Embroidered Polo Shirt (Navy - S)",
+    "quantity": 124,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "main",
+    "productName": "Performance Jogger Pants (Black - L)",
+    "quantity": 0,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "main",
+    "productName": "Athletic Mesh Gym Shorts (Navy - M)",
+    "quantity": 14,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "main",
+    "productName": "Compression Leggings (Black - S)",
+    "quantity": 118,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "main",
+    "productName": "Sports Bra (Gray - M)",
+    "quantity": 126,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "main",
+    "productName": "Running Tank Top (White - L)",
+    "quantity": 134,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "main",
+    "productName": "Lightweight Bomber Jacket (Olive - M)",
+    "quantity": 142,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "main",
+    "productName": "Denim Jacket (Blue - L)",
+    "quantity": 0,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "main",
+    "productName": "Fleece Zip Jacket (Black - XL)",
+    "quantity": 19,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "main",
+    "productName": "Windbreaker Jacket (Red - M)",
+    "quantity": 46,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "main",
+    "productName": "Varsity Jacket (Navy - L)",
+    "quantity": 54,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "main",
+    "productName": "Leather Belt (Brown - 34)",
+    "quantity": 62,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "main",
+    "productName": "Canvas Belt (Black - 32)",
+    "quantity": 70,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "main",
+    "productName": "Braided Belt (Tan - 36)",
+    "quantity": 0,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "main",
+    "productName": "Dress Belt (Black - 34)",
+    "quantity": 86,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "main",
+    "productName": "Baseball Cap (Navy)",
+    "quantity": 94,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "main",
+    "productName": "Bucket Hat (Beige)",
+    "quantity": 102,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "main",
+    "productName": "Snapback Cap (Black)",
+    "quantity": 110,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "main",
+    "productName": "Sun Visor (White)",
+    "quantity": 118,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "main",
+    "productName": "Cargo Shorts (Khaki - 32)",
+    "quantity": 32,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "main",
+    "productName": "Board Shorts (Blue - L)",
+    "quantity": 134,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "main",
+    "productName": "Chino Shorts (Navy - 30)",
+    "quantity": 142,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "main",
+    "productName": "Athletic Shorts (Gray - M)",
+    "quantity": 150,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "main",
+    "productName": "Classic Cotton Crewneck (Gray - XL)",
+    "quantity": 158,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "main",
+    "productName": "V-Neck Tee (White - M)",
+    "quantity": 46,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "main",
+    "productName": "Graphic Tee (Black - L)",
+    "quantity": 13,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "main",
+    "productName": "Pocket Tee (Olive - M)",
+    "quantity": 62,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "main",
+    "productName": "Oversized Tee (Cream - L)",
+    "quantity": 70,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "main",
+    "productName": "Slim Fit Denim Jeans (Black - 30)",
+    "quantity": 78,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "main",
+    "productName": "Relaxed Fit Jeans (Blue - 34)",
+    "quantity": 86,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "main",
+    "productName": "Straight Cut Jeans (Gray - 32)",
+    "quantity": 94,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "main",
+    "productName": "Skinny Jeans (Dark Blue - 28)",
+    "quantity": 19,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "main",
+    "productName": "Pullover Hoodie (Black - M)",
+    "quantity": 80,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "main",
+    "productName": "Zip-Up Hoodie (Gray - L)",
+    "quantity": 88,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "main",
+    "productName": "Graphic Hoodie (White - XL)",
+    "quantity": 96,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "main",
+    "productName": "Cropped Hoodie (Pink - S)",
+    "quantity": 104,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "main",
+    "productName": "Floral Summer Midi Dress (Blue - M)",
+    "quantity": 112,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "main",
+    "productName": "Casual Shirt Dress (White - L)",
+    "quantity": 25,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "main",
+    "productName": "Maxi Dress (Red - S)",
+    "quantity": 128,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "main",
+    "productName": "Bodycon Dress (Black - M)",
+    "quantity": 136,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "main",
+    "productName": "Chino Pants (Khaki - 32)",
+    "quantity": 144,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "main",
+    "productName": "Cargo Pants (Olive - 34)",
+    "quantity": 32,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "main",
+    "productName": "Dress Pants (Black - 32)",
+    "quantity": 0,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "main",
+    "productName": "Linen Pants (Beige - M)",
+    "quantity": 31,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "main",
+    "productName": "Wide Leg Pants (White - S)",
+    "quantity": 56,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "main",
+    "productName": "Pleated Skirt (Navy - M)",
+    "quantity": 64,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "main",
+    "productName": "Denim Skirt (Blue - S)",
+    "quantity": 72,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "main",
+    "productName": "A-Line Skirt (Black - L)",
+    "quantity": 80,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "main",
+    "productName": "Mini Skirt (Plaid - M)",
+    "quantity": 0,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "main",
+    "productName": "Men's Boxer Briefs (3-Pack)",
+    "quantity": 12,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "main",
+    "productName": "Women's Cotton Briefs (3-Pack)",
+    "quantity": 104,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "main",
+    "productName": "Men's Boxer Shorts (2-Pack)",
+    "quantity": 112,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "main",
+    "productName": "Seamless Panty (2-Pack)",
+    "quantity": 120,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "main",
+    "productName": "Ankle Socks (3-Pack White)",
+    "quantity": 128,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "main",
+    "productName": "Crew Socks (3-Pack Black)",
+    "quantity": 0,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "main",
+    "productName": "Sports Socks (3-Pack Gray)",
+    "quantity": 18,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "main",
+    "productName": "Dress Socks (2-Pack Navy)",
+    "quantity": 152,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "main",
+    "productName": "Canvas Backpack (Black)",
+    "quantity": 160,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "main",
+    "productName": "Leather Sling Bag (Brown)",
+    "quantity": 48,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "main",
+    "productName": "Drawstring Bag (Navy)",
+    "quantity": 56,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "main",
+    "productName": "Travel Duffel Bag (Gray)",
+    "quantity": 0,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "main",
+    "productName": "Mini Crossbody Bag (Tan)",
+    "quantity": 24,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "main",
+    "productName": "White Sneakers (Size 40)",
+    "quantity": 50,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "main",
+    "productName": "Running Shoes (Black - 42)",
+    "quantity": 58,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "main",
+    "productName": "Canvas Slip-Ons (White - 39)",
+    "quantity": 66,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "main",
+    "productName": "Rubber Sandals (Brown - 41)",
+    "quantity": 74,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "main",
+    "productName": "Office Loafers (Black - 42)",
+    "quantity": 0,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "main",
+    "productName": "Track Jacket (Blue - L)",
+    "quantity": 90,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "main",
+    "productName": "Track Pants (Black - M)",
+    "quantity": 98,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "main",
+    "productName": "Swim Trunks (Navy - L)",
+    "quantity": 106,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "main",
+    "productName": "One-Piece Swimsuit (Black - M)",
+    "quantity": 114,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "main",
+    "productName": "Rash Guard (Blue - L)",
+    "quantity": 122,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "main",
+    "productName": "Men's Dress Shirt (White - L)",
+    "quantity": 9,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "main",
+    "productName": "Men's Dress Shirt (Blue - M)",
+    "quantity": 138,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "main",
+    "productName": "Blazer (Black - L)",
+    "quantity": 146,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "main",
+    "productName": "Pencil Skirt (Black - M)",
+    "quantity": 34,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "main",
+    "productName": "Pajama Set (Blue - M)",
+    "quantity": 42,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "main",
+    "productName": "Nightgown (Pink - S)",
+    "quantity": 50,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "main",
+    "productName": "Lounge Shorts (Gray - L)",
+    "quantity": 14,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "main",
+    "productName": "Sleep Tee (White - XL)",
+    "quantity": 66,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "main",
+    "productName": "Kids Graphic Tee (Yellow - S)",
+    "quantity": 74,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "main",
+    "productName": "Kids Shorts (Blue - M)",
+    "quantity": 82,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "main",
+    "productName": "Kids Hoodie (Red - S)",
+    "quantity": 90,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "main",
+    "productName": "Kids Dress (Pink - S)",
+    "quantity": 98,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "main",
+    "productName": "School Uniform Polo (White - M)",
+    "quantity": 19,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "main",
+    "productName": "School Uniform Blouse (White - S)",
+    "quantity": 114,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "main",
+    "productName": "Work Polo (Navy - L)",
+    "quantity": 122,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "main",
+    "productName": "Work Pants (Black - 32)",
+    "quantity": 130,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "main",
+    "productName": "Yoga Mat Strap (Black)",
+    "quantity": 138,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "main",
+    "productName": "Sunglasses Classic (Black)",
+    "quantity": 0,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "main",
+    "productName": "Umbrella Folding (Navy)",
+    "quantity": 24,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "main",
+    "productName": "Wallet Bifold (Brown)",
+    "quantity": 162,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "main",
+    "productName": "Beanie (Gray)",
+    "quantity": 20,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "main",
+    "productName": "Foldable Fan (White)",
+    "quantity": 28,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "main",
+    "productName": "Reusable Water Bottle (500ml)",
+    "quantity": 36,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "main",
+    "productName": "Keychain Lanyard (Black)",
+    "quantity": 0,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "main",
+    "productName": "Tote Bag Large (Black)",
+    "quantity": 29,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "main",
+    "productName": "Linen Button-Down Shirt (White - L)",
+    "quantity": 60,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "main",
+    "productName": "Denim Overalls (Blue - M)",
+    "quantity": 68,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "main",
+    "productName": "Cotton Lounge Pants (Gray - L)",
+    "quantity": 76,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "main",
+    "productName": "Kids Jogger Pants (Navy - M)",
+    "quantity": 84,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "main",
+    "productName": "Sports Cap (Red)",
+    "quantity": 0,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "main",
+    "productName": "Running Belt Pouch (Black)",
+    "quantity": 14,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "main",
+    "productName": "High-Cut Socks (2-Pack White)",
+    "quantity": 108,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "main",
+    "productName": "Thermal Mug (350ml)",
+    "quantity": 116,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "main",
+    "productName": "ID Card Holder (Clear)",
+    "quantity": 124,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "main",
+    "productName": "Lanyard Strap (Blue)",
+    "quantity": 132,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "main",
+    "productName": "Packing Tape 2in",
+    "quantity": 0,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "main",
+    "productName": "Scissors 8in",
+    "quantity": 19,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "main",
+    "productName": "Binder Clip Set",
+    "quantity": 156,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "main",
+    "productName": "Push Pins Box",
+    "quantity": 44,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "main",
+    "productName": "Whiteboard Marker Blue",
+    "quantity": 52,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "main",
+    "productName": "Envelope Brown A4 (10pcs)",
+    "quantity": 60,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "main",
+    "productName": "Basic Polo Shirt (Green - M)",
+    "quantity": 0,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "main",
+    "productName": "Basic Polo Shirt (Gray - XL)",
+    "quantity": 76,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "main",
+    "productName": "Dry Fit Shorts (Black - M)",
+    "quantity": 84,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "main",
+    "productName": "Dry Fit Shorts (Navy - L)",
+    "quantity": 92,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "main",
+    "productName": "Cargo Joggers (Black - L)",
+    "quantity": 100,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "main",
+    "productName": "Casual Chinos (Navy - 30)",
+    "quantity": 108,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "main",
+    "productName": "Summer Dress (Yellow - M)",
+    "quantity": 32,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "main",
+    "productName": "Office Blouse (Cream - S)",
+    "quantity": 124,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "main",
+    "productName": "Generic General Item 1",
+    "quantity": 132,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "north",
+    "productName": "Thermal Receipt Paper 80mm",
+    "quantity": 33,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "north",
+    "productName": "Ballpen Black (Box/12)",
+    "quantity": 41,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "north",
+    "productName": "Premium Pique Polo Shirt (Navy - L)",
+    "quantity": 49,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "north",
+    "productName": "Performance Jogger Pants (Charcoal - M)",
+    "quantity": 57,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "north",
+    "productName": "Athletic Mesh Gym Shorts (Black - XL)",
+    "quantity": 14,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "north",
+    "productName": "Knitted Crop Cardigan (Beige - FS)",
+    "quantity": 73,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "north",
+    "productName": "Canvas Tote Bag (Eco Cream)",
+    "quantity": 81,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "north",
+    "productName": "High-Waisted Denim Shorts (Light Wash - 28)",
+    "quantity": 89,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "north",
+    "productName": "Classic Cotton Crewneck (White - L)",
+    "quantity": 97,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "north",
+    "productName": "Waterproof Windbreaker Jacket (Navy - M)",
+    "quantity": 0,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "north",
+    "productName": "Classic Cotton Crewneck (Black - M)",
+    "quantity": 20,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "north",
+    "productName": "Slim Fit Denim Jeans (Dark Wash - 32)",
+    "quantity": 121,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "north",
+    "productName": "Oversized Streetwear Hoodie (Sage - L)",
+    "quantity": 129,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "north",
+    "productName": "Floral Summer Midi Dress (Pastel - S)",
+    "quantity": 137,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "north",
+    "productName": "A4 Bond Paper Ream",
+    "quantity": 145,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "north",
+    "productName": "POS Receipt Roll 57mm",
+    "quantity": 0,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "north",
+    "productName": "Ink Cartridge Black",
+    "quantity": 26,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "north",
+    "productName": "Ink Cartridge Color",
+    "quantity": 49,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "north",
+    "productName": "Sticker Paper Matte A4",
+    "quantity": 57,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "north",
+    "productName": "Notebook Spiral 100pg",
+    "quantity": 65,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "north",
+    "productName": "Scotch Tape 1in",
+    "quantity": 73,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "north",
+    "productName": "Stapler Heavy Duty",
+    "quantity": 0,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "north",
+    "productName": "Marker Permanent Black",
+    "quantity": 32,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "north",
+    "productName": "Clipboard A4 Plastic",
+    "quantity": 97,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "north",
+    "productName": "Premium Pique Polo Shirt (White - M)",
+    "quantity": 105,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "north",
+    "productName": "Premium Pique Polo Shirt (Black - XL)",
+    "quantity": 113,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "north",
+    "productName": "Classic Polo Shirt (Maroon - L)",
+    "quantity": 121,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "north",
+    "productName": "Dri-Fit Polo Shirt (Gray - M)",
+    "quantity": 0,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "north",
+    "productName": "Embroidered Polo Shirt (Navy - S)",
+    "quantity": 13,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "north",
+    "productName": "Performance Jogger Pants (Black - L)",
+    "quantity": 145,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "north",
+    "productName": "Athletic Mesh Gym Shorts (Navy - M)",
+    "quantity": 123,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "north",
+    "productName": "Compression Leggings (Black - S)",
+    "quantity": 131,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "north",
+    "productName": "Sports Bra (Gray - M)",
+    "quantity": 139,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "north",
+    "productName": "Running Tank Top (White - L)",
+    "quantity": 0,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "north",
+    "productName": "Lightweight Bomber Jacket (Olive - M)",
+    "quantity": 35,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "north",
+    "productName": "Denim Jacket (Blue - L)",
+    "quantity": 43,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "north",
+    "productName": "Fleece Zip Jacket (Black - XL)",
+    "quantity": 51,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "north",
+    "productName": "Windbreaker Jacket (Red - M)",
+    "quantity": 59,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "north",
+    "productName": "Varsity Jacket (Navy - L)",
+    "quantity": 67,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "north",
+    "productName": "Leather Belt (Brown - 34)",
+    "quantity": 19,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "north",
+    "productName": "Canvas Belt (Black - 32)",
+    "quantity": 83,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "north",
+    "productName": "Braided Belt (Tan - 36)",
+    "quantity": 91,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "north",
+    "productName": "Dress Belt (Black - 34)",
+    "quantity": 99,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "north",
+    "productName": "Baseball Cap (Navy)",
+    "quantity": 107,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "north",
+    "productName": "Bucket Hat (Beige)",
+    "quantity": 115,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "north",
+    "productName": "Snapback Cap (Black)",
+    "quantity": 29,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "north",
+    "productName": "Sun Visor (White)",
+    "quantity": 131,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "north",
+    "productName": "Cargo Shorts (Khaki - 32)",
+    "quantity": 139,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "north",
+    "productName": "Board Shorts (Blue - L)",
+    "quantity": 147,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "north",
+    "productName": "Chino Shorts (Navy - 30)",
+    "quantity": 155,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "north",
+    "productName": "Athletic Shorts (Gray - M)",
+    "quantity": 43,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "north",
+    "productName": "Classic Cotton Crewneck (Gray - XL)",
+    "quantity": 9,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "north",
+    "productName": "V-Neck Tee (White - M)",
+    "quantity": 59,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "north",
+    "productName": "Graphic Tee (Black - L)",
+    "quantity": 67,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "north",
+    "productName": "Pocket Tee (Olive - M)",
+    "quantity": 75,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "north",
+    "productName": "Oversized Tee (Cream - L)",
+    "quantity": 83,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "north",
+    "productName": "Slim Fit Denim Jeans (Black - 30)",
+    "quantity": 0,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "north",
+    "productName": "Relaxed Fit Jeans (Blue - 34)",
+    "quantity": 14,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "north",
+    "productName": "Straight Cut Jeans (Gray - 32)",
+    "quantity": 107,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "north",
+    "productName": "Skinny Jeans (Dark Blue - 28)",
+    "quantity": 115,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "north",
+    "productName": "Pullover Hoodie (Black - M)",
+    "quantity": 93,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "north",
+    "productName": "Zip-Up Hoodie (Gray - L)",
+    "quantity": 101,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "north",
+    "productName": "Graphic Hoodie (White - XL)",
+    "quantity": 0,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "north",
+    "productName": "Cropped Hoodie (Pink - S)",
+    "quantity": 19,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "north",
+    "productName": "Floral Summer Midi Dress (Blue - M)",
+    "quantity": 125,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "north",
+    "productName": "Casual Shirt Dress (White - L)",
+    "quantity": 133,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "north",
+    "productName": "Maxi Dress (Red - S)",
+    "quantity": 141,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "north",
+    "productName": "Bodycon Dress (Black - M)",
+    "quantity": 29,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "north",
+    "productName": "Chino Pants (Khaki - 32)",
+    "quantity": 0,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "north",
+    "productName": "Cargo Pants (Olive - 34)",
+    "quantity": 24,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "north",
+    "productName": "Dress Pants (Black - 32)",
+    "quantity": 53,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "north",
+    "productName": "Linen Pants (Beige - M)",
+    "quantity": 61,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "north",
+    "productName": "Wide Leg Pants (White - S)",
+    "quantity": 69,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "north",
+    "productName": "Pleated Skirt (Navy - M)",
+    "quantity": 77,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "north",
+    "productName": "Denim Skirt (Blue - S)",
+    "quantity": 0,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "north",
+    "productName": "A-Line Skirt (Black - L)",
+    "quantity": 9,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "north",
+    "productName": "Mini Skirt (Plaid - M)",
+    "quantity": 101,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "north",
+    "productName": "Men's Boxer Briefs (3-Pack)",
+    "quantity": 109,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "north",
+    "productName": "Women's Cotton Briefs (3-Pack)",
+    "quantity": 117,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "north",
+    "productName": "Men's Boxer Shorts (2-Pack)",
+    "quantity": 125,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "north",
+    "productName": "Seamless Panty (2-Pack)",
+    "quantity": 0,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "north",
+    "productName": "Ankle Socks (3-Pack White)",
+    "quantity": 141,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "north",
+    "productName": "Crew Socks (3-Pack Black)",
+    "quantity": 149,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "north",
+    "productName": "Sports Socks (3-Pack Gray)",
+    "quantity": 157,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "north",
+    "productName": "Dress Socks (2-Pack Navy)",
+    "quantity": 45,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "north",
+    "productName": "Canvas Backpack (Black)",
+    "quantity": 53,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "north",
+    "productName": "Leather Sling Bag (Brown)",
+    "quantity": 21,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "north",
+    "productName": "Drawstring Bag (Navy)",
+    "quantity": 69,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "north",
+    "productName": "Travel Duffel Bag (Gray)",
+    "quantity": 77,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "north",
+    "productName": "Mini Crossbody Bag (Tan)",
+    "quantity": 85,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "north",
+    "productName": "White Sneakers (Size 40)",
+    "quantity": 63,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "north",
+    "productName": "Running Shoes (Black - 42)",
+    "quantity": 71,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "north",
+    "productName": "Canvas Slip-Ons (White - 39)",
+    "quantity": 27,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "north",
+    "productName": "Rubber Sandals (Brown - 41)",
+    "quantity": 87,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "north",
+    "productName": "Office Loafers (Black - 42)",
+    "quantity": 95,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "north",
+    "productName": "Track Jacket (Blue - L)",
+    "quantity": 103,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "north",
+    "productName": "Track Pants (Black - M)",
+    "quantity": 111,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "north",
+    "productName": "Swim Trunks (Navy - L)",
+    "quantity": 119,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "north",
+    "productName": "One-Piece Swimsuit (Black - M)",
+    "quantity": 33,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "north",
+    "productName": "Rash Guard (Blue - L)",
+    "quantity": 135,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "north",
+    "productName": "Men's Dress Shirt (White - L)",
+    "quantity": 143,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "north",
+    "productName": "Men's Dress Shirt (Blue - M)",
+    "quantity": 31,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "north",
+    "productName": "Blazer (Black - L)",
+    "quantity": 39,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "north",
+    "productName": "Pencil Skirt (Black - M)",
+    "quantity": 47,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "north",
+    "productName": "Pajama Set (Blue - M)",
+    "quantity": 14,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "north",
+    "productName": "Nightgown (Pink - S)",
+    "quantity": 63,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "north",
+    "productName": "Lounge Shorts (Gray - L)",
+    "quantity": 71,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "north",
+    "productName": "Sleep Tee (White - XL)",
+    "quantity": 79,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "north",
+    "productName": "Kids Graphic Tee (Yellow - S)",
+    "quantity": 87,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "north",
+    "productName": "Kids Shorts (Blue - M)",
+    "quantity": 0,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "north",
+    "productName": "Kids Hoodie (Red - S)",
+    "quantity": 20,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "north",
+    "productName": "Kids Dress (Pink - S)",
+    "quantity": 111,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "north",
+    "productName": "School Uniform Polo (White - M)",
+    "quantity": 119,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "north",
+    "productName": "School Uniform Blouse (White - S)",
+    "quantity": 127,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "north",
+    "productName": "Work Polo (Navy - L)",
+    "quantity": 135,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "north",
+    "productName": "Work Pants (Black - 32)",
+    "quantity": 0,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "north",
+    "productName": "Yoga Mat Strap (Black)",
+    "quantity": 26,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "north",
+    "productName": "Sunglasses Classic (Black)",
+    "quantity": 159,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "north",
+    "productName": "Umbrella Folding (Navy)",
+    "quantity": 167,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "north",
+    "productName": "Wallet Bifold (Brown)",
+    "quantity": 55,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "north",
+    "productName": "Beanie (Gray)",
+    "quantity": 33,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "north",
+    "productName": "Foldable Fan (White)",
+    "quantity": 0,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "north",
+    "productName": "Reusable Water Bottle (500ml)",
+    "quantity": 32,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "north",
+    "productName": "Keychain Lanyard (Black)",
+    "quantity": 57,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "north",
+    "productName": "Tote Bag Large (Black)",
+    "quantity": 65,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "north",
+    "productName": "Linen Button-Down Shirt (White - L)",
+    "quantity": 73,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "north",
+    "productName": "Denim Overalls (Blue - M)",
+    "quantity": 81,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "north",
+    "productName": "Cotton Lounge Pants (Gray - L)",
+    "quantity": 0,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "north",
+    "productName": "Kids Jogger Pants (Navy - M)",
+    "quantity": 13,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "north",
+    "productName": "Sports Cap (Red)",
+    "quantity": 105,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "north",
+    "productName": "Running Belt Pouch (Black)",
+    "quantity": 113,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "north",
+    "productName": "High-Cut Socks (2-Pack White)",
+    "quantity": 121,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "north",
+    "productName": "Thermal Mug (350ml)",
+    "quantity": 129,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "north",
+    "productName": "ID Card Holder (Clear)",
+    "quantity": 0,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "north",
+    "productName": "Lanyard Strap (Blue)",
+    "quantity": 145,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "north",
+    "productName": "Packing Tape 2in",
+    "quantity": 153,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "north",
+    "productName": "Scissors 8in",
+    "quantity": 41,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "north",
+    "productName": "Binder Clip Set",
+    "quantity": 49,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "north",
+    "productName": "Push Pins Box",
+    "quantity": 57,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "north",
+    "productName": "Whiteboard Marker Blue",
+    "quantity": 19,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "north",
+    "productName": "Envelope Brown A4 (10pcs)",
+    "quantity": 73,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "north",
+    "productName": "Basic Polo Shirt (Green - M)",
+    "quantity": 81,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "north",
+    "productName": "Basic Polo Shirt (Gray - XL)",
+    "quantity": 89,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "north",
+    "productName": "Dry Fit Shorts (Black - M)",
+    "quantity": 97,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "north",
+    "productName": "Dry Fit Shorts (Navy - L)",
+    "quantity": 105,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "north",
+    "productName": "Cargo Joggers (Black - L)",
+    "quantity": 29,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "north",
+    "productName": "Casual Chinos (Navy - 30)",
+    "quantity": 121,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "north",
+    "productName": "Summer Dress (Yellow - M)",
+    "quantity": 129,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "north",
+    "productName": "Office Blouse (Cream - S)",
+    "quantity": 137,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "north",
+    "productName": "Generic General Item 1",
+    "quantity": 145,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "south",
+    "productName": "Thermal Receipt Paper 80mm",
+    "quantity": 46,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "south",
+    "productName": "Ballpen Black (Box/12)",
+    "quantity": 0,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "south",
+    "productName": "Premium Pique Polo Shirt (Navy - L)",
+    "quantity": 9,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "south",
+    "productName": "Performance Jogger Pants (Charcoal - M)",
+    "quantity": 70,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "south",
+    "productName": "Athletic Mesh Gym Shorts (Black - XL)",
+    "quantity": 78,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "south",
+    "productName": "Knitted Crop Cardigan (Beige - FS)",
+    "quantity": 86,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "south",
+    "productName": "Canvas Tote Bag (Eco Cream)",
+    "quantity": 94,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "south",
+    "productName": "High-Waisted Denim Shorts (Light Wash - 28)",
+    "quantity": 0,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "south",
+    "productName": "Classic Cotton Crewneck (White - L)",
+    "quantity": 14,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "south",
+    "productName": "Waterproof Windbreaker Jacket (Navy - M)",
+    "quantity": 118,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "south",
+    "productName": "Classic Cotton Crewneck (Black - M)",
+    "quantity": 126,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "south",
+    "productName": "Slim Fit Denim Jeans (Dark Wash - 32)",
+    "quantity": 134,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "south",
+    "productName": "Oversized Streetwear Hoodie (Sage - L)",
+    "quantity": 142,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "south",
+    "productName": "Floral Summer Midi Dress (Pastel - S)",
+    "quantity": 0,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "south",
+    "productName": "A4 Bond Paper Ream",
+    "quantity": 19,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "south",
+    "productName": "POS Receipt Roll 57mm",
+    "quantity": 46,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "south",
+    "productName": "Ink Cartridge Black",
+    "quantity": 54,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "south",
+    "productName": "Ink Cartridge Color",
+    "quantity": 62,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "south",
+    "productName": "Sticker Paper Matte A4",
+    "quantity": 70,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "south",
+    "productName": "Notebook Spiral 100pg",
+    "quantity": 0,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "south",
+    "productName": "Scotch Tape 1in",
+    "quantity": 86,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "south",
+    "productName": "Stapler Heavy Duty",
+    "quantity": 94,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "south",
+    "productName": "Marker Permanent Black",
+    "quantity": 102,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "south",
+    "productName": "Clipboard A4 Plastic",
+    "quantity": 110,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "south",
+    "productName": "Premium Pique Polo Shirt (White - M)",
+    "quantity": 118,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "south",
+    "productName": "Premium Pique Polo Shirt (Black - XL)",
+    "quantity": 10,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "south",
+    "productName": "Classic Polo Shirt (Maroon - L)",
+    "quantity": 134,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "south",
+    "productName": "Dri-Fit Polo Shirt (Gray - M)",
+    "quantity": 142,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "south",
+    "productName": "Embroidered Polo Shirt (Navy - S)",
+    "quantity": 150,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "south",
+    "productName": "Performance Jogger Pants (Black - L)",
+    "quantity": 158,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "south",
+    "productName": "Athletic Mesh Gym Shorts (Navy - M)",
+    "quantity": 136,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "south",
+    "productName": "Compression Leggings (Black - S)",
+    "quantity": 16,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "south",
+    "productName": "Sports Bra (Gray - M)",
+    "quantity": 32,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "south",
+    "productName": "Running Tank Top (White - L)",
+    "quantity": 40,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "south",
+    "productName": "Lightweight Bomber Jacket (Olive - M)",
+    "quantity": 48,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "south",
+    "productName": "Denim Jacket (Blue - L)",
+    "quantity": 56,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "south",
+    "productName": "Fleece Zip Jacket (Black - XL)",
+    "quantity": 64,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "south",
+    "productName": "Windbreaker Jacket (Red - M)",
+    "quantity": 22,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "south",
+    "productName": "Varsity Jacket (Navy - L)",
+    "quantity": 80,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "south",
+    "productName": "Leather Belt (Brown - 34)",
+    "quantity": 88,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "south",
+    "productName": "Canvas Belt (Black - 32)",
+    "quantity": 96,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "south",
+    "productName": "Braided Belt (Tan - 36)",
+    "quantity": 104,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "south",
+    "productName": "Dress Belt (Black - 34)",
+    "quantity": 112,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "south",
+    "productName": "Baseball Cap (Navy)",
+    "quantity": 28,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "south",
+    "productName": "Bucket Hat (Beige)",
+    "quantity": 128,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "south",
+    "productName": "Snapback Cap (Black)",
+    "quantity": 136,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "south",
+    "productName": "Sun Visor (White)",
+    "quantity": 144,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "south",
+    "productName": "Cargo Shorts (Khaki - 32)",
+    "quantity": 152,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "south",
+    "productName": "Board Shorts (Blue - L)",
+    "quantity": 0,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "south",
+    "productName": "Chino Shorts (Navy - 30)",
+    "quantity": 34,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "south",
+    "productName": "Athletic Shorts (Gray - M)",
+    "quantity": 56,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "south",
+    "productName": "Classic Cotton Crewneck (Gray - XL)",
+    "quantity": 64,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "south",
+    "productName": "V-Neck Tee (White - M)",
+    "quantity": 72,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "south",
+    "productName": "Graphic Tee (Black - L)",
+    "quantity": 80,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "south",
+    "productName": "Pocket Tee (Olive - M)",
+    "quantity": 0,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "south",
+    "productName": "Oversized Tee (Cream - L)",
+    "quantity": 15,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "south",
+    "productName": "Slim Fit Denim Jeans (Black - 30)",
+    "quantity": 104,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "south",
+    "productName": "Relaxed Fit Jeans (Blue - 34)",
+    "quantity": 112,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "south",
+    "productName": "Straight Cut Jeans (Gray - 32)",
+    "quantity": 120,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "south",
+    "productName": "Skinny Jeans (Dark Blue - 28)",
+    "quantity": 128,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "south",
+    "productName": "Pullover Hoodie (Black - M)",
+    "quantity": 0,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "south",
+    "productName": "Zip-Up Hoodie (Gray - L)",
+    "quantity": 21,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "south",
+    "productName": "Graphic Hoodie (White - XL)",
+    "quantity": 122,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "south",
+    "productName": "Cropped Hoodie (Pink - S)",
+    "quantity": 130,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "south",
+    "productName": "Floral Summer Midi Dress (Blue - M)",
+    "quantity": 138,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "south",
+    "productName": "Casual Shirt Dress (White - L)",
+    "quantity": 26,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "south",
+    "productName": "Maxi Dress (Red - S)",
+    "quantity": 0,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "south",
+    "productName": "Bodycon Dress (Black - M)",
+    "quantity": 27,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "south",
+    "productName": "Chino Pants (Khaki - 32)",
+    "quantity": 50,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "south",
+    "productName": "Cargo Pants (Olive - 34)",
+    "quantity": 58,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "south",
+    "productName": "Dress Pants (Black - 32)",
+    "quantity": 66,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "south",
+    "productName": "Linen Pants (Beige - M)",
+    "quantity": 74,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "south",
+    "productName": "Wide Leg Pants (White - S)",
+    "quantity": 0,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "south",
+    "productName": "Pleated Skirt (Navy - M)",
+    "quantity": 90,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "south",
+    "productName": "Denim Skirt (Blue - S)",
+    "quantity": 98,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "south",
+    "productName": "A-Line Skirt (Black - L)",
+    "quantity": 106,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "south",
+    "productName": "Mini Skirt (Plaid - M)",
+    "quantity": 114,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "south",
+    "productName": "Men's Boxer Briefs (3-Pack)",
+    "quantity": 122,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "south",
+    "productName": "Women's Cotton Briefs (3-Pack)",
+    "quantity": 9,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "south",
+    "productName": "Men's Boxer Shorts (2-Pack)",
+    "quantity": 138,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "south",
+    "productName": "Seamless Panty (2-Pack)",
+    "quantity": 146,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "south",
+    "productName": "Ankle Socks (3-Pack White)",
+    "quantity": 154,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "south",
+    "productName": "Crew Socks (3-Pack Black)",
+    "quantity": 42,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "south",
+    "productName": "Sports Socks (3-Pack Gray)",
+    "quantity": 50,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "south",
+    "productName": "Dress Socks (2-Pack Navy)",
+    "quantity": 14,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "south",
+    "productName": "Canvas Backpack (Black)",
+    "quantity": 66,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "south",
+    "productName": "Leather Sling Bag (Brown)",
+    "quantity": 74,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "south",
+    "productName": "Drawstring Bag (Navy)",
+    "quantity": 82,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "south",
+    "productName": "Travel Duffel Bag (Gray)",
+    "quantity": 90,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "south",
+    "productName": "Mini Crossbody Bag (Tan)",
+    "quantity": 98,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "south",
+    "productName": "White Sneakers (Size 40)",
+    "quantity": 24,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "south",
+    "productName": "Running Shoes (Black - 42)",
+    "quantity": 84,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "south",
+    "productName": "Canvas Slip-Ons (White - 39)",
+    "quantity": 92,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "south",
+    "productName": "Rubber Sandals (Brown - 41)",
+    "quantity": 100,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "south",
+    "productName": "Office Loafers (Black - 42)",
+    "quantity": 108,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "south",
+    "productName": "Track Jacket (Blue - L)",
+    "quantity": 0,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "south",
+    "productName": "Track Pants (Black - M)",
+    "quantity": 29,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "south",
+    "productName": "Swim Trunks (Navy - L)",
+    "quantity": 132,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "south",
+    "productName": "One-Piece Swimsuit (Black - M)",
+    "quantity": 140,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "south",
+    "productName": "Rash Guard (Blue - L)",
+    "quantity": 148,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "south",
+    "productName": "Men's Dress Shirt (White - L)",
+    "quantity": 36,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "south",
+    "productName": "Men's Dress Shirt (Blue - M)",
+    "quantity": 0,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "south",
+    "productName": "Blazer (Black - L)",
+    "quantity": 9,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "south",
+    "productName": "Pencil Skirt (Black - M)",
+    "quantity": 60,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "south",
+    "productName": "Pajama Set (Blue - M)",
+    "quantity": 68,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "south",
+    "productName": "Nightgown (Pink - S)",
+    "quantity": 76,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "south",
+    "productName": "Lounge Shorts (Gray - L)",
+    "quantity": 84,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "south",
+    "productName": "Sleep Tee (White - XL)",
+    "quantity": 0,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "south",
+    "productName": "Kids Graphic Tee (Yellow - S)",
+    "quantity": 14,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "south",
+    "productName": "Kids Shorts (Blue - M)",
+    "quantity": 108,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "south",
+    "productName": "Kids Hoodie (Red - S)",
+    "quantity": 116,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "south",
+    "productName": "Kids Dress (Pink - S)",
+    "quantity": 124,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "south",
+    "productName": "School Uniform Polo (White - M)",
+    "quantity": 132,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "south",
+    "productName": "School Uniform Blouse (White - S)",
+    "quantity": 0,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "south",
+    "productName": "Work Polo (Navy - L)",
+    "quantity": 19,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "south",
+    "productName": "Work Pants (Black - 32)",
+    "quantity": 156,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "south",
+    "productName": "Yoga Mat Strap (Black)",
+    "quantity": 164,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "south",
+    "productName": "Sunglasses Classic (Black)",
+    "quantity": 52,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "south",
+    "productName": "Umbrella Folding (Navy)",
+    "quantity": 60,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "south",
+    "productName": "Wallet Bifold (Brown)",
+    "quantity": 0,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "south",
+    "productName": "Beanie (Gray)",
+    "quantity": 46,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "south",
+    "productName": "Foldable Fan (White)",
+    "quantity": 54,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "south",
+    "productName": "Reusable Water Bottle (500ml)",
+    "quantity": 62,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "south",
+    "productName": "Keychain Lanyard (Black)",
+    "quantity": 70,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "south",
+    "productName": "Tote Bag Large (Black)",
+    "quantity": 78,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "south",
+    "productName": "Linen Button-Down Shirt (White - L)",
+    "quantity": 10,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "south",
+    "productName": "Denim Overalls (Blue - M)",
+    "quantity": 94,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "south",
+    "productName": "Cotton Lounge Pants (Gray - L)",
+    "quantity": 102,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "south",
+    "productName": "Kids Jogger Pants (Navy - M)",
+    "quantity": 110,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "south",
+    "productName": "Sports Cap (Red)",
+    "quantity": 118,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "south",
+    "productName": "Running Belt Pouch (Black)",
+    "quantity": 126,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "south",
+    "productName": "High-Cut Socks (2-Pack White)",
+    "quantity": 16,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "south",
+    "productName": "Thermal Mug (350ml)",
+    "quantity": 142,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "south",
+    "productName": "ID Card Holder (Clear)",
+    "quantity": 150,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "south",
+    "productName": "Lanyard Strap (Blue)",
+    "quantity": 38,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "south",
+    "productName": "Packing Tape 2in",
+    "quantity": 46,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "south",
+    "productName": "Scissors 8in",
+    "quantity": 54,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "south",
+    "productName": "Binder Clip Set",
+    "quantity": 22,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "south",
+    "productName": "Push Pins Box",
+    "quantity": 70,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "south",
+    "productName": "Whiteboard Marker Blue",
+    "quantity": 78,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "south",
+    "productName": "Envelope Brown A4 (10pcs)",
+    "quantity": 86,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "south",
+    "productName": "Basic Polo Shirt (Green - M)",
+    "quantity": 94,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "south",
+    "productName": "Basic Polo Shirt (Gray - XL)",
+    "quantity": 102,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "south",
+    "productName": "Dry Fit Shorts (Black - M)",
+    "quantity": 28,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "south",
+    "productName": "Dry Fit Shorts (Navy - L)",
+    "quantity": 118,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "south",
+    "productName": "Cargo Joggers (Black - L)",
+    "quantity": 126,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "south",
+    "productName": "Casual Chinos (Navy - 30)",
+    "quantity": 134,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "south",
+    "productName": "Summer Dress (Yellow - M)",
+    "quantity": 142,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "south",
+    "productName": "Office Blouse (Cream - S)",
+    "quantity": 0,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "south",
+    "productName": "Generic General Item 1",
+    "quantity": 34,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "east",
+    "productName": "Thermal Receipt Paper 80mm",
+    "quantity": 10,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "east",
+    "productName": "Ballpen Black (Box/12)",
+    "quantity": 67,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "east",
+    "productName": "Premium Pique Polo Shirt (Navy - L)",
+    "quantity": 75,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "east",
+    "productName": "Performance Jogger Pants (Charcoal - M)",
+    "quantity": 83,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "east",
+    "productName": "Athletic Mesh Gym Shorts (Black - XL)",
+    "quantity": 91,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "east",
+    "productName": "Knitted Crop Cardigan (Beige - FS)",
+    "quantity": 0,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "east",
+    "productName": "Canvas Tote Bag (Eco Cream)",
+    "quantity": 16,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "east",
+    "productName": "High-Waisted Denim Shorts (Light Wash - 28)",
+    "quantity": 115,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "east",
+    "productName": "Classic Cotton Crewneck (White - L)",
+    "quantity": 123,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "east",
+    "productName": "Waterproof Windbreaker Jacket (Navy - M)",
+    "quantity": 131,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "east",
+    "productName": "Classic Cotton Crewneck (Black - M)",
+    "quantity": 139,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "east",
+    "productName": "Slim Fit Denim Jeans (Dark Wash - 32)",
+    "quantity": 0,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "east",
+    "productName": "Oversized Streetwear Hoodie (Sage - L)",
+    "quantity": 35,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "east",
+    "productName": "Floral Summer Midi Dress (Pastel - S)",
+    "quantity": 43,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "east",
+    "productName": "A4 Bond Paper Ream",
+    "quantity": 51,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "east",
+    "productName": "POS Receipt Roll 57mm",
+    "quantity": 59,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "east",
+    "productName": "Ink Cartridge Black",
+    "quantity": 67,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "east",
+    "productName": "Ink Cartridge Color",
+    "quantity": 24,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "east",
+    "productName": "Sticker Paper Matte A4",
+    "quantity": 83,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "east",
+    "productName": "Notebook Spiral 100pg",
+    "quantity": 91,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "east",
+    "productName": "Scotch Tape 1in",
+    "quantity": 99,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "east",
+    "productName": "Stapler Heavy Duty",
+    "quantity": 107,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "east",
+    "productName": "Marker Permanent Black",
+    "quantity": 115,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "east",
+    "productName": "Clipboard A4 Plastic",
+    "quantity": 29,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "east",
+    "productName": "Premium Pique Polo Shirt (White - M)",
+    "quantity": 131,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "east",
+    "productName": "Premium Pique Polo Shirt (Black - XL)",
+    "quantity": 139,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "east",
+    "productName": "Classic Polo Shirt (Maroon - L)",
+    "quantity": 147,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "east",
+    "productName": "Dri-Fit Polo Shirt (Gray - M)",
+    "quantity": 155,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "east",
+    "productName": "Embroidered Polo Shirt (Navy - S)",
+    "quantity": 163,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "east",
+    "productName": "Performance Jogger Pants (Black - L)",
+    "quantity": 9,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "east",
+    "productName": "Athletic Mesh Gym Shorts (Navy - M)",
+    "quantity": 29,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "east",
+    "productName": "Compression Leggings (Black - S)",
+    "quantity": 37,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "east",
+    "productName": "Sports Bra (Gray - M)",
+    "quantity": 45,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "east",
+    "productName": "Running Tank Top (White - L)",
+    "quantity": 53,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "east",
+    "productName": "Lightweight Bomber Jacket (Olive - M)",
+    "quantity": 0,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "east",
+    "productName": "Denim Jacket (Blue - L)",
+    "quantity": 19,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "east",
+    "productName": "Fleece Zip Jacket (Black - XL)",
+    "quantity": 77,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "east",
+    "productName": "Windbreaker Jacket (Red - M)",
+    "quantity": 85,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "east",
+    "productName": "Varsity Jacket (Navy - L)",
+    "quantity": 93,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "east",
+    "productName": "Leather Belt (Brown - 34)",
+    "quantity": 101,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "east",
+    "productName": "Canvas Belt (Black - 32)",
+    "quantity": 0,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "east",
+    "productName": "Braided Belt (Tan - 36)",
+    "quantity": 24,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "east",
+    "productName": "Dress Belt (Black - 34)",
+    "quantity": 125,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "east",
+    "productName": "Baseball Cap (Navy)",
+    "quantity": 133,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "east",
+    "productName": "Bucket Hat (Beige)",
+    "quantity": 141,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "east",
+    "productName": "Snapback Cap (Black)",
+    "quantity": 149,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "east",
+    "productName": "Sun Visor (White)",
+    "quantity": 0,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "east",
+    "productName": "Cargo Shorts (Khaki - 32)",
+    "quantity": 29,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "east",
+    "productName": "Board Shorts (Blue - L)",
+    "quantity": 53,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "east",
+    "productName": "Chino Shorts (Navy - 30)",
+    "quantity": 61,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "east",
+    "productName": "Athletic Shorts (Gray - M)",
+    "quantity": 69,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "east",
+    "productName": "Classic Cotton Crewneck (Gray - XL)",
+    "quantity": 77,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "east",
+    "productName": "V-Neck Tee (White - M)",
+    "quantity": 0,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "east",
+    "productName": "Graphic Tee (Black - L)",
+    "quantity": 9,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "east",
+    "productName": "Pocket Tee (Olive - M)",
+    "quantity": 101,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "east",
+    "productName": "Oversized Tee (Cream - L)",
+    "quantity": 109,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "east",
+    "productName": "Slim Fit Denim Jeans (Black - 30)",
+    "quantity": 117,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "east",
+    "productName": "Relaxed Fit Jeans (Blue - 34)",
+    "quantity": 125,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "east",
+    "productName": "Straight Cut Jeans (Gray - 32)",
+    "quantity": 0,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "east",
+    "productName": "Skinny Jeans (Dark Blue - 28)",
+    "quantity": 141,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "east",
+    "productName": "Pullover Hoodie (Black - M)",
+    "quantity": 119,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "east",
+    "productName": "Zip-Up Hoodie (Gray - L)",
+    "quantity": 127,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "east",
+    "productName": "Graphic Hoodie (White - XL)",
+    "quantity": 135,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "east",
+    "productName": "Cropped Hoodie (Pink - S)",
+    "quantity": 23,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "east",
+    "productName": "Floral Summer Midi Dress (Blue - M)",
+    "quantity": 24,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "east",
+    "productName": "Casual Shirt Dress (White - L)",
+    "quantity": 39,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "east",
+    "productName": "Maxi Dress (Red - S)",
+    "quantity": 47,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "east",
+    "productName": "Bodycon Dress (Black - M)",
+    "quantity": 55,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "east",
+    "productName": "Chino Pants (Khaki - 32)",
+    "quantity": 63,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "east",
+    "productName": "Cargo Pants (Olive - 34)",
+    "quantity": 71,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "east",
+    "productName": "Dress Pants (Black - 32)",
+    "quantity": 30,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "east",
+    "productName": "Linen Pants (Beige - M)",
+    "quantity": 87,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "east",
+    "productName": "Wide Leg Pants (White - S)",
+    "quantity": 95,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "east",
+    "productName": "Pleated Skirt (Navy - M)",
+    "quantity": 103,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "east",
+    "productName": "Denim Skirt (Blue - S)",
+    "quantity": 111,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "east",
+    "productName": "A-Line Skirt (Black - L)",
+    "quantity": 119,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "east",
+    "productName": "Mini Skirt (Plaid - M)",
+    "quantity": 11,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "east",
+    "productName": "Men's Boxer Briefs (3-Pack)",
+    "quantity": 135,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "east",
+    "productName": "Women's Cotton Briefs (3-Pack)",
+    "quantity": 143,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "east",
+    "productName": "Men's Boxer Shorts (2-Pack)",
+    "quantity": 151,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "east",
+    "productName": "Seamless Panty (2-Pack)",
+    "quantity": 159,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "east",
+    "productName": "Ankle Socks (3-Pack White)",
+    "quantity": 47,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "east",
+    "productName": "Crew Socks (3-Pack Black)",
+    "quantity": 17,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "east",
+    "productName": "Sports Socks (3-Pack Gray)",
+    "quantity": 63,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "east",
+    "productName": "Dress Socks (2-Pack Navy)",
+    "quantity": 71,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "east",
+    "productName": "Canvas Backpack (Black)",
+    "quantity": 79,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "east",
+    "productName": "Leather Sling Bag (Brown)",
+    "quantity": 87,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "east",
+    "productName": "Drawstring Bag (Navy)",
+    "quantity": 0,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "east",
+    "productName": "Travel Duffel Bag (Gray)",
+    "quantity": 23,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "east",
+    "productName": "Mini Crossbody Bag (Tan)",
+    "quantity": 111,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "east",
+    "productName": "White Sneakers (Size 40)",
+    "quantity": 89,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "east",
+    "productName": "Running Shoes (Black - 42)",
+    "quantity": 97,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "east",
+    "productName": "Canvas Slip-Ons (White - 39)",
+    "quantity": 105,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "east",
+    "productName": "Rubber Sandals (Brown - 41)",
+    "quantity": 0,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "east",
+    "productName": "Office Loafers (Black - 42)",
+    "quantity": 29,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "east",
+    "productName": "Track Jacket (Blue - L)",
+    "quantity": 129,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "east",
+    "productName": "Track Pants (Black - M)",
+    "quantity": 137,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "east",
+    "productName": "Swim Trunks (Navy - L)",
+    "quantity": 145,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "east",
+    "productName": "One-Piece Swimsuit (Black - M)",
+    "quantity": 33,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "east",
+    "productName": "Rash Guard (Blue - L)",
+    "quantity": 0,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "east",
+    "productName": "Men's Dress Shirt (White - L)",
+    "quantity": 10,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "east",
+    "productName": "Men's Dress Shirt (Blue - M)",
+    "quantity": 57,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "east",
+    "productName": "Blazer (Black - L)",
+    "quantity": 65,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "east",
+    "productName": "Pencil Skirt (Black - M)",
+    "quantity": 73,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "east",
+    "productName": "Pajama Set (Blue - M)",
+    "quantity": 81,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "east",
+    "productName": "Nightgown (Pink - S)",
+    "quantity": 0,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "east",
+    "productName": "Lounge Shorts (Gray - L)",
+    "quantity": 16,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "east",
+    "productName": "Sleep Tee (White - XL)",
+    "quantity": 105,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "east",
+    "productName": "Kids Graphic Tee (Yellow - S)",
+    "quantity": 113,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "east",
+    "productName": "Kids Shorts (Blue - M)",
+    "quantity": 121,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "east",
+    "productName": "Kids Hoodie (Red - S)",
+    "quantity": 129,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "east",
+    "productName": "Kids Dress (Pink - S)",
+    "quantity": 0,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "east",
+    "productName": "School Uniform Polo (White - M)",
+    "quantity": 145,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "east",
+    "productName": "School Uniform Blouse (White - S)",
+    "quantity": 153,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "east",
+    "productName": "Work Polo (Navy - L)",
+    "quantity": 161,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "east",
+    "productName": "Work Pants (Black - 32)",
+    "quantity": 49,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "east",
+    "productName": "Yoga Mat Strap (Black)",
+    "quantity": 57,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "east",
+    "productName": "Sunglasses Classic (Black)",
+    "quantity": 24,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "east",
+    "productName": "Umbrella Folding (Navy)",
+    "quantity": 73,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "east",
+    "productName": "Wallet Bifold (Brown)",
+    "quantity": 81,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "east",
+    "productName": "Beanie (Gray)",
+    "quantity": 59,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "east",
+    "productName": "Foldable Fan (White)",
+    "quantity": 67,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "east",
+    "productName": "Reusable Water Bottle (500ml)",
+    "quantity": 75,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "east",
+    "productName": "Keychain Lanyard (Black)",
+    "quantity": 29,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "east",
+    "productName": "Tote Bag Large (Black)",
+    "quantity": 91,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "east",
+    "productName": "Linen Button-Down Shirt (White - L)",
+    "quantity": 99,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "east",
+    "productName": "Denim Overalls (Blue - M)",
+    "quantity": 107,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "east",
+    "productName": "Cotton Lounge Pants (Gray - L)",
+    "quantity": 115,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "east",
+    "productName": "Kids Jogger Pants (Navy - M)",
+    "quantity": 123,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "east",
+    "productName": "Sports Cap (Red)",
+    "quantity": 9,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "east",
+    "productName": "Running Belt Pouch (Black)",
+    "quantity": 139,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "east",
+    "productName": "High-Cut Socks (2-Pack White)",
+    "quantity": 147,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "east",
+    "productName": "Thermal Mug (350ml)",
+    "quantity": 35,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "east",
+    "productName": "ID Card Holder (Clear)",
+    "quantity": 43,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "east",
+    "productName": "Lanyard Strap (Blue)",
+    "quantity": 0,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "east",
+    "productName": "Packing Tape 2in",
+    "quantity": 19,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "east",
+    "productName": "Scissors 8in",
+    "quantity": 67,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "east",
+    "productName": "Binder Clip Set",
+    "quantity": 75,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "east",
+    "productName": "Push Pins Box",
+    "quantity": 83,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "east",
+    "productName": "Whiteboard Marker Blue",
+    "quantity": 91,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "east",
+    "productName": "Envelope Brown A4 (10pcs)",
+    "quantity": 0,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "east",
+    "productName": "Basic Polo Shirt (Green - M)",
+    "quantity": 24,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "east",
+    "productName": "Basic Polo Shirt (Gray - XL)",
+    "quantity": 115,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "east",
+    "productName": "Dry Fit Shorts (Black - M)",
+    "quantity": 123,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "east",
+    "productName": "Dry Fit Shorts (Navy - L)",
+    "quantity": 131,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "east",
+    "productName": "Cargo Joggers (Black - L)",
+    "quantity": 139,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "east",
+    "productName": "Casual Chinos (Navy - 30)",
+    "quantity": 0,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "east",
+    "productName": "Summer Dress (Yellow - M)",
+    "quantity": 29,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "east",
+    "productName": "Office Blouse (Cream - S)",
+    "quantity": 163,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "east",
+    "productName": "Generic General Item 1",
+    "quantity": 51,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "west",
+    "productName": "Thermal Receipt Paper 80mm",
+    "quantity": 72,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "west",
+    "productName": "Ballpen Black (Box/12)",
+    "quantity": 80,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "west",
+    "productName": "Premium Pique Polo Shirt (Navy - L)",
+    "quantity": 88,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "west",
+    "productName": "Performance Jogger Pants (Charcoal - M)",
+    "quantity": 13,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "west",
+    "productName": "Athletic Mesh Gym Shorts (Black - XL)",
+    "quantity": 104,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "west",
+    "productName": "Knitted Crop Cardigan (Beige - FS)",
+    "quantity": 112,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "west",
+    "productName": "Canvas Tote Bag (Eco Cream)",
+    "quantity": 120,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "west",
+    "productName": "High-Waisted Denim Shorts (Light Wash - 28)",
+    "quantity": 128,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "west",
+    "productName": "Classic Cotton Crewneck (White - L)",
+    "quantity": 136,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "west",
+    "productName": "Waterproof Windbreaker Jacket (Navy - M)",
+    "quantity": 19,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "west",
+    "productName": "Classic Cotton Crewneck (Black - M)",
+    "quantity": 32,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "west",
+    "productName": "Slim Fit Denim Jeans (Dark Wash - 32)",
+    "quantity": 40,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "west",
+    "productName": "Oversized Streetwear Hoodie (Sage - L)",
+    "quantity": 48,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "west",
+    "productName": "Floral Summer Midi Dress (Pastel - S)",
+    "quantity": 56,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "west",
+    "productName": "A4 Bond Paper Ream",
+    "quantity": 64,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "west",
+    "productName": "POS Receipt Roll 57mm",
+    "quantity": 25,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "west",
+    "productName": "Ink Cartridge Black",
+    "quantity": 80,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "west",
+    "productName": "Ink Cartridge Color",
+    "quantity": 88,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "west",
+    "productName": "Sticker Paper Matte A4",
+    "quantity": 96,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "west",
+    "productName": "Notebook Spiral 100pg",
+    "quantity": 104,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "west",
+    "productName": "Scotch Tape 1in",
+    "quantity": 112,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "west",
+    "productName": "Stapler Heavy Duty",
+    "quantity": 31,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "west",
+    "productName": "Marker Permanent Black",
+    "quantity": 128,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "west",
+    "productName": "Clipboard A4 Plastic",
+    "quantity": 136,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "west",
+    "productName": "Premium Pique Polo Shirt (White - M)",
+    "quantity": 144,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "west",
+    "productName": "Premium Pique Polo Shirt (Black - XL)",
+    "quantity": 152,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "west",
+    "productName": "Classic Polo Shirt (Maroon - L)",
+    "quantity": 0,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "west",
+    "productName": "Dri-Fit Polo Shirt (Gray - M)",
+    "quantity": 12,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "west",
+    "productName": "Embroidered Polo Shirt (Navy - S)",
+    "quantity": 56,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "west",
+    "productName": "Performance Jogger Pants (Black - L)",
+    "quantity": 64,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "west",
+    "productName": "Athletic Mesh Gym Shorts (Navy - M)",
+    "quantity": 42,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "west",
+    "productName": "Compression Leggings (Black - S)",
+    "quantity": 50,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "west",
+    "productName": "Sports Bra (Gray - M)",
+    "quantity": 0,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "west",
+    "productName": "Running Tank Top (White - L)",
+    "quantity": 18,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "west",
+    "productName": "Lightweight Bomber Jacket (Olive - M)",
+    "quantity": 74,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "west",
+    "productName": "Denim Jacket (Blue - L)",
+    "quantity": 82,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "west",
+    "productName": "Fleece Zip Jacket (Black - XL)",
+    "quantity": 90,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "west",
+    "productName": "Windbreaker Jacket (Red - M)",
+    "quantity": 98,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "west",
+    "productName": "Varsity Jacket (Navy - L)",
+    "quantity": 0,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "west",
+    "productName": "Leather Belt (Brown - 34)",
+    "quantity": 24,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "west",
+    "productName": "Canvas Belt (Black - 32)",
+    "quantity": 122,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "west",
+    "productName": "Braided Belt (Tan - 36)",
+    "quantity": 130,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "west",
+    "productName": "Dress Belt (Black - 34)",
+    "quantity": 138,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "west",
+    "productName": "Baseball Cap (Navy)",
+    "quantity": 146,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "west",
+    "productName": "Bucket Hat (Beige)",
+    "quantity": 0,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "west",
+    "productName": "Snapback Cap (Black)",
+    "quantity": 30,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "west",
+    "productName": "Sun Visor (White)",
+    "quantity": 50,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "west",
+    "productName": "Cargo Shorts (Khaki - 32)",
+    "quantity": 58,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "west",
+    "productName": "Board Shorts (Blue - L)",
+    "quantity": 66,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "west",
+    "productName": "Chino Shorts (Navy - 30)",
+    "quantity": 74,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "west",
+    "productName": "Athletic Shorts (Gray - M)",
+    "quantity": 0,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "west",
+    "productName": "Classic Cotton Crewneck (Gray - XL)",
+    "quantity": 90,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "west",
+    "productName": "V-Neck Tee (White - M)",
+    "quantity": 98,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "west",
+    "productName": "Graphic Tee (Black - L)",
+    "quantity": 106,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "west",
+    "productName": "Pocket Tee (Olive - M)",
+    "quantity": 114,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "west",
+    "productName": "Oversized Tee (Cream - L)",
+    "quantity": 122,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "west",
+    "productName": "Slim Fit Denim Jeans (Black - 30)",
+    "quantity": 14,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "west",
+    "productName": "Relaxed Fit Jeans (Blue - 34)",
+    "quantity": 138,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "west",
+    "productName": "Straight Cut Jeans (Gray - 32)",
+    "quantity": 146,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "west",
+    "productName": "Skinny Jeans (Dark Blue - 28)",
+    "quantity": 154,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "west",
+    "productName": "Pullover Hoodie (Black - M)",
+    "quantity": 132,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "west",
+    "productName": "Zip-Up Hoodie (Gray - L)",
+    "quantity": 140,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "west",
+    "productName": "Graphic Hoodie (White - XL)",
+    "quantity": 19,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "west",
+    "productName": "Cropped Hoodie (Pink - S)",
+    "quantity": 36,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "west",
+    "productName": "Floral Summer Midi Dress (Blue - M)",
+    "quantity": 44,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "west",
+    "productName": "Casual Shirt Dress (White - L)",
+    "quantity": 52,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "west",
+    "productName": "Maxi Dress (Red - S)",
+    "quantity": 60,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "west",
+    "productName": "Bodycon Dress (Black - M)",
+    "quantity": 68,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "west",
+    "productName": "Chino Pants (Khaki - 32)",
+    "quantity": 24,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "west",
+    "productName": "Cargo Pants (Olive - 34)",
+    "quantity": 84,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "west",
+    "productName": "Dress Pants (Black - 32)",
+    "quantity": 92,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "west",
+    "productName": "Linen Pants (Beige - M)",
+    "quantity": 100,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "west",
+    "productName": "Wide Leg Pants (White - S)",
+    "quantity": 108,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "west",
+    "productName": "Pleated Skirt (Navy - M)",
+    "quantity": 0,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "west",
+    "productName": "Denim Skirt (Blue - S)",
+    "quantity": 29,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "west",
+    "productName": "A-Line Skirt (Black - L)",
+    "quantity": 132,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "west",
+    "productName": "Mini Skirt (Plaid - M)",
+    "quantity": 140,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "west",
+    "productName": "Men's Boxer Briefs (3-Pack)",
+    "quantity": 148,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "west",
+    "productName": "Women's Cotton Briefs (3-Pack)",
+    "quantity": 156,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "west",
+    "productName": "Men's Boxer Shorts (2-Pack)",
+    "quantity": 0,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "west",
+    "productName": "Seamless Panty (2-Pack)",
+    "quantity": 14,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "west",
+    "productName": "Ankle Socks (3-Pack White)",
+    "quantity": 60,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "west",
+    "productName": "Crew Socks (3-Pack Black)",
+    "quantity": 68,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "west",
+    "productName": "Sports Socks (3-Pack Gray)",
+    "quantity": 76,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "west",
+    "productName": "Dress Socks (2-Pack Navy)",
+    "quantity": 84,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "west",
+    "productName": "Canvas Backpack (Black)",
+    "quantity": 0,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "west",
+    "productName": "Leather Sling Bag (Brown)",
+    "quantity": 19,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "west",
+    "productName": "Drawstring Bag (Navy)",
+    "quantity": 108,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "west",
+    "productName": "Travel Duffel Bag (Gray)",
+    "quantity": 116,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "west",
+    "productName": "Mini Crossbody Bag (Tan)",
+    "quantity": 124,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "west",
+    "productName": "White Sneakers (Size 40)",
+    "quantity": 102,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "west",
+    "productName": "Running Shoes (Black - 42)",
+    "quantity": 0,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "west",
+    "productName": "Canvas Slip-Ons (White - 39)",
+    "quantity": 24,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "west",
+    "productName": "Rubber Sandals (Brown - 41)",
+    "quantity": 126,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "west",
+    "productName": "Office Loafers (Black - 42)",
+    "quantity": 134,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "west",
+    "productName": "Track Jacket (Blue - L)",
+    "quantity": 142,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "west",
+    "productName": "Track Pants (Black - M)",
+    "quantity": 30,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "west",
+    "productName": "Swim Trunks (Navy - L)",
+    "quantity": 0,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "west",
+    "productName": "One-Piece Swimsuit (Black - M)",
+    "quantity": 46,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "west",
+    "productName": "Rash Guard (Blue - L)",
+    "quantity": 54,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "west",
+    "productName": "Men's Dress Shirt (White - L)",
+    "quantity": 62,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "west",
+    "productName": "Men's Dress Shirt (Blue - M)",
+    "quantity": 70,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "west",
+    "productName": "Blazer (Black - L)",
+    "quantity": 78,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "west",
+    "productName": "Pencil Skirt (Black - M)",
+    "quantity": 13,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "west",
+    "productName": "Pajama Set (Blue - M)",
+    "quantity": 94,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "west",
+    "productName": "Nightgown (Pink - S)",
+    "quantity": 102,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "west",
+    "productName": "Lounge Shorts (Gray - L)",
+    "quantity": 110,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "west",
+    "productName": "Sleep Tee (White - XL)",
+    "quantity": 118,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "west",
+    "productName": "Kids Graphic Tee (Yellow - S)",
+    "quantity": 126,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "west",
+    "productName": "Kids Shorts (Blue - M)",
+    "quantity": 19,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "west",
+    "productName": "Kids Hoodie (Red - S)",
+    "quantity": 142,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "west",
+    "productName": "Kids Dress (Pink - S)",
+    "quantity": 150,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "west",
+    "productName": "School Uniform Polo (White - M)",
+    "quantity": 158,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "west",
+    "productName": "School Uniform Blouse (White - S)",
+    "quantity": 46,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "west",
+    "productName": "Work Polo (Navy - L)",
+    "quantity": 54,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "west",
+    "productName": "Work Pants (Black - 32)",
+    "quantity": 25,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "west",
+    "productName": "Yoga Mat Strap (Black)",
+    "quantity": 70,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "west",
+    "productName": "Sunglasses Classic (Black)",
+    "quantity": 78,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "west",
+    "productName": "Umbrella Folding (Navy)",
+    "quantity": 86,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "west",
+    "productName": "Wallet Bifold (Brown)",
+    "quantity": 94,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "west",
+    "productName": "Beanie (Gray)",
+    "quantity": 72,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "west",
+    "productName": "Foldable Fan (White)",
+    "quantity": 31,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "west",
+    "productName": "Reusable Water Bottle (500ml)",
+    "quantity": 88,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "west",
+    "productName": "Keychain Lanyard (Black)",
+    "quantity": 96,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "west",
+    "productName": "Tote Bag Large (Black)",
+    "quantity": 104,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "west",
+    "productName": "Linen Button-Down Shirt (White - L)",
+    "quantity": 112,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "west",
+    "productName": "Denim Overalls (Blue - M)",
+    "quantity": 0,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "west",
+    "productName": "Cotton Lounge Pants (Gray - L)",
+    "quantity": 12,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "west",
+    "productName": "Kids Jogger Pants (Navy - M)",
+    "quantity": 136,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "west",
+    "productName": "Sports Cap (Red)",
+    "quantity": 144,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "west",
+    "productName": "Running Belt Pouch (Black)",
+    "quantity": 32,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "west",
+    "productName": "High-Cut Socks (2-Pack White)",
+    "quantity": 40,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "west",
+    "productName": "Thermal Mug (350ml)",
+    "quantity": 0,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "west",
+    "productName": "ID Card Holder (Clear)",
+    "quantity": 18,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "west",
+    "productName": "Lanyard Strap (Blue)",
+    "quantity": 64,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "west",
+    "productName": "Packing Tape 2in",
+    "quantity": 72,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "west",
+    "productName": "Scissors 8in",
+    "quantity": 80,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "west",
+    "productName": "Binder Clip Set",
+    "quantity": 88,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "west",
+    "productName": "Push Pins Box",
+    "quantity": 0,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "west",
+    "productName": "Whiteboard Marker Blue",
+    "quantity": 24,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "west",
+    "productName": "Envelope Brown A4 (10pcs)",
+    "quantity": 112,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "west",
+    "productName": "Basic Polo Shirt (Green - M)",
+    "quantity": 120,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "west",
+    "productName": "Basic Polo Shirt (Gray - XL)",
+    "quantity": 128,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "west",
+    "productName": "Dry Fit Shorts (Black - M)",
+    "quantity": 136,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "west",
+    "productName": "Dry Fit Shorts (Navy - L)",
+    "quantity": 0,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "west",
+    "productName": "Cargo Joggers (Black - L)",
+    "quantity": 30,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "west",
+    "productName": "Casual Chinos (Navy - 30)",
+    "quantity": 160,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "west",
+    "productName": "Summer Dress (Yellow - M)",
+    "quantity": 48,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "west",
+    "productName": "Office Blouse (Cream - S)",
+    "quantity": 56,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "west",
+    "productName": "Generic General Item 1",
+    "quantity": 64,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "central",
+    "productName": "Thermal Receipt Paper 80mm",
+    "quantity": 85,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "central",
+    "productName": "Ballpen Black (Box/12)",
+    "quantity": 9,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "central",
+    "productName": "Premium Pique Polo Shirt (Navy - L)",
+    "quantity": 101,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "central",
+    "productName": "Performance Jogger Pants (Charcoal - M)",
+    "quantity": 109,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "central",
+    "productName": "Athletic Mesh Gym Shorts (Black - XL)",
+    "quantity": 117,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "central",
+    "productName": "Knitted Crop Cardigan (Beige - FS)",
+    "quantity": 125,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "central",
+    "productName": "Canvas Tote Bag (Eco Cream)",
+    "quantity": 133,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "central",
+    "productName": "High-Waisted Denim Shorts (Light Wash - 28)",
+    "quantity": 14,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "central",
+    "productName": "Classic Cotton Crewneck (White - L)",
+    "quantity": 29,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "central",
+    "productName": "Waterproof Windbreaker Jacket (Navy - M)",
+    "quantity": 37,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "central",
+    "productName": "Classic Cotton Crewneck (Black - M)",
+    "quantity": 45,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "central",
+    "productName": "Slim Fit Denim Jeans (Dark Wash - 32)",
+    "quantity": 53,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "central",
+    "productName": "Oversized Streetwear Hoodie (Sage - L)",
+    "quantity": 0,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "central",
+    "productName": "Floral Summer Midi Dress (Pastel - S)",
+    "quantity": 19,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "central",
+    "productName": "A4 Bond Paper Ream",
+    "quantity": 77,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "central",
+    "productName": "POS Receipt Roll 57mm",
+    "quantity": 85,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "central",
+    "productName": "Ink Cartridge Black",
+    "quantity": 93,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "central",
+    "productName": "Ink Cartridge Color",
+    "quantity": 101,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "central",
+    "productName": "Sticker Paper Matte A4",
+    "quantity": 0,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "central",
+    "productName": "Notebook Spiral 100pg",
+    "quantity": 24,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "central",
+    "productName": "Scotch Tape 1in",
+    "quantity": 125,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "central",
+    "productName": "Stapler Heavy Duty",
+    "quantity": 133,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "central",
+    "productName": "Marker Permanent Black",
+    "quantity": 141,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "central",
+    "productName": "Clipboard A4 Plastic",
+    "quantity": 149,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "central",
+    "productName": "Premium Pique Polo Shirt (White - M)",
+    "quantity": 0,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "central",
+    "productName": "Premium Pique Polo Shirt (Black - XL)",
+    "quantity": 9,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "central",
+    "productName": "Classic Polo Shirt (Maroon - L)",
+    "quantity": 53,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "central",
+    "productName": "Dri-Fit Polo Shirt (Gray - M)",
+    "quantity": 61,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "central",
+    "productName": "Embroidered Polo Shirt (Navy - S)",
+    "quantity": 69,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "central",
+    "productName": "Performance Jogger Pants (Black - L)",
+    "quantity": 77,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "central",
+    "productName": "Athletic Mesh Gym Shorts (Navy - M)",
+    "quantity": 0,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "central",
+    "productName": "Compression Leggings (Black - S)",
+    "quantity": 14,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "central",
+    "productName": "Sports Bra (Gray - M)",
+    "quantity": 71,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "central",
+    "productName": "Running Tank Top (White - L)",
+    "quantity": 79,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "central",
+    "productName": "Lightweight Bomber Jacket (Olive - M)",
+    "quantity": 87,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "central",
+    "productName": "Denim Jacket (Blue - L)",
+    "quantity": 95,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "central",
+    "productName": "Fleece Zip Jacket (Black - XL)",
+    "quantity": 0,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "central",
+    "productName": "Windbreaker Jacket (Red - M)",
+    "quantity": 111,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "central",
+    "productName": "Varsity Jacket (Navy - L)",
+    "quantity": 119,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "central",
+    "productName": "Leather Belt (Brown - 34)",
+    "quantity": 127,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "central",
+    "productName": "Canvas Belt (Black - 32)",
+    "quantity": 135,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "central",
+    "productName": "Braided Belt (Tan - 36)",
+    "quantity": 143,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "central",
+    "productName": "Dress Belt (Black - 34)",
+    "quantity": 27,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "central",
+    "productName": "Baseball Cap (Navy)",
+    "quantity": 39,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "central",
+    "productName": "Bucket Hat (Beige)",
+    "quantity": 47,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "central",
+    "productName": "Snapback Cap (Black)",
+    "quantity": 55,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "central",
+    "productName": "Sun Visor (White)",
+    "quantity": 63,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "central",
+    "productName": "Cargo Shorts (Khaki - 32)",
+    "quantity": 71,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "central",
+    "productName": "Board Shorts (Blue - L)",
+    "quantity": 33,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "central",
+    "productName": "Chino Shorts (Navy - 30)",
+    "quantity": 87,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "central",
+    "productName": "Athletic Shorts (Gray - M)",
+    "quantity": 95,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "central",
+    "productName": "Classic Cotton Crewneck (Gray - XL)",
+    "quantity": 103,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "central",
+    "productName": "V-Neck Tee (White - M)",
+    "quantity": 111,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "central",
+    "productName": "Graphic Tee (Black - L)",
+    "quantity": 119,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "central",
+    "productName": "Pocket Tee (Olive - M)",
+    "quantity": 14,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "central",
+    "productName": "Oversized Tee (Cream - L)",
+    "quantity": 135,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "central",
+    "productName": "Slim Fit Denim Jeans (Black - 30)",
+    "quantity": 143,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "central",
+    "productName": "Relaxed Fit Jeans (Blue - 34)",
+    "quantity": 151,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "central",
+    "productName": "Straight Cut Jeans (Gray - 32)",
+    "quantity": 159,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "central",
+    "productName": "Skinny Jeans (Dark Blue - 28)",
+    "quantity": 167,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "central",
+    "productName": "Pullover Hoodie (Black - M)",
+    "quantity": 20,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "central",
+    "productName": "Zip-Up Hoodie (Gray - L)",
+    "quantity": 33,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "central",
+    "productName": "Graphic Hoodie (White - XL)",
+    "quantity": 41,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "central",
+    "productName": "Cropped Hoodie (Pink - S)",
+    "quantity": 49,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "central",
+    "productName": "Floral Summer Midi Dress (Blue - M)",
+    "quantity": 57,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "central",
+    "productName": "Casual Shirt Dress (White - L)",
+    "quantity": 0,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "central",
+    "productName": "Maxi Dress (Red - S)",
+    "quantity": 26,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "central",
+    "productName": "Bodycon Dress (Black - M)",
+    "quantity": 81,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "central",
+    "productName": "Chino Pants (Khaki - 32)",
+    "quantity": 89,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "central",
+    "productName": "Cargo Pants (Olive - 34)",
+    "quantity": 97,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "central",
+    "productName": "Dress Pants (Black - 32)",
+    "quantity": 105,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "central",
+    "productName": "Linen Pants (Beige - M)",
+    "quantity": 0,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "central",
+    "productName": "Wide Leg Pants (White - S)",
+    "quantity": 32,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "central",
+    "productName": "Pleated Skirt (Navy - M)",
+    "quantity": 129,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "central",
+    "productName": "Denim Skirt (Blue - S)",
+    "quantity": 137,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "central",
+    "productName": "A-Line Skirt (Black - L)",
+    "quantity": 145,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "central",
+    "productName": "Mini Skirt (Plaid - M)",
+    "quantity": 153,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "central",
+    "productName": "Men's Boxer Briefs (3-Pack)",
+    "quantity": 0,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "central",
+    "productName": "Women's Cotton Briefs (3-Pack)",
+    "quantity": 13,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "central",
+    "productName": "Men's Boxer Shorts (2-Pack)",
+    "quantity": 57,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "central",
+    "productName": "Seamless Panty (2-Pack)",
+    "quantity": 65,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "central",
+    "productName": "Ankle Socks (3-Pack White)",
+    "quantity": 73,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "central",
+    "productName": "Crew Socks (3-Pack Black)",
+    "quantity": 81,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "central",
+    "productName": "Sports Socks (3-Pack Gray)",
+    "quantity": 0,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "central",
+    "productName": "Dress Socks (2-Pack Navy)",
+    "quantity": 19,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "central",
+    "productName": "Canvas Backpack (Black)",
+    "quantity": 105,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "central",
+    "productName": "Leather Sling Bag (Brown)",
+    "quantity": 113,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "central",
+    "productName": "Drawstring Bag (Navy)",
+    "quantity": 121,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "central",
+    "productName": "Travel Duffel Bag (Gray)",
+    "quantity": 129,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "central",
+    "productName": "Mini Crossbody Bag (Tan)",
+    "quantity": 0,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "central",
+    "productName": "White Sneakers (Size 40)",
+    "quantity": 115,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "central",
+    "productName": "Running Shoes (Black - 42)",
+    "quantity": 123,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "central",
+    "productName": "Canvas Slip-Ons (White - 39)",
+    "quantity": 131,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "central",
+    "productName": "Rubber Sandals (Brown - 41)",
+    "quantity": 139,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "central",
+    "productName": "Office Loafers (Black - 42)",
+    "quantity": 27,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "central",
+    "productName": "Track Jacket (Blue - L)",
+    "quantity": 29,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "central",
+    "productName": "Track Pants (Black - M)",
+    "quantity": 43,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "central",
+    "productName": "Swim Trunks (Navy - L)",
+    "quantity": 51,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "central",
+    "productName": "One-Piece Swimsuit (Black - M)",
+    "quantity": 59,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "central",
+    "productName": "Rash Guard (Blue - L)",
+    "quantity": 67,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "central",
+    "productName": "Men's Dress Shirt (White - L)",
+    "quantity": 75,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "central",
+    "productName": "Men's Dress Shirt (Blue - M)",
+    "quantity": 9,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "central",
+    "productName": "Blazer (Black - L)",
+    "quantity": 91,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "central",
+    "productName": "Pencil Skirt (Black - M)",
+    "quantity": 99,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "central",
+    "productName": "Pajama Set (Blue - M)",
+    "quantity": 107,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "central",
+    "productName": "Nightgown (Pink - S)",
+    "quantity": 115,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "central",
+    "productName": "Lounge Shorts (Gray - L)",
+    "quantity": 123,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "central",
+    "productName": "Sleep Tee (White - XL)",
+    "quantity": 14,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "central",
+    "productName": "Kids Graphic Tee (Yellow - S)",
+    "quantity": 139,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "central",
+    "productName": "Kids Shorts (Blue - M)",
+    "quantity": 147,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "central",
+    "productName": "Kids Hoodie (Red - S)",
+    "quantity": 155,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "central",
+    "productName": "Kids Dress (Pink - S)",
+    "quantity": 43,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "central",
+    "productName": "School Uniform Polo (White - M)",
+    "quantity": 0,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "central",
+    "productName": "School Uniform Blouse (White - S)",
+    "quantity": 19,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "central",
+    "productName": "Work Polo (Navy - L)",
+    "quantity": 67,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "central",
+    "productName": "Work Pants (Black - 32)",
+    "quantity": 75,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "central",
+    "productName": "Yoga Mat Strap (Black)",
+    "quantity": 83,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "central",
+    "productName": "Sunglasses Classic (Black)",
+    "quantity": 91,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "central",
+    "productName": "Umbrella Folding (Navy)",
+    "quantity": 0,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "central",
+    "productName": "Wallet Bifold (Brown)",
+    "quantity": 24,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "central",
+    "productName": "Beanie (Gray)",
+    "quantity": 85,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "central",
+    "productName": "Foldable Fan (White)",
+    "quantity": 93,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "central",
+    "productName": "Reusable Water Bottle (500ml)",
+    "quantity": 101,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "central",
+    "productName": "Keychain Lanyard (Black)",
+    "quantity": 109,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "central",
+    "productName": "Tote Bag Large (Black)",
+    "quantity": 0,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "central",
+    "productName": "Linen Button-Down Shirt (White - L)",
+    "quantity": 9,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "central",
+    "productName": "Denim Overalls (Blue - M)",
+    "quantity": 133,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "central",
+    "productName": "Cotton Lounge Pants (Gray - L)",
+    "quantity": 141,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "central",
+    "productName": "Kids Jogger Pants (Navy - M)",
+    "quantity": 29,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "central",
+    "productName": "Sports Cap (Red)",
+    "quantity": 37,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "central",
+    "productName": "Running Belt Pouch (Black)",
+    "quantity": 0,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "central",
+    "productName": "High-Cut Socks (2-Pack White)",
+    "quantity": 14,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "central",
+    "productName": "Thermal Mug (350ml)",
+    "quantity": 61,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "central",
+    "productName": "ID Card Holder (Clear)",
+    "quantity": 69,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "central",
+    "productName": "Lanyard Strap (Blue)",
+    "quantity": 77,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "central",
+    "productName": "Packing Tape 2in",
+    "quantity": 85,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "central",
+    "productName": "Scissors 8in",
+    "quantity": 0,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "central",
+    "productName": "Binder Clip Set",
+    "quantity": 101,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "central",
+    "productName": "Push Pins Box",
+    "quantity": 109,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "central",
+    "productName": "Whiteboard Marker Blue",
+    "quantity": 117,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "central",
+    "productName": "Envelope Brown A4 (10pcs)",
+    "quantity": 125,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "central",
+    "productName": "Basic Polo Shirt (Green - M)",
+    "quantity": 133,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "central",
+    "productName": "Basic Polo Shirt (Gray - XL)",
+    "quantity": 27,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "central",
+    "productName": "Dry Fit Shorts (Black - M)",
+    "quantity": 149,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "central",
+    "productName": "Dry Fit Shorts (Navy - L)",
+    "quantity": 157,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "central",
+    "productName": "Cargo Joggers (Black - L)",
+    "quantity": 45,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "central",
+    "productName": "Casual Chinos (Navy - 30)",
+    "quantity": 53,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "central",
+    "productName": "Summer Dress (Yellow - M)",
+    "quantity": 61,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "central",
+    "productName": "Office Blouse (Cream - S)",
+    "quantity": 33,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "central",
+    "productName": "Generic General Item 1",
+    "quantity": 77,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Thermal Receipt Paper 80mm",
+    "quantity": 98,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Ballpen Black (Box/12)",
+    "quantity": 106,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Premium Pique Polo Shirt (Navy - L)",
+    "quantity": 114,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Performance Jogger Pants (Charcoal - M)",
+    "quantity": 122,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Athletic Mesh Gym Shorts (Black - XL)",
+    "quantity": 0,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Knitted Crop Cardigan (Beige - FS)",
+    "quantity": 15,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Canvas Tote Bag (Eco Cream)",
+    "quantity": 26,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "High-Waisted Denim Shorts (Light Wash - 28)",
+    "quantity": 34,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Classic Cotton Crewneck (White - L)",
+    "quantity": 42,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Waterproof Windbreaker Jacket (Navy - M)",
+    "quantity": 50,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Classic Cotton Crewneck (Black - M)",
+    "quantity": 0,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Slim Fit Denim Jeans (Dark Wash - 32)",
+    "quantity": 21,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Oversized Streetwear Hoodie (Sage - L)",
+    "quantity": 74,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Floral Summer Midi Dress (Pastel - S)",
+    "quantity": 82,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "A4 Bond Paper Ream",
+    "quantity": 90,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "POS Receipt Roll 57mm",
+    "quantity": 98,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Ink Cartridge Black",
+    "quantity": 0,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Ink Cartridge Color",
+    "quantity": 27,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Sticker Paper Matte A4",
+    "quantity": 122,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Notebook Spiral 100pg",
+    "quantity": 130,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Scotch Tape 1in",
+    "quantity": 138,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Stapler Heavy Duty",
+    "quantity": 146,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Marker Permanent Black",
+    "quantity": 0,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Clipboard A4 Plastic",
+    "quantity": 33,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Premium Pique Polo Shirt (White - M)",
+    "quantity": 50,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Premium Pique Polo Shirt (Black - XL)",
+    "quantity": 58,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Classic Polo Shirt (Maroon - L)",
+    "quantity": 66,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Dri-Fit Polo Shirt (Gray - M)",
+    "quantity": 74,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Embroidered Polo Shirt (Navy - S)",
+    "quantity": 0,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Performance Jogger Pants (Black - L)",
+    "quantity": 90,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Athletic Mesh Gym Shorts (Navy - M)",
+    "quantity": 68,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Compression Leggings (Black - S)",
+    "quantity": 76,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Sports Bra (Gray - M)",
+    "quantity": 84,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Running Tank Top (White - L)",
+    "quantity": 92,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Lightweight Bomber Jacket (Olive - M)",
+    "quantity": 14,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Denim Jacket (Blue - L)",
+    "quantity": 108,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Fleece Zip Jacket (Black - XL)",
+    "quantity": 116,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Windbreaker Jacket (Red - M)",
+    "quantity": 124,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Varsity Jacket (Navy - L)",
+    "quantity": 132,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Leather Belt (Brown - 34)",
+    "quantity": 140,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Canvas Belt (Black - 32)",
+    "quantity": 24,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Braided Belt (Tan - 36)",
+    "quantity": 36,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Dress Belt (Black - 34)",
+    "quantity": 44,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Baseball Cap (Navy)",
+    "quantity": 52,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Bucket Hat (Beige)",
+    "quantity": 60,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Snapback Cap (Black)",
+    "quantity": 68,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Sun Visor (White)",
+    "quantity": 29,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Cargo Shorts (Khaki - 32)",
+    "quantity": 84,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Board Shorts (Blue - L)",
+    "quantity": 92,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Chino Shorts (Navy - 30)",
+    "quantity": 100,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Athletic Shorts (Gray - M)",
+    "quantity": 108,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Classic Cotton Crewneck (Gray - XL)",
+    "quantity": 0,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "V-Neck Tee (White - M)",
+    "quantity": 9,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Graphic Tee (Black - L)",
+    "quantity": 132,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Pocket Tee (Olive - M)",
+    "quantity": 140,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Oversized Tee (Cream - L)",
+    "quantity": 148,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Slim Fit Denim Jeans (Black - 30)",
+    "quantity": 156,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Relaxed Fit Jeans (Blue - 34)",
+    "quantity": 0,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Straight Cut Jeans (Gray - 32)",
+    "quantity": 14,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Skinny Jeans (Dark Blue - 28)",
+    "quantity": 60,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Pullover Hoodie (Black - M)",
+    "quantity": 38,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Zip-Up Hoodie (Gray - L)",
+    "quantity": 46,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Graphic Hoodie (White - XL)",
+    "quantity": 54,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Cropped Hoodie (Pink - S)",
+    "quantity": 0,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Floral Summer Midi Dress (Blue - M)",
+    "quantity": 19,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Casual Shirt Dress (White - L)",
+    "quantity": 78,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Maxi Dress (Red - S)",
+    "quantity": 86,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Bodycon Dress (Black - M)",
+    "quantity": 94,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Chino Pants (Khaki - 32)",
+    "quantity": 102,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Cargo Pants (Olive - 34)",
+    "quantity": 0,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Dress Pants (Black - 32)",
+    "quantity": 29,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Linen Pants (Beige - M)",
+    "quantity": 126,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Wide Leg Pants (White - S)",
+    "quantity": 134,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Pleated Skirt (Navy - M)",
+    "quantity": 142,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Denim Skirt (Blue - S)",
+    "quantity": 150,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "A-Line Skirt (Black - L)",
+    "quantity": 0,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Mini Skirt (Plaid - M)",
+    "quantity": 46,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Men's Boxer Briefs (3-Pack)",
+    "quantity": 54,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Women's Cotton Briefs (3-Pack)",
+    "quantity": 62,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Men's Boxer Shorts (2-Pack)",
+    "quantity": 70,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Seamless Panty (2-Pack)",
+    "quantity": 78,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Ankle Socks (3-Pack White)",
+    "quantity": 16,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Crew Socks (3-Pack Black)",
+    "quantity": 94,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Sports Socks (3-Pack Gray)",
+    "quantity": 102,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Dress Socks (2-Pack Navy)",
+    "quantity": 110,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Canvas Backpack (Black)",
+    "quantity": 118,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Leather Sling Bag (Brown)",
+    "quantity": 126,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Drawstring Bag (Navy)",
+    "quantity": 22,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Travel Duffel Bag (Gray)",
+    "quantity": 142,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Mini Crossbody Bag (Tan)",
+    "quantity": 150,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "White Sneakers (Size 40)",
+    "quantity": 128,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Running Shoes (Black - 42)",
+    "quantity": 136,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Canvas Slip-Ons (White - 39)",
+    "quantity": 24,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Rubber Sandals (Brown - 41)",
+    "quantity": 28,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Office Loafers (Black - 42)",
+    "quantity": 40,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Track Jacket (Blue - L)",
+    "quantity": 48,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Track Pants (Black - M)",
+    "quantity": 56,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Swim Trunks (Navy - L)",
+    "quantity": 64,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "One-Piece Swimsuit (Black - M)",
+    "quantity": 72,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Rash Guard (Blue - L)",
+    "quantity": 34,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Men's Dress Shirt (White - L)",
+    "quantity": 88,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Men's Dress Shirt (Blue - M)",
+    "quantity": 96,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Blazer (Black - L)",
+    "quantity": 104,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Pencil Skirt (Black - M)",
+    "quantity": 112,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Pajama Set (Blue - M)",
+    "quantity": 0,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Nightgown (Pink - S)",
+    "quantity": 15,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Lounge Shorts (Gray - L)",
+    "quantity": 136,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Sleep Tee (White - XL)",
+    "quantity": 144,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Kids Graphic Tee (Yellow - S)",
+    "quantity": 152,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Kids Shorts (Blue - M)",
+    "quantity": 40,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Kids Hoodie (Red - S)",
+    "quantity": 0,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Kids Dress (Pink - S)",
+    "quantity": 21,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "School Uniform Polo (White - M)",
+    "quantity": 64,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "School Uniform Blouse (White - S)",
+    "quantity": 72,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Work Polo (Navy - L)",
+    "quantity": 80,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Work Pants (Black - 32)",
+    "quantity": 88,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Yoga Mat Strap (Black)",
+    "quantity": 0,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Sunglasses Classic (Black)",
+    "quantity": 27,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Umbrella Folding (Navy)",
+    "quantity": 112,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Wallet Bifold (Brown)",
+    "quantity": 120,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Beanie (Gray)",
+    "quantity": 98,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Foldable Fan (White)",
+    "quantity": 106,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Reusable Water Bottle (500ml)",
+    "quantity": 0,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Keychain Lanyard (Black)",
+    "quantity": 33,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Tote Bag Large (Black)",
+    "quantity": 130,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Linen Button-Down Shirt (White - L)",
+    "quantity": 138,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Denim Overalls (Blue - M)",
+    "quantity": 26,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Cotton Lounge Pants (Gray - L)",
+    "quantity": 34,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Kids Jogger Pants (Navy - M)",
+    "quantity": 0,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Sports Cap (Red)",
+    "quantity": 50,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Running Belt Pouch (Black)",
+    "quantity": 58,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "High-Cut Socks (2-Pack White)",
+    "quantity": 66,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Thermal Mug (350ml)",
+    "quantity": 74,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "ID Card Holder (Clear)",
+    "quantity": 82,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Lanyard Strap (Blue)",
+    "quantity": 14,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Packing Tape 2in",
+    "quantity": 98,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Scissors 8in",
+    "quantity": 106,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Binder Clip Set",
+    "quantity": 114,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Push Pins Box",
+    "quantity": 122,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Whiteboard Marker Blue",
+    "quantity": 130,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Envelope Brown A4 (10pcs)",
+    "quantity": 24,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Basic Polo Shirt (Green - M)",
+    "quantity": 146,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Basic Polo Shirt (Gray - XL)",
+    "quantity": 154,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Dry Fit Shorts (Black - M)",
+    "quantity": 162,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Dry Fit Shorts (Navy - L)",
+    "quantity": 50,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Cargo Joggers (Black - L)",
+    "quantity": 58,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Casual Chinos (Navy - 30)",
+    "quantity": 29,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Summer Dress (Yellow - M)",
+    "quantity": 74,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Office Blouse (Cream - S)",
+    "quantity": 82,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "laguna",
+    "productName": "Generic General Item 1",
+    "quantity": 90,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Thermal Receipt Paper 80mm",
+    "quantity": 111,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Ballpen Black (Box/12)",
+    "quantity": 119,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Premium Pique Polo Shirt (Navy - L)",
+    "quantity": 0,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Performance Jogger Pants (Charcoal - M)",
+    "quantity": 9,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Athletic Mesh Gym Shorts (Black - XL)",
+    "quantity": 143,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Knitted Crop Cardigan (Beige - FS)",
+    "quantity": 31,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Canvas Tote Bag (Eco Cream)",
+    "quantity": 39,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "davao",
+    "productName": "High-Waisted Denim Shorts (Light Wash - 28)",
+    "quantity": 47,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Classic Cotton Crewneck (White - L)",
+    "quantity": 0,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Waterproof Windbreaker Jacket (Navy - M)",
+    "quantity": 14,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Classic Cotton Crewneck (Black - M)",
+    "quantity": 71,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Slim Fit Denim Jeans (Dark Wash - 32)",
+    "quantity": 79,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Oversized Streetwear Hoodie (Sage - L)",
+    "quantity": 87,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Floral Summer Midi Dress (Pastel - S)",
+    "quantity": 95,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "davao",
+    "productName": "A4 Bond Paper Ream",
+    "quantity": 0,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "davao",
+    "productName": "POS Receipt Roll 57mm",
+    "quantity": 111,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Ink Cartridge Black",
+    "quantity": 119,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Ink Cartridge Color",
+    "quantity": 127,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Sticker Paper Matte A4",
+    "quantity": 135,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Notebook Spiral 100pg",
+    "quantity": 143,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Scotch Tape 1in",
+    "quantity": 30,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Stapler Heavy Duty",
+    "quantity": 159,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Marker Permanent Black",
+    "quantity": 47,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Clipboard A4 Plastic",
+    "quantity": 55,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Premium Pique Polo Shirt (White - M)",
+    "quantity": 63,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Premium Pique Polo Shirt (Black - XL)",
+    "quantity": 71,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Classic Polo Shirt (Maroon - L)",
+    "quantity": 11,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Dri-Fit Polo Shirt (Gray - M)",
+    "quantity": 87,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Embroidered Polo Shirt (Navy - S)",
+    "quantity": 95,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Performance Jogger Pants (Black - L)",
+    "quantity": 103,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Athletic Mesh Gym Shorts (Navy - M)",
+    "quantity": 81,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Compression Leggings (Black - S)",
+    "quantity": 89,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Sports Bra (Gray - M)",
+    "quantity": 17,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Running Tank Top (White - L)",
+    "quantity": 105,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Lightweight Bomber Jacket (Olive - M)",
+    "quantity": 113,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Denim Jacket (Blue - L)",
+    "quantity": 121,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Fleece Zip Jacket (Black - XL)",
+    "quantity": 129,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Windbreaker Jacket (Red - M)",
+    "quantity": 137,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Varsity Jacket (Navy - L)",
+    "quantity": 23,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Leather Belt (Brown - 34)",
+    "quantity": 33,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Canvas Belt (Black - 32)",
+    "quantity": 41,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Braided Belt (Tan - 36)",
+    "quantity": 49,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Dress Belt (Black - 34)",
+    "quantity": 57,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Baseball Cap (Navy)",
+    "quantity": 0,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Bucket Hat (Beige)",
+    "quantity": 29,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Snapback Cap (Black)",
+    "quantity": 81,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Sun Visor (White)",
+    "quantity": 89,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Cargo Shorts (Khaki - 32)",
+    "quantity": 97,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Board Shorts (Blue - L)",
+    "quantity": 105,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Chino Shorts (Navy - 30)",
+    "quantity": 0,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Athletic Shorts (Gray - M)",
+    "quantity": 10,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Classic Cotton Crewneck (Gray - XL)",
+    "quantity": 129,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "davao",
+    "productName": "V-Neck Tee (White - M)",
+    "quantity": 137,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Graphic Tee (Black - L)",
+    "quantity": 145,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Pocket Tee (Olive - M)",
+    "quantity": 153,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Oversized Tee (Cream - L)",
+    "quantity": 0,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Slim Fit Denim Jeans (Black - 30)",
+    "quantity": 16,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Relaxed Fit Jeans (Blue - 34)",
+    "quantity": 57,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Straight Cut Jeans (Gray - 32)",
+    "quantity": 65,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Skinny Jeans (Dark Blue - 28)",
+    "quantity": 73,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Pullover Hoodie (Black - M)",
+    "quantity": 51,
+    "reorderThreshold": 10
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Zip-Up Hoodie (Gray - L)",
+    "quantity": 0,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Graphic Hoodie (White - XL)",
+    "quantity": 22,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Cropped Hoodie (Pink - S)",
+    "quantity": 75,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Floral Summer Midi Dress (Blue - M)",
+    "quantity": 83,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Casual Shirt Dress (White - L)",
+    "quantity": 91,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Maxi Dress (Red - S)",
+    "quantity": 99,
+    "reorderThreshold": 16
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Bodycon Dress (Black - M)",
+    "quantity": 0,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Chino Pants (Khaki - 32)",
+    "quantity": 115,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Cargo Pants (Olive - 34)",
+    "quantity": 123,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Dress Pants (Black - 32)",
+    "quantity": 131,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Linen Pants (Beige - M)",
+    "quantity": 139,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Wide Leg Pants (White - S)",
+    "quantity": 147,
+    "reorderThreshold": 22
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Pleated Skirt (Navy - M)",
+    "quantity": 29,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Denim Skirt (Blue - S)",
+    "quantity": 43,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "davao",
+    "productName": "A-Line Skirt (Black - L)",
+    "quantity": 51,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Mini Skirt (Plaid - M)",
+    "quantity": 59,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Men's Boxer Briefs (3-Pack)",
+    "quantity": 67,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Women's Cotton Briefs (3-Pack)",
+    "quantity": 75,
+    "reorderThreshold": 28
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Men's Boxer Shorts (2-Pack)",
+    "quantity": 9,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Seamless Panty (2-Pack)",
+    "quantity": 91,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Ankle Socks (3-Pack White)",
+    "quantity": 99,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Crew Socks (3-Pack Black)",
+    "quantity": 107,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Sports Socks (3-Pack Gray)",
+    "quantity": 115,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Dress Socks (2-Pack Navy)",
+    "quantity": 123,
+    "reorderThreshold": 34
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Canvas Backpack (Black)",
+    "quantity": 19,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Leather Sling Bag (Brown)",
+    "quantity": 139,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Drawstring Bag (Navy)",
+    "quantity": 147,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Travel Duffel Bag (Gray)",
+    "quantity": 155,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Mini Crossbody Bag (Tan)",
+    "quantity": 163,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "davao",
+    "productName": "White Sneakers (Size 40)",
+    "quantity": 0,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Running Shoes (Black - 42)",
+    "quantity": 24,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Canvas Slip-Ons (White - 39)",
+    "quantity": 37,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Rubber Sandals (Brown - 41)",
+    "quantity": 45,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Office Loafers (Black - 42)",
+    "quantity": 53,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Track Jacket (Blue - L)",
+    "quantity": 61,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Track Pants (Black - M)",
+    "quantity": 0,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Swim Trunks (Navy - L)",
+    "quantity": 29,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "davao",
+    "productName": "One-Piece Swimsuit (Black - M)",
+    "quantity": 85,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Rash Guard (Blue - L)",
+    "quantity": 93,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Men's Dress Shirt (White - L)",
+    "quantity": 101,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Men's Dress Shirt (Blue - M)",
+    "quantity": 109,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Blazer (Black - L)",
+    "quantity": 0,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Pencil Skirt (Black - M)",
+    "quantity": 9,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Pajama Set (Blue - M)",
+    "quantity": 133,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Nightgown (Pink - S)",
+    "quantity": 141,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Lounge Shorts (Gray - L)",
+    "quantity": 149,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Sleep Tee (White - XL)",
+    "quantity": 37,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Kids Graphic Tee (Yellow - S)",
+    "quantity": 0,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Kids Shorts (Blue - M)",
+    "quantity": 14,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Kids Hoodie (Red - S)",
+    "quantity": 61,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Kids Dress (Pink - S)",
+    "quantity": 69,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "davao",
+    "productName": "School Uniform Polo (White - M)",
+    "quantity": 77,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "davao",
+    "productName": "School Uniform Blouse (White - S)",
+    "quantity": 85,
+    "reorderThreshold": 33
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Work Polo (Navy - L)",
+    "quantity": 0,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Work Pants (Black - 32)",
+    "quantity": 101,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Yoga Mat Strap (Black)",
+    "quantity": 109,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Sunglasses Classic (Black)",
+    "quantity": 117,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Umbrella Folding (Navy)",
+    "quantity": 125,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Wallet Bifold (Brown)",
+    "quantity": 133,
+    "reorderThreshold": 39
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Beanie (Gray)",
+    "quantity": 30,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Foldable Fan (White)",
+    "quantity": 119,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Reusable Water Bottle (500ml)",
+    "quantity": 127,
+    "reorderThreshold": 12
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Keychain Lanyard (Black)",
+    "quantity": 135,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Tote Bag Large (Black)",
+    "quantity": 143,
+    "reorderThreshold": 14
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Linen Button-Down Shirt (White - L)",
+    "quantity": 31,
+    "reorderThreshold": 15
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Denim Overalls (Blue - M)",
+    "quantity": 11,
+    "reorderThreshold": 11
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Cotton Lounge Pants (Gray - L)",
+    "quantity": 47,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Kids Jogger Pants (Navy - M)",
+    "quantity": 55,
+    "reorderThreshold": 18
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Sports Cap (Red)",
+    "quantity": 63,
+    "reorderThreshold": 19
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Running Belt Pouch (Black)",
+    "quantity": 71,
+    "reorderThreshold": 20
+  },
+  {
+    "branchKey": "davao",
+    "productName": "High-Cut Socks (2-Pack White)",
+    "quantity": 79,
+    "reorderThreshold": 21
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Thermal Mug (350ml)",
+    "quantity": 17,
+    "reorderThreshold": 17
+  },
+  {
+    "branchKey": "davao",
+    "productName": "ID Card Holder (Clear)",
+    "quantity": 95,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Lanyard Strap (Blue)",
+    "quantity": 103,
+    "reorderThreshold": 24
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Packing Tape 2in",
+    "quantity": 111,
+    "reorderThreshold": 25
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Scissors 8in",
+    "quantity": 119,
+    "reorderThreshold": 26
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Binder Clip Set",
+    "quantity": 127,
+    "reorderThreshold": 27
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Push Pins Box",
+    "quantity": 23,
+    "reorderThreshold": 23
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Whiteboard Marker Blue",
+    "quantity": 143,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Envelope Brown A4 (10pcs)",
+    "quantity": 151,
+    "reorderThreshold": 30
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Basic Polo Shirt (Green - M)",
+    "quantity": 159,
+    "reorderThreshold": 31
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Basic Polo Shirt (Gray - XL)",
+    "quantity": 47,
+    "reorderThreshold": 32
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Dry Fit Shorts (Black - M)",
+    "quantity": 0,
+    "reorderThreshold": 13
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Dry Fit Shorts (Navy - L)",
+    "quantity": 29,
+    "reorderThreshold": 29
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Cargo Joggers (Black - L)",
+    "quantity": 71,
+    "reorderThreshold": 35
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Casual Chinos (Navy - 30)",
+    "quantity": 79,
+    "reorderThreshold": 36
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Summer Dress (Yellow - M)",
+    "quantity": 87,
+    "reorderThreshold": 37
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Office Blouse (Cream - S)",
+    "quantity": 95,
+    "reorderThreshold": 38
+  },
+  {
+    "branchKey": "davao",
+    "productName": "Generic General Item 1",
+    "quantity": 0,
+    "reorderThreshold": 19
+  }
+]

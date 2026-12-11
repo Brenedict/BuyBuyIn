@@ -36,6 +36,14 @@ const SALES_OVERVIEW_PALETTE: ChartColorName[] = [
     "dusty-rose",
 ];
 
+const DASHBOARD_COMPARISON_LABELS: Record<string, string> = {
+    today: "From last day",
+    lastweek: "From last week",
+    lastmonth: "From last month",
+    lasthalfyear: "From last 6 months",
+    lastyear: "From last year",
+};
+
 export function NumberFormat(value: number, symbol?: string) {
     return `${symbol ?? ""} ${value.toLocaleString()}`;
 }
@@ -44,6 +52,7 @@ export function BranchManager_Dashboard() {
     const data = useLoaderData<BranchManagerDashboardResponse>();
     const [searchParams, setSearchParams] = useSearchParams();
     const timeframe = searchParams.get("timeframe") ?? "today";
+    const comparisonLabel = DASHBOARD_COMPARISON_LABELS[timeframe] ?? "From last day";
 
     const handleTimeframeChange = (e: ChangeEvent<HTMLSelectElement>) => {
         const next = new URLSearchParams(searchParams);
@@ -102,22 +111,26 @@ export function BranchManager_Dashboard() {
                         symbol="₱"
                         value={data.summary.totalRevenue.value}
                         percentDifference={data.summary.totalRevenue.percentDifference}
+                        comparisonLabel={comparisonLabel}
                     />
                     <AnalyticsCard
                         title="Average Order Value"
                         symbol="₱"
                         value={data.summary.averageOrderValue.value}
                         percentDifference={data.summary.averageOrderValue.percentDifference}
+                        comparisonLabel={comparisonLabel}
                     />
                     <AnalyticsCard
                         title="Total Orders"
                         value={data.summary.totalOrders.value}
                         percentDifference={data.summary.totalOrders.percentDifference}
+                        comparisonLabel={comparisonLabel}
                     />
                     <AnalyticsCard
                         title="Total Customers"
                         value={data.summary.totalCustomers.value}
                         percentDifference={data.summary.totalCustomers.percentDifference}
+                        comparisonLabel={comparisonLabel}
                     />
                 </div>
 

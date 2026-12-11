@@ -10,7 +10,7 @@ import SearchInput from "../../components/inputs/SearchInput";
 import SelectInput from "../../components/inputs/SelectInput";
 import { Button } from "../../components/Button";
 import Table from "../../components/Table";
-import Icon from "../../components/Icon";
+import Icon, { type IconProps } from "../../components/Icon";
 
 // Hooks
 import useNavigatePage from "../../hooks/useNavigatePage";
@@ -27,12 +27,11 @@ import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import PointOfSaleOutlinedIcon from "@mui/icons-material/PointOfSaleOutlined";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import GroupOutlinedIcon from "@mui/icons-material/GroupOutlined";
-import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 
 // Routes & Utils
 import { ROUTES } from "../../routes/Routes";
-import { formatShortDate, type TransactionTimeframe } from "../../utils/dateUtils";
+import { formatShortDate, getPreviousTimeframeRange, type TransactionTimeframe } from "../../utils/dateUtils";
 import { formatTransactionId, formatUserId } from "../../utils/formatId";
 
 export function NumberFormat(value: number, symbol?: string) {
@@ -63,28 +62,41 @@ const formatTransactionDate = (date: string) => {
     return Number.isNaN(parsed.getTime()) ? date : formatShortDate(parsed);
 };
 
+const COMPARISON_LABELS: Record<TransactionTimeframe, string> = {
+    today: "From last day",
+    last7days: "From last 7 days",
+    last30days: "From last 30 days",
+    all: "From previous period",
+};
+
 // SUB COMPONENTS
 interface StatCardsProps {
     transactions: TransactionRow[];
+    previousTransactions: TransactionRow[];
+    comparisonLabel: string;
 }
 
-function StatCardsSection({ transactions }: StatCardsProps) {
-    const revenue = transactions.reduce((sum, txn) => sum + txn.price, 0);
-    const totalOrders = transactions.length;
-    const avgOrderValue = totalOrders > 0 ? revenue / totalOrders : 0;
-    const totalCustomers = new Set(transactions.map((txn) => txn.userId).filter((id) => id !== null)).size;
+const getPercentDifference = (current: number, previous: number): number => {
+    if (previous === 0) return current === 0 ? 0 : 100;
+    return Math.round(((current - previous) / Math.abs(previous)) * 100 * 100) / 100;
+};
 
-    const StatCard = ({
-        title,
-        value,
-        isCurrency = false,
-        icon,
-    }: {
-        title: string;
-        value: number;
-        isCurrency?: boolean;
-        icon: any;
-    }) => (
+function StatCard({
+    title,
+    value,
+    isCurrency = false,
+    icon,
+    percentDifference,
+    comparisonLabel,
+}: {
+    title: string;
+    value: number;
+    isCurrency?: boolean;
+    icon: IconProps["icon"];
+    percentDifference: number;
+    comparisonLabel: string;
+}) {
+    return (
         <Card isGlass={false} className="min-w-0">
             <Card.Body className="flex items-center justify-between py-4">
                 <div className="flex w-full flex-col gap-2">
@@ -102,33 +114,74 @@ function StatCardsSection({ transactions }: StatCardsProps) {
                     <Text size="bigger" variant="crimson" weight="extraBold">
                         {isCurrency ? `₱${value.toLocaleString()}` : value.toLocaleString()}
                     </Text>
-                    <div className="flex items-center gap-2">
-                        <div className="flex items-center text-[#4CAF50]">
-                            <Icon
-                                icon={ArrowOutwardIcon}
-                                size="small"
-                                variant="off-white"
-                                className="!text-[#4CAF50]"
-                            />
-                            <Text size="smaller" weight="bold" className="!text-[#4CAF50]">
-                                12.3%
+                    {percentDifference !== 0 ? (
+                        <div className="flex items-center gap-2">
+                            <span className="inline-flex items-center rounded-full bg-cream px-2 py-1">
+                                <Text size="small" weight="bold" variant="crimson">
+                                    {percentDifference > 0 ? "+" : ""}
+                                    {percentDifference}%
+                                </Text>
+                            </span>
+                            <Text size="description" variant="slate-dark">
+                                {comparisonLabel}
                             </Text>
                         </div>
-                        <Text size="smaller" variant="slate-medium">
-                            From last day
+                    ) : (
+                        <Text size="description" variant="slate-dark">
+                            {`No change ${comparisonLabel.charAt(0).toLowerCase() + comparisonLabel.slice(1)}`}
                         </Text>
-                    </div>
+                    )}
                 </div>
             </Card.Body>
         </Card>
     );
+}
+
+function StatCardsSection({ transactions, previousTransactions, comparisonLabel }: StatCardsProps) {
+    const revenue = transactions.reduce((sum, txn) => sum + txn.price, 0);
+    const totalOrders = transactions.length;
+    const avgOrderValue = totalOrders > 0 ? revenue / totalOrders : 0;
+    const totalCustomers = new Set(transactions.map((txn) => txn.userId).filter((id) => id !== null)).size;
+
+    const previousRevenue = previousTransactions.reduce((sum, txn) => sum + txn.price, 0);
+    const previousTotalOrders = previousTransactions.length;
+    const previousAvgOrderValue = previousTotalOrders > 0 ? previousRevenue / previousTotalOrders : 0;
+    const previousTotalCustomers = new Set(
+        previousTransactions.map((txn) => txn.userId).filter((id) => id !== null)
+    ).size;
 
     return (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard title="Total Revenue" value={revenue} isCurrency icon={PaymentsOutlinedIcon} />
-            <StatCard title="Average Order Value" value={avgOrderValue} isCurrency icon={PointOfSaleOutlinedIcon} />
-            <StatCard title="Total Orders" value={totalOrders} icon={ShoppingCartOutlinedIcon} />
-            <StatCard title="Total Customers" value={totalCustomers} icon={GroupOutlinedIcon} />
+            <StatCard
+                title="Total Revenue"
+                value={revenue}
+                isCurrency
+                icon={PaymentsOutlinedIcon}
+                percentDifference={getPercentDifference(revenue, previousRevenue)}
+                comparisonLabel={comparisonLabel}
+            />
+            <StatCard
+                title="Average Order Value"
+                value={avgOrderValue}
+                isCurrency
+                icon={PointOfSaleOutlinedIcon}
+                percentDifference={getPercentDifference(avgOrderValue, previousAvgOrderValue)}
+                comparisonLabel={comparisonLabel}
+            />
+            <StatCard
+                title="Total Orders"
+                value={totalOrders}
+                icon={ShoppingCartOutlinedIcon}
+                percentDifference={getPercentDifference(totalOrders, previousTotalOrders)}
+                comparisonLabel={comparisonLabel}
+            />
+            <StatCard
+                title="Total Customers"
+                value={totalCustomers}
+                icon={GroupOutlinedIcon}
+                percentDifference={getPercentDifference(totalCustomers, previousTotalCustomers)}
+                comparisonLabel={comparisonLabel}
+            />
         </div>
     );
 }
@@ -318,7 +371,7 @@ export default function BranchManager_Transactions() {
     }));
 
     // filtering logic
-    const filteredTransactions = rows.filter((txn) => {
+    const matchesFilters = (txn: TransactionRow) => {
         const searchLower = searchQuery.toLowerCase();
 
         const matchesSearch =
@@ -335,8 +388,22 @@ export default function BranchManager_Transactions() {
             matchesQuantity = txn.quantity >= 11;
         }
 
-        return matchesSearch && matchesPayment && matchesQuantity && matchesTimeframe(txn.dateofTransaction);
-    });
+        return matchesSearch && matchesPayment && matchesQuantity;
+    };
+
+    const filteredTransactions = rows.filter((txn) => matchesFilters(txn) && matchesTimeframe(txn.dateofTransaction));
+
+    const previousRange = getPreviousTimeframeRange(timeframe);
+    const previousTransactions = previousRange
+        ? rows.filter((txn) => {
+              if (!matchesFilters(txn)) return false;
+
+              const date = new Date(txn.dateofTransaction);
+              if (Number.isNaN(date.getTime())) return false;
+
+              return date >= previousRange.start && date <= previousRange.end;
+          })
+        : [];
 
     const handleView = (id: number) => navigate(ROUTES.BRANCH_MANAGER.transactionsView(String(id)), true);
 
@@ -348,7 +415,11 @@ export default function BranchManager_Transactions() {
                     descriptionText="Monitor and review all recent branch transactions."
                 />
 
-                <StatCardsSection transactions={filteredTransactions} />
+                <StatCardsSection
+                    transactions={filteredTransactions}
+                    previousTransactions={previousTransactions}
+                    comparisonLabel={COMPARISON_LABELS[timeframe]}
+                />
 
                 <ControlsSection
                     searchQuery={searchQuery}

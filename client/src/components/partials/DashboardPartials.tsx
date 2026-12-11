@@ -23,6 +23,7 @@ interface AnalyticsCardProps {
     symbol?: string;
     value: number;
     percentDifference: number;
+    comparisonLabel?: string;
 }
 
 interface SalesOverviewCardProps {
@@ -154,9 +155,18 @@ export function BranchLegendCard({ branches }: BranchLegendCardProps) {
     );
 }
 
-export function AnalyticsCard({ title, value, percentDifference, symbol }: AnalyticsCardProps) {
+export function AnalyticsCard({
+    title,
+    value,
+    percentDifference,
+    symbol,
+    comparisonLabel = "From last day",
+}: AnalyticsCardProps) {
     const isPositive = percentDifference > 0;
     const TrendIcon = isPositive ? TrendingUpIcon : TrendingDownIcon;
+    const noChangeLabel = comparisonLabel.toLowerCase().startsWith("from ")
+        ? comparisonLabel.charAt(0).toLowerCase() + comparisonLabel.slice(1)
+        : comparisonLabel;
 
     return (
         <Card className="grow ui-surface-transition hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0" isGlass={false} interactive>
@@ -181,12 +191,12 @@ export function AnalyticsCard({ title, value, percentDifference, symbol }: Analy
                             </Text>
                         </span>
                         <Text size="description" variant="slate-dark">
-                            From last day
+                            {comparisonLabel}
                         </Text>
                     </div>
                 ) : (
                     <Text size="description" variant="slate-dark">
-                        No change from last day
+                        {`No change ${noChangeLabel}`}
                     </Text>
                 )}
             </Card.Body>

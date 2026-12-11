@@ -72,6 +72,29 @@ export function getTimeframeRange(
     return { start, end };
 }
 
+export function getPreviousTimeframeRange(
+    timeframe: TransactionTimeframe,
+    now: Date = new Date()
+): { start: Date; end: Date } | null {
+    if (timeframe === "all") return null;
+
+    if (timeframe === "today") {
+        const yesterday = new Date(now);
+        yesterday.setDate(yesterday.getDate() - 1);
+
+        return { start: startOfLocalDay(yesterday), end: endOfLocalDay(yesterday) };
+    }
+
+    const current = getTimeframeRange(timeframe, now);
+    if (!current) return null;
+
+    const prevEnd = new Date(current.start.getTime() - 1);
+    const duration = current.end.getTime() - current.start.getTime();
+    const prevStart = new Date(prevEnd.getTime() - duration);
+
+    return { start: prevStart, end: prevEnd };
+}
+
 export function isWithinTimeframe(dateIso: string, timeframe: TransactionTimeframe, now: Date = new Date()): boolean {
     if (timeframe === "all") return true;
 

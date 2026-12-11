@@ -23,11 +23,10 @@ export const resolveProductUnitPrice = (product: Pick<Product, "shelfPrice">): n
 export const sumLineSubtotals = (lines: PricableLine[]): number =>
     lines.reduce((sum, line) => sum + line.currentPrice * line.quantity, 0);
 
-export const calculateOverallDiscount = (
-    subtotal: number,
+const assertOverallOfferPricingInputs = (
     offer: OverallOfferForPricing,
-    now: Date = new Date()
-): number => {
+    now: Date
+): { discountType: DiscountType; value: number } => {
     if (offer.offerStatus !== OfferStatusType.ENABLED) {
         throw new HttpError(400, "Offer is not enabled");
     }
@@ -48,18 +47,40 @@ export const calculateOverallDiscount = (
         throw new HttpError(400, "Offer is missing an overall discount value");
     }
 
-    let discount: number;
-
-    switch (offer.discountType) {
-        case DiscountType.PERCENTAGE:
-            discount = subtotal * (offer.overallDiscountValue / 100);
-            break;
-        case DiscountType.FIXED_VALUE:
-            discount = offer.overallDiscountValue;
-            break;
-        default:
-            throw new HttpError(400, "Offer has an unsupported discount type");
+    if (offer.discountType !== DiscountType.PERCENTAGE && offer.discountType !== DiscountType.FIXED_VALUE) {
+        throw new HttpError(400, "Offer has an unsupported discount type");
     }
 
-    return roundMoney(Math.min(Math.max(discount, 0), subtotal));
+    return { discountType: offer.discountType, value: offer.overallDiscountValue };
+};
+
+// Overall offers discount each standalone unit individually (never once per transaction).
+export const calculateOverallDiscountedUnitPrice = (
+    baseUnitPrice: number,
+    offer: OverallOfferForPricing,
+    now: Date = new Date()
+): number => {
+    const { discountType, value } = assertOverallOfferPricingInputs(offer, now);
+    const discounted =
+        discountType === DiscountType.FIXED_VALUE ? baseUnitPrice - value : baseUnitPrice * (1 - value / 100);
+
+    return Math.max(0, roundMoney(discounted));
+};
+
+export const calculateOverallDiscount = (
+    lines: PricableLine[],
+    offer: OverallOfferForPricing,
+    now: Date = new Date()
+): number => {
+    assertOverallOfferPricingInputs(offer, now);
+
+    const baseSubtotal = sumLineSubtotals(lines);
+    const discount = lines.reduce(
+        (sum, line) =>
+            sum +
+            (line.currentPrice - calculateOverallDiscountedUnitPrice(line.currentPrice, offer, now)) * line.quantity,
+        0
+    );
+
+    return roundMoney(Math.min(Math.max(discount, 0), Math.max(baseSubtotal, 0)));
 };

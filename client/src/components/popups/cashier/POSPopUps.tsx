@@ -158,22 +158,11 @@ export function AddItemPopUp() {
 }
 export function DiscountPopUp() {
     const navigate = useNavigatePage();
-    const {
-        subtotal,
-        discount,
-        seniorDiscountCustomer,
-        setSeniorDiscountCustomer,
-        overallOfferOptions,
-        selectedOverallOfferId,
-        onSelectOverallOffer,
-    } = usePos();
+    const { subtotal, discount, seniorDiscountCustomer, setSeniorDiscountCustomer } = usePos();
     const [isEnabled, setIsEnabled] = useState(seniorDiscountCustomer !== null);
     const [customerId, setCustomerId] = useState(seniorDiscountCustomer?.id ?? "");
     const [customerName, setCustomerName] = useState(seniorDiscountCustomer?.name ?? "");
     const [error, setError] = useState("");
-
-    const formatCurrency = (amount: number) =>
-        new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(amount);
 
     const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -237,10 +226,35 @@ export function DiscountPopUp() {
                         {new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(discount)}
                     </Text>
                 </div>
-                <div className="flex flex-col gap-2">
-                    <Text variant="brown" weight="bold" size="medium">
-                        Overall Offer
+                {error && (
+                    <Text variant="crimson" role="alert">
+                        {error}
                     </Text>
+                )}
+                <div className="flex justify-center gap-4">
+                    <Button type="submit" size="medium" disabled={isEnabled && subtotal <= 0}>
+                        {isEnabled ? "Apply 20%" : "Remove discount"}
+                    </Button>
+                    <Button type="button" size="medium" variant="grey" onClick={() => navigate()}>
+                        Cancel
+                    </Button>
+                </div>
+            </form>
+        </PopUp>
+    );
+}
+
+export function OverallOfferPopUp() {
+    const navigate = useNavigatePage();
+    const { overallOfferOptions, selectedOverallOfferId, onSelectOverallOffer } = usePos();
+
+    const formatCurrency = (amount: number) =>
+        new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(amount);
+
+    return (
+        <PopUp title="Overall Offer">
+            <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-2">
                     <label className="flex items-center gap-2 text-brown" data-no-drag>
                         <input
                             type="radio"
@@ -250,7 +264,7 @@ export function DiscountPopUp() {
                         />
                         None
                     </label>
-                    {overallOfferOptions.map(({ offer, discountAmount }) => (
+                    {overallOfferOptions.map(({ offer }) => (
                         <label key={offer.id} className="flex items-center gap-2 text-brown" data-no-drag>
                             <input
                                 type="radio"
@@ -267,7 +281,6 @@ export function DiscountPopUp() {
                                               : `${formatCurrency(offer.overallDiscountValue)} off`
                                       }`
                                     : ""}
-                                {` (−${formatCurrency(discountAmount)})`}
                             </span>
                         </label>
                     ))}
@@ -277,20 +290,12 @@ export function DiscountPopUp() {
                         </Text>
                     )}
                 </div>
-                {error && (
-                    <Text variant="crimson" role="alert">
-                        {error}
-                    </Text>
-                )}
-                <div className="flex justify-center gap-4">
-                    <Button type="submit" size="medium" disabled={isEnabled && subtotal <= 0}>
-                        {isEnabled ? "Apply 20%" : "Remove discount"}
-                    </Button>
+                <div className="flex justify-center">
                     <Button type="button" size="medium" variant="grey" onClick={() => navigate()}>
                         Cancel
                     </Button>
                 </div>
-            </form>
+            </div>
         </PopUp>
     );
 }

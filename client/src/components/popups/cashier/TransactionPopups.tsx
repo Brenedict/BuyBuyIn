@@ -325,11 +325,11 @@ function ItemsTable({ items, onSelectItem, bundles, onSelectBundle, isRetail, ge
                                 className={`whitespace-nowrap ${cellClass}`}
                                 onClick={handleSelect}
                             />
-                            <Table.Data className={cellClass}>
+                            <Table.Data className={`${cellClass} text-left`}>
                                 {onSelectItem ? (
                                     <button
                                         type="button"
-                                        className="rounded-sm text-brown underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson"
+                                        className="rounded-sm text-left font-normal text-brown underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson"
                                         aria-label={`Add ${item.productName}`}
                                         onClick={handleSelect}
                                     >
@@ -371,33 +371,35 @@ function ItemsTable({ items, onSelectItem, bundles, onSelectBundle, isRetail, ge
                                 className={`whitespace-nowrap ${bundleCellClass}`}
                                 onClick={handleSelectBundle}
                             />
-                            <Table.Data className={bundleCellClass}>
+                            <Table.Data className={`${bundleCellClass} text-left`}>
                                 {onSelectBundle ? (
                                     <button
                                         type="button"
-                                        className="rounded-sm text-brown underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson"
+                                        className="rounded-sm text-left font-normal text-brown underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson"
                                         aria-label={`Add bundle ${offer.offerName}`}
                                         onClick={handleSelectBundle}
                                     >
-                                        <span className="flex flex-col items-start gap-0.5">
-                                            <span>
+                                        <span className="flex flex-col items-start gap-0.5 text-left font-normal">
+                                            <span className="text-left font-normal">
                                                 {offer.offerName}{" "}
-                                                <span className="rounded border border-brown/30 bg-cream px-1 text-xs">
+                                                <span className="rounded border border-brown/30 bg-cream px-1 text-xs font-normal">
                                                     (Bundle)
                                                 </span>
                                             </span>
-                                            <span className="text-xs normal-case">{breakdown}</span>
+                                            <span className="text-xs normal-case text-left font-normal">
+                                                {breakdown}
+                                            </span>
                                         </span>
                                     </button>
                                 ) : (
-                                    <span className="flex flex-col items-start gap-0.5">
-                                        <span>
+                                    <span className="flex flex-col items-start gap-0.5 text-left font-normal">
+                                        <span className="text-left font-normal">
                                             {offer.offerName}{" "}
-                                            <span className="rounded border border-brown/30 bg-cream px-1 text-xs">
+                                            <span className="rounded border border-brown/30 bg-cream px-1 text-xs font-normal">
                                                 (Bundle)
                                             </span>
                                         </span>
-                                        <span className="text-xs normal-case">{breakdown}</span>
+                                        <span className="text-xs normal-case text-left font-normal">{breakdown}</span>
                                     </span>
                                 )}
                             </Table.Data>

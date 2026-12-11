@@ -13,6 +13,7 @@ import prisma from "../config/prisma.config";
 import { HttpError } from "../utils/error.util";
 import {
     calculateOverallDiscount,
+    calculateOverallDiscountedUnitPrice,
     resolveProductUnitPrice,
     roundMoney,
     sumLineSubtotals,
@@ -40,6 +41,7 @@ export type PricedItem = {
 
 export type PricedItems = {
     rows: PricedItem[];
+    /** Base standalone subtotal before any overall-offer discount. */
     productSubtotal: number;
     /** Standalone product lines only; excludes bundle lines. */
     bundleSubtotal: number;
@@ -231,7 +233,8 @@ export const priceItems = async (
             return unitPrice === undefined ? sum : sum + unitPrice * item.quantity;
         }, 0)
     );
-    const overallOfferDiscount = overallOffer ? calculateOverallDiscount(productSubtotal, overallOffer, now) : 0;
+    const overallOfferDiscount = overallOffer ? calculateOverallDiscount(productLines, overallOffer, now) : 0;
+    // Manual discount is capped to the overall-discounted standalone subtotal.
     const manual = roundMoney(
         Math.min(Math.max(0, manualDiscount), Math.max(0, roundMoney(productSubtotal - overallOfferDiscount)))
     );
@@ -242,12 +245,13 @@ export const priceItems = async (
         if (item.branchWideOfferId !== null) {
             const offer = offerById.get(item.branchWideOfferId);
             if (offer?.offerType === OfferType.OVERALL) {
+                // Marker row only: the discount already lives in the discounted product row prices.
                 return {
                     productId: null,
                     branchWideOfferId: item.branchWideOfferId,
                     quantity: 1,
                     isBundle: true,
-                    currentPrice: discount,
+                    currentPrice: 0,
                 };
             }
             return {
@@ -270,12 +274,16 @@ export const priceItems = async (
             };
         }
 
+        const baseUnitPrice = resolveProductUnitPrice(product);
+
         return {
             productId: item.productId,
             branchWideOfferId: null,
             quantity: item.quantity,
             isBundle: item.isBundle ?? false,
-            currentPrice: resolveProductUnitPrice(product),
+            currentPrice: overallOffer
+                ? calculateOverallDiscountedUnitPrice(baseUnitPrice, overallOffer, now)
+                : baseUnitPrice,
         };
     });
 

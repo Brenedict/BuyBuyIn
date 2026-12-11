@@ -8,7 +8,7 @@ const boolFormField = z.preprocess((value) => {
         const normalized = value.trim().toLowerCase();
         if (["true", "on", "1"].includes(normalized)) return true;
         if (["false", "off", "0", ""].includes(normalized)) return false;
-        return false;
+        return value;
     }
     if (value === undefined || value === null) return false;
     return Boolean(value);

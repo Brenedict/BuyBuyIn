@@ -572,7 +572,7 @@ describe("Subscription routes", () => {
         it("lets an HQ admin switch their own business plan", async () => {
             await prisma.businessSubscription.create({
                 data: {
-                    dateApplied: new Date("2027-12-18T00:00:00.000Z"),
+                    dateApplied: new Date("2025-01-01T00:00:00.000Z"),
                     additionalBranches: 1,
                     totalCost: 9998,
                     hqAdminLimit: 20,

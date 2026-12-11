@@ -261,7 +261,7 @@ export function DiscountPopUp() {
                             <span>
                                 {offer.offerName}
                                 {offer.discountType && offer.overallDiscountValue !== null
-                                    ? ` — ${
+                                    ? ` - ${
                                           offer.discountType === "PERCENTAGE"
                                               ? `${offer.overallDiscountValue}% off`
                                               : `${formatCurrency(offer.overallDiscountValue)} off`

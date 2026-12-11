@@ -3,16 +3,18 @@ import type { Request, Response } from "express";
 
 // BuyBuyin Shared Imports
 import { RoleType } from "@buybuyin/shared/prisma/enums";
-import type { Transaction, User } from "@buybuyin/shared/prisma/browser";
+import type { User } from "@buybuyin/shared/prisma/browser";
 import {
     TransactionFormCreateSchema,
     TransactionFormUpdateSchema,
     TransactionQuerySchema,
     TransactionSummaryQuerySchema,
+    TransactionSyncBatchSchema,
     type TransactionFormCreateType,
     type TransactionFormUpdateType,
     type TransactionQueryType,
     type TransactionSummaryQueryType,
+    type TransactionSyncBatchType,
 } from "@buybuyin/shared/schema/transaction";
 
 // Middlewares
@@ -71,6 +73,18 @@ export default {
             const transaction = await TransactionService.createTransaction(req.user as User, input);
 
             return res.status(201).json({ transaction, message: "Transaction created" });
+        },
+    ],
+
+    syncTransactions: [
+        jwtAccessAuth,
+        requireAccessLevel(RoleType.CASHIER, "minimum"),
+        validateSchema("body", TransactionSyncBatchSchema),
+        async (req: Request, res: Response) => {
+            const input = req.body as unknown as TransactionSyncBatchType;
+            const result = await TransactionService.syncTransactions(req.user as User, input);
+
+            return res.status(200).json(result);
         },
     ],
 

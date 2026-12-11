@@ -18,13 +18,15 @@ export const getUserContextLoader = async (): Promise<UserGlobalContextSchemaTyp
         });
 
         if (!res.ok) {
-            const error = (await res.json()).error;
-            throw new Error(`Failed to get user data ${res.status} => ${error}`);
+            if (res.status === 401 || res.status === 403) {
+                await logoutService();
+            }
+            return null;
         }
 
         return res.json();
-    } catch (err) {
-        await logoutService();
+    } catch {
+        // Network/offline failure: preserve cached session for offline login support.
         return null;
     }
 };

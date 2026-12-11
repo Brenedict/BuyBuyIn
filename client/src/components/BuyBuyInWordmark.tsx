@@ -10,6 +10,8 @@ export function BuyBuyInWordmark({ className = "" }: BuyBuyInWordmarkProps) {
             src={wordmark}
             alt="BUYBUYIN. A Centralized Point of Sale Management System"
             className={`select-none ${className}`}
+            decoding="async"
+            draggable={false}
         />
     );
 }

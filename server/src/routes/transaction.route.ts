@@ -28,6 +28,7 @@ router.get("/:transactionId", controller.getTransaction);
 router.get("/", controller.getTransactions);
 
 // POST
+router.post("/sync", controller.syncTransactions);
 router.post("/", controller.createTransaction);
 
 // PATCH

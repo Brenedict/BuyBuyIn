@@ -1,12 +1,9 @@
 // General Imports
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router";
 
 // BuyBuyIn Shared Imports
 import type { RoleType } from "@buybuyin/shared/prisma/enums";
-
-// API / Context
-import InMemoryStore from "../api/inMemoryStore";
 
 // Components
 import Icon from "./Icon";
@@ -28,12 +25,15 @@ import LocationOnIcon from "@mui/icons-material/LocationOn";
 import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
+import WifiOffIcon from "@mui/icons-material/WifiOff";
+import SyncProblemIcon from "@mui/icons-material/SyncProblem";
 import { BusinessCenter, ManageAccounts, NextPlanSharp } from "@mui/icons-material";
 
 // Types / Utils
 import { ROUTES } from "../routes/Routes";
 import type { MaterialIcon } from "../types/common";
 import useNavigatePage from "../hooks/useNavigatePage";
+import { useOfflineStatus } from "../hooks/useOfflineStatus";
 import { useGlobalContext } from "../pages/shared/AccessValidator";
 
 interface NavItem {
@@ -162,7 +162,7 @@ const RoleLabels: Record<RoleType, string> = {
 export function NavBar({ role }: NavBarProps) {
     const navigate = useNavigatePage();
     const location = useLocation();
-    const user = useSyncExternalStore(InMemoryStore.subscribe, InMemoryStore.getUserContext);
+    const { isOffline, pendingCount, lastSyncedAt } = useOfflineStatus();
     const [currentDateTime, setCurrentDateTime] = useState(new Date());
 
     const logoutPath = `${location.pathname.replace(/\/$/, "")}/logout`;
@@ -182,6 +182,11 @@ export function NavBar({ role }: NavBarProps) {
                 <BrandSection />
                 <NavigationSection items={NavItems[role]} />
                 <div className="flex flex-row items-center justify-end gap-3 min-w-0">
+                    <OfflineStatusBadge
+                        isOffline={isOffline}
+                        pendingCount={pendingCount}
+                        lastSyncedAt={lastSyncedAt}
+                    />
                     <DateTimeDisplay currentDateTime={currentDateTime} />
                     <div className="h-9 w-px bg-slate-light/40 shrink-0" />
                     <UserProfileMenu roleLabel={RoleLabels[role]} />
@@ -251,6 +256,55 @@ function NavigationSection({ items }: { items: NavItem[] }) {
                     )}
                 </NavLink>
             ))}
+        </div>
+    );
+}
+
+function OfflineStatusBadge({
+    isOffline,
+    pendingCount,
+    lastSyncedAt,
+}: {
+    isOffline: boolean;
+    pendingCount: number;
+    lastSyncedAt: string | null;
+}) {
+    if (!isOffline && pendingCount <= 0) return null;
+
+    const lastSyncedLabel = lastSyncedAt
+        ? new Intl.DateTimeFormat("en-US", {
+              month: "short",
+              day: "numeric",
+              hour: "numeric",
+              minute: "2-digit",
+          }).format(new Date(lastSyncedAt))
+        : null;
+
+    if (isOffline) {
+        return (
+            <div
+                className="flex items-center gap-1.5 rounded-full border border-crimson/60 bg-crimson/20 px-2.5 py-1 shrink-0"
+                title={lastSyncedLabel ? `Offline. Last synced: ${lastSyncedLabel}` : "Offline. Some actions may be unavailable."}
+                aria-label="Offline"
+            >
+                <WifiOffIcon className="text-off-white! text-base!" />
+                <Text variant="off-white" weight="bold" size="small" className="whitespace-nowrap">
+                    Offline
+                </Text>
+            </div>
+        );
+    }
+
+    return (
+        <div
+            className="flex items-center gap-1.5 rounded-full border border-cream/40 bg-slate-medium/70 px-2.5 py-1 shrink-0"
+            title={lastSyncedLabel ? `Pending changes. Last synced: ${lastSyncedLabel}` : "Pending changes to sync."}
+            aria-label={`Pending sync: ${pendingCount}`}
+        >
+            <SyncProblemIcon className="text-cream! text-base!" />
+            <Text variant="off-white" weight="medium" size="small" className="whitespace-nowrap">
+                Pending sync ({pendingCount})
+            </Text>
         </div>
     );
 }

@@ -60,10 +60,19 @@ function DenominationField({
     quantity: number;
     onChange: (e: ChangeEvent<HTMLInputElement>) => void;
 }) {
+    const [imageFailed, setImageFailed] = useState(false);
+    const showImage = Boolean(denomination.imageSrc) && !imageFailed;
+
     return (
         <div className="grid grid-cols-[4rem_1fr_4.5rem] items-center gap-2">
-            {denomination.imageSrc ? (
-                <img src={denomination.imageSrc} alt="" className="h-10 w-16 object-contain" />
+            {showImage ? (
+                <img
+                    src={denomination.imageSrc}
+                    alt=""
+                    className="h-10 w-16 object-contain"
+                    decoding="async"
+                    onError={() => setImageFailed(true)}
+                />
             ) : (
                 <div className="h-10 w-16 rounded-md bg-cream" />
             )}

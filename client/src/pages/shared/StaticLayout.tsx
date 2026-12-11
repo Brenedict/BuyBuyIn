@@ -1,5 +1,5 @@
 // General Imports
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router";
 import "../../index.css";
 
@@ -8,6 +8,9 @@ import { NavBar } from "../../components/NavBar";
 import { NotificationPopup } from "../../components/popups/global/NotificationPopup";
 import { AppBackground } from "../../components/AppBackground";
 import { Text } from "../../components/Text";
+
+// Hooks
+import { useOfflineStatus } from "../../hooks/useOfflineStatus";
 
 // Context
 import { useGlobalContext } from "./AccessValidator";
@@ -35,6 +38,9 @@ function StaticLayout() {
     const { user } = useGlobalContext();
     const location = useLocation();
     const role = user?.role;
+    const { isOffline } = useOfflineStatus();
+    const prevOfflineRef = useRef(isOffline);
+    const [showBackOnline, setShowBackOnline] = useState(false);
     const [welcomeVisible, setWelcomeVisible] = useState(() => {
         if (typeof window === "undefined") return false;
         const flag = sessionStorage.getItem(WELCOME_FLAG_KEY);
@@ -54,6 +60,48 @@ function StaticLayout() {
             window.clearTimeout(hideTimer);
         };
     }, [welcomeVisible]);
+
+    useEffect(() => {
+        const wasOffline = prevOfflineRef.current;
+        prevOfflineRef.current = isOffline;
+
+        if (wasOffline && !isOffline) {
+            let cancelled = false;
+            queueMicrotask(() => {
+                if (!cancelled) setShowBackOnline(true);
+            });
+            const timer = window.setTimeout(() => {
+                if (!cancelled) setShowBackOnline(false);
+            }, 3500);
+
+            return () => {
+                cancelled = true;
+                window.clearTimeout(timer);
+            };
+        }
+
+        if (isOffline) {
+            let cancelled = false;
+            queueMicrotask(() => {
+                if (!cancelled) setShowBackOnline(false);
+            });
+            return () => {
+                cancelled = true;
+            };
+        }
+
+        return undefined;
+    }, [isOffline]);
+
+    useEffect(() => {
+        if (role === "CASHIER" && !isOffline) {
+            void import("../../offline/snapshotImport")
+                .then(({ fetchAndImportPosSnapshot }) => fetchAndImportPosSnapshot())
+                .catch((err) => {
+                    console.warn("[offline-snapshot] Background snapshot refresh failed", err);
+                });
+        }
+    }, [role, isOffline]);
 
     if (!role) return null;
 
@@ -111,6 +159,24 @@ function StaticLayout() {
             <div className="relative z-20">
                 <NavBar role={role}></NavBar>
             </div>
+
+            {(isOffline || showBackOnline) && (
+                <div
+                    className={`relative z-20 mx-4 mt-3 rounded-xl border px-4 py-2 text-sm font-semibold shadow-sm ui-animate-fade-in ${
+                        isOffline
+                            ? "border-crimson/40 bg-crimson/10 text-crimson"
+                            : "border-slate-dark/20 bg-cream/80 text-slate-dark"
+                    }`}
+                    role="status"
+                    aria-live="polite"
+                >
+                    {isOffline
+                        ? role === "CASHIER"
+                            ? "You're offline. Cashier POS will use saved data."
+                            : "You're offline. Some actions may be unavailable."
+                        : "Back online. Syncing pending changes..."}
+                </div>
+            )}
 
             <section className="relative z-10 grow overflow-y-auto overscroll-y-auto p-8">
                 <div key={pageKey} className="page-enter min-h-full">

@@ -215,6 +215,11 @@ model Transaction {
     discount          Float
     xenditInvoiceId   String?               @unique
     xenditInvoiceUrl  String?
+    /// Client-generated key for offline-to-online sync dedupe (nullable for legacy rows).
+    idempotencyKey    String?               @unique @db.VarChar(128)
+    syncedAt          DateTime?             @db.Timestamptz(0)
+    /// Origin of the transaction record, e.g. "OFFLINE" when synced from local POS.
+    syncOrigin        String?               @db.VarChar(32)
 
     // Many-to-one connections
     branch   Branch? @relation(fields: [branchId], references: [id])

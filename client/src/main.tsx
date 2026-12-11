@@ -1,10 +1,44 @@
 // General Imports
-import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
+import { registerSW } from "virtual:pwa-register";
 
 import routes from "./routes";
+import { startNetworkMonitor } from "./utils/network";
+import OfflineStore from "./api/offlineStore";
+
+registerSW({
+    immediate: true,
+    onOfflineReady() {
+        console.info("[pwa] App shell cached for offline use.");
+    },
+    onRegisterError(error) {
+        console.warn("[pwa] Service worker registration failed", error);
+    },
+});
+
+void import("./offline/sync")
+    .then(({ refreshPendingCount }) => refreshPendingCount())
+    .catch(() => {
+        // Offline storage may be unavailable; ignore.
+    });
+
+OfflineStore.setOffline(typeof navigator !== "undefined" ? !navigator.onLine : false);
+
+startNetworkMonitor((online) => {
+    OfflineStore.setOffline(!online);
+    if (online) {
+        void import("./offline/sync")
+            .then(async ({ syncOutbox, refreshPendingCount }) => {
+                await refreshPendingCount();
+                await syncOutbox();
+            })
+            .catch((err) => {
+                console.warn("[offline-sync] Failed to sync outbox on reconnect", err);
+            });
+    }
+});
 
 createRoot(document.getElementById("root")!).render(
     // <StrictMode>

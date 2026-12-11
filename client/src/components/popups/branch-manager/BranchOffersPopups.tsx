@@ -15,18 +15,11 @@ import ChoiceInput from "../../inputs/ChoiceInput";
 import useNavigatePage from "../../../hooks/useNavigatePage";
 
 // BuyBuyIn Shared Imports
-import type { BranchWideOfferEntry, BranchWideOfferStatusType } from "@buybuyin/shared/schema/branchWideOffer";
+import type { BranchWideOfferEntry } from "@buybuyin/shared/schema/branchWideOffer";
 
 // Routes & Utils
 import { ROUTES } from "../../../routes/Routes";
 import { formatFullDate } from "../../../utils/dateUtils";
-
-// Status options shown in the popup. Values follow the offer status enum (ENABLED / DRAFT / DISABLED).
-const STATUS_OPTIONS: { value: BranchWideOfferStatusType; label: string }[] = [
-    { value: "ENABLED", label: "Enabled" },
-    { value: "DRAFT", label: "Draft" },
-    { value: "DISABLED", label: "Disabled" },
-];
 
 // Branch status options (ENABLED / DISABLED only for branch-level toggling)
 const BRANCH_STATUS_OPTIONS: { value: "ENABLED" | "DISABLED"; label: string }[] = [
@@ -75,10 +68,6 @@ export function ViewOfferPopup() {
         );
     }
 
-    // Global offer status (DRAFT/ENABLED/DISABLED) - HQ-global only;
-    // branches can toggle their own branch status below.
-    const canChangeGlobalStatus = offer.isExclusive && offer.branches.length === 1;
-
     // An offer that is not exclusive applies to every branch
     const isForAllBranches = !offer.isExclusive;
 
@@ -87,26 +76,6 @@ export function ViewOfferPopup() {
     const myBranchStatus: "ENABLED" | "DISABLED" = offer.myBranchStatus
         ? (offer.myBranchStatus as "ENABLED" | "DISABLED")
         : "ENABLED";
-
-    // Choices for the global offer status radio buttons
-    const statusChoices = (
-        <div className="flex gap-6">
-            {STATUS_OPTIONS.map((status) => (
-                <ChoiceInput
-                    key={status.value}
-                    id={`status-${status.value}`}
-                    name={canChangeGlobalStatus ? "offerStatus" : undefined}
-                    value={canChangeGlobalStatus ? status.value : undefined}
-                    inputVariant="radio"
-                    className="w-fit!"
-                    checked={offer.offerStatus === status.value}
-                    onChange={canChangeGlobalStatus ? handleStatusChange : () => {}}
-                >
-                    {status.label}
-                </ChoiceInput>
-            ))}
-        </div>
-    );
 
     // Choices for the branch-level status toggle
     const branchStatusChoices = (
@@ -129,13 +98,7 @@ export function ViewOfferPopup() {
     );
 
     return (
-        <PopUp
-            title="View Offer"
-            subtitle={canChangeGlobalStatus ? "Only the global status can be edited" : "Global status read-only"}
-            handleCloseProp={handleClose}
-            size="lg"
-            className="lg:max-w-[1100px]"
-        >
+        <PopUp title="View Offer" handleCloseProp={handleClose} size="lg" className="lg:max-w-[1100px]">
             <section className="flex flex-col gap-6 lg:flex-row lg:items-start">
                 <div className="flex min-w-0 flex-col gap-4 lg:w-[360px] lg:shrink-0">
                     <GeneralInput
@@ -206,14 +169,6 @@ export function ViewOfferPopup() {
                         </Card.Body>
                     </Card>
 
-                    {/* Global Status: editable only for offers exclusive to the manager's own branch */}
-                    <div>
-                        <Text size="big" weight="bold" variant="brown">
-                            Offer Status (Global)
-                        </Text>
-                        {canChangeGlobalStatus ? <Form method="post">{statusChoices}</Form> : statusChoices}
-                    </div>
-
                     {/* Branch Status: enable/disable the offer for this branch specifically */}
                     <div>
                         <Text size="big" weight="bold" variant="brown">
@@ -243,7 +198,9 @@ export function ViewOfferPopup() {
                             {offer.products.map((product) => (
                                 <Table.Row key={product.productId} borderedBottom>
                                     <Table.Data text={product.productName} />
-                                    <Table.Data text={formatDiscount(product.discountType, product.unitDiscountValue)} />
+                                    <Table.Data
+                                        text={formatDiscount(product.discountType, product.unitDiscountValue)}
+                                    />
                                     <Table.Data text={String(product.requiredQuantity)} />
                                     <Table.Data text={formatPeso(product.shelfPrice)} />
                                     <Table.Data
@@ -270,9 +227,7 @@ export function ViewOfferPopup() {
                                 <Table.Header text="Discount Value" textVariant="crimson" bgVariant="off-white" />
                             </Table.Row>
                             <Table.Row borderedBottom>
-                                <Table.Data
-                                    text={offer.discountType === "PERCENTAGE" ? "Percentage" : "Fixed Value"}
-                                />
+                                <Table.Data text={offer.discountType === "PERCENTAGE" ? "Percentage" : "Fixed Value"} />
                                 <Table.Data
                                     text={
                                         offer.discountType && offer.overallDiscountValue !== null

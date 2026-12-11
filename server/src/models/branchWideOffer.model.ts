@@ -179,7 +179,7 @@ export default {
 
     async getVisibleSummaryRows(businessId: number, branchId: number) {
         return prisma.branchWideOffer.findMany({
-            where: getVisibleWhere(businessId, branchId),
+            where: { offerStatus: "ENABLED", ...getVisibleWhere(businessId, branchId) },
             select: {
                 offerStatus: true,
                 startDate: true,

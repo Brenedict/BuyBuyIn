@@ -258,8 +258,10 @@ export default {
             });
         }
 
-        if (offerStatus) {
-            filters.push({ offerStatus });
+        const effectiveOfferStatus = branchId === null ? offerStatus : "ENABLED";
+
+        if (effectiveOfferStatus) {
+            filters.push({ offerStatus: effectiveOfferStatus });
         }
 
         if (offerType) {
@@ -301,6 +303,10 @@ export default {
             ? await getBusinessOfferOrThrow(offerId, businessId)
             : await getVisibleOfferOrThrow(offerId, businessId, branchId as number);
 
+        if (!isHqScope(requestor) && offer.offerStatus !== "ENABLED") {
+            throw new HttpError(404, "Offer not found");
+        }
+
         return mapEntry(offer, branchId);
     },
 
@@ -329,11 +335,15 @@ export default {
 
         return {
             products: products.map(mapProduct),
-            branches: branch ? [{
-                branchId: branch.id,
-                location: branch.location,
-                branchOfferStatus: "ENABLED" as const,
-            }] : [],
+            branches: branch
+                ? [
+                      {
+                          branchId: branch.id,
+                          location: branch.location,
+                          branchOfferStatus: "ENABLED" as const,
+                      },
+                  ]
+                : [],
         };
     },
 

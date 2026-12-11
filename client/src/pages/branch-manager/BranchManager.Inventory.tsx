@@ -26,6 +26,26 @@ function formatThreshold(reorderThreshold: number) {
     return `≤ ${reorderThreshold} units`;
 }
 
+// Case-insensitive "contains" match across the given fields. Empty query matches everything.
+function matchesQuery(query: string, fields: Array<string | number | null | undefined>) {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return true;
+    return fields.some((field) =>
+        String(field ?? "")
+            .toLowerCase()
+            .includes(needle)
+    );
+}
+
+function matchesItem(item: BranchInventoryEntry, query: string) {
+    return matchesQuery(query, [
+        item.product.productName,
+        item.product.sku,
+        item.product.category?.categoryName,
+        item.product.supplier?.supplierName,
+    ]);
+}
+
 // Page-local components
 interface StatCardProps {
     icon: MaterialIcon;
@@ -61,11 +81,11 @@ function ItemRowActions({ id }: { id: string }) {
     const navigate = useNavigatePage();
 
     return (
-        <div className="flex items-center gap-2 justify-center">
+        <div className="flex items-center justify-center gap-2">
             <Button
                 size="small"
-                variant="secondary"
-                className="border-0! shadow!"
+                variant="grey"
+                className="min-w-[5.25rem] shadow-sm"
                 leftIcon={AddShoppingCartOutlinedIcon}
                 onClick={() => navigate(ROUTES.BRANCH_MANAGER.inventoryItemRestock(String(id)), true)}
             >
@@ -74,7 +94,7 @@ function ItemRowActions({ id }: { id: string }) {
             <Button
                 size="small"
                 variant="main"
-                className="border-0! shadow!"
+                className="min-w-[5.25rem] shadow-sm"
                 leftIcon={DeleteForeverOutlinedIcon}
                 onClick={() => navigate(ROUTES.BRANCH_MANAGER.inventoryItemDelete(String(id)), true)}
             >
@@ -104,10 +124,18 @@ function renderOutOfStockRow(item: BranchInventoryEntry) {
 // Main page
 export function BranchManager_Inventory() {
     const { items, summary } = useLoaderData<BranchInventoryListResponse>();
-    const { values, handleChange } = useFormSearchParams({ search: "" });
+    // One query param per table so searching one table does not filter the others.
+    const { values, handleChange } = useFormSearchParams({
+        outOfStockSearch: "",
+        stockSearch: "",
+    });
 
-    const outOfStock = items.filter((item) => item.status === "OUT_OF_STOCK");
-    const currentStock = items.filter((item) => item.status !== "OUT_OF_STOCK");
+    const outOfStock = items.filter(
+        (item) => item.status === "OUT_OF_STOCK" && matchesItem(item, values.outOfStockSearch)
+    );
+    const currentStock = items.filter(
+        (item) => item.status !== "OUT_OF_STOCK" && matchesItem(item, values.stockSearch)
+    );
 
     // Used for redirecting
     const navigate = useNavigatePage();
@@ -131,21 +159,13 @@ export function BranchManager_Inventory() {
                             Inventory Tracking
                         </Text>
                         <Text variant="brown" size="big" weight="light" className="leading-snug">
-                            Monitor stock and stay ahead of restocking
+                            Monitor stock and stay ahead of restocking.
                         </Text>
                     </div>
 
-                    <Form onChange={handleChange} className="flex items-center gap-3">
-                        <SearchInput
-                            name="search"
-                            placeholder="Search products, category & suppliers..."
-                            defaultValue={values.search}
-                            className="w-100"
-                        />
-                        <Button type="button" leftIcon={AddIcon} onClick={handleAddItem}>
-                            Add Item
-                        </Button>
-                    </Form>
+                    <Button type="button" leftIcon={AddIcon} onClick={handleAddItem}>
+                        Add Item
+                    </Button>
                 </div>
 
                 {/* Stat Cards */}
@@ -184,6 +204,15 @@ export function BranchManager_Inventory() {
                         </Text>
                     </Card.Header>
                     <Card.Body removePadding>
+                        <div className="border-b border-brown/15 px-6 py-4">
+                            <Form onChange={handleChange}>
+                                <SearchInput
+                                    name="outOfStockSearch"
+                                    placeholder="Search out of stock items..."
+                                    defaultValue={values.outOfStockSearch}
+                                />
+                            </Form>
+                        </div>
                         <Table
                             bordered={false}
                             shadow={false}
@@ -200,20 +229,12 @@ export function BranchManager_Inventory() {
                             pageKey="out_of_stock_page"
                         >
                             <Table.Row borderedBottom>
-                                <Table.Header text="Item" size="big" />
-                                <Table.Header text="Category" size="big" />
-                                <Table.Header
-                                    text="Reorder Threshold"
-
-                                    size="big"
-                                />
-                                <Table.Header
-                                    text="Unit Price"
-
-                                    size="big"
-                                />
-                                <Table.Header text="Supplier" size="big" />
-                                <Table.Header text="Actions" size="big" />
+                                <Table.Header text="Item" />
+                                <Table.Header text="Category" />
+                                <Table.Header text="Reorder Threshold" />
+                                <Table.Header text="Unit Price" />
+                                <Table.Header text="Supplier" />
+                                <Table.Header text="Actions" />
                             </Table.Row>
                             {outOfStock.map(renderOutOfStockRow)}
                         </Table>
@@ -228,6 +249,15 @@ export function BranchManager_Inventory() {
                         </Text>
                     </Card.Header>
                     <Card.Body removePadding>
+                        <div className="border-b border-brown/15 px-6 py-4">
+                            <Form onChange={handleChange}>
+                                <SearchInput
+                                    name="stockSearch"
+                                    placeholder="Search current stock..."
+                                    defaultValue={values.stockSearch}
+                                />
+                            </Form>
+                        </div>
                         <Table
                             bordered={false}
                             shadow={false}
@@ -244,13 +274,13 @@ export function BranchManager_Inventory() {
                             pageKey="current_stock_page"
                         >
                             <Table.Row borderedBottom>
-                                <Table.Header text="Item" size="big" />
-                                <Table.Header text="Category" size="big" />
-                                <Table.Header text="Stock Level" size="big" />
-                                <Table.Header text="Reorder Threshold" size="big" />
-                                <Table.Header text="Unit Price" size="big" />
-                                <Table.Header text="Supplier" size="big" />
-                                <Table.Header text="Actions" size="big" />
+                                <Table.Header text="Item" />
+                                <Table.Header text="Category" />
+                                <Table.Header text="Stock Level" />
+                                <Table.Header text="Reorder Threshold" />
+                                <Table.Header text="Unit Price" />
+                                <Table.Header text="Supplier" />
+                                <Table.Header text="Actions" />
                             </Table.Row>
                             {currentStock.map((item) => (
                                 <Table.Row key={item.id}>
@@ -284,3 +314,4 @@ export function BranchManager_Inventory() {
 }
 
 export default BranchManager_Inventory;
+

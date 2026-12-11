@@ -16,10 +16,16 @@ export const ROUTES = {
         return {
             root: `${base}/`,
             dashboard: `${base}/dashboard`,
+            dashboardStartShift: `${base}/dashboard/start-shift`,
             transactions: `${base}/transactions`,
+            transactionsView: `${base}/transactions/view`,
             transactionsEdit: (id?: string) => (id ? `${base}/transactions/${id}/edit` : `${base}/transactions/edit`),
             pointOfSale: `${base}/point-of-sale`,
             xRead: `${base}/x-read`,
+            xReadEndShift: `${base}/x-read/end-shift`,
+            xReadReport: `${base}/x-read/report`,
+            xReadPrint: `${base}/x-read/print`,
+            xReadTransactionView: (receiptNo?: string) => `${base}/x-read/transactions/${receiptNo}/view`,
         };
     })(),
 
@@ -103,7 +109,7 @@ export const ROUTES = {
             subscriptions: `${base}/subscriptions`,
             subscriptionsAdd: `${base}/subscriptions/add`,
             subscriptionsEdit: (id: string) => `${base}/subscriptions/${id}/edit`,
-            subscriptionsDelete: (id: string) => `${base}/subscriptions/${id}/delete`,
+            subscriptionsManage: (id: string) => `${base}/subscriptions/${id}/manage`,
             subscriberAccounts: `${base}/subscriber-accounts`,
             subscriberAccountsAdd: `${base}/subscriber-accounts/add`,
             subscriberAccountsEdit: (id: string) => `${base}/subscriber-accounts/${id}/edit`,

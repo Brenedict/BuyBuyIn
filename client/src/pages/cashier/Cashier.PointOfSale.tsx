@@ -1,6 +1,6 @@
 // General Imports
-import { Outlet } from "react-router";
-import { useState } from "react";
+import { Outlet, useLocation } from "react-router";
+import { useEffect, useEffectEvent, useState } from "react";
 
 // Components
 import { Card } from "../../components/Card";
@@ -8,8 +8,9 @@ import { Text } from "../../components/Text";
 import { Button } from "../../components/Button";
 import Table from "../../components/Table";
 import useNavigatePage from "../../hooks/useNavigatePage";
+import { ROUTES } from "../../routes/Routes";
 import type { BranchInventoryProduct } from "@buybuyin/shared/schema/branchInventory";
-import { createPosTransaction, searchPosInventory } from "../../api/posService";
+import { createPosGatewayPayment, createPosTransaction, searchPosInventory } from "../../api/posService";
 import {
     PosProvider,
     type PosCartLine,
@@ -85,36 +86,47 @@ const saveSuspendedSales = (sales: SuspendedPosSale[]): boolean => {
 const formatCurrency = (amount: number) =>
     new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(amount);
 
+function HotkeyLabel({ label, shortcut }: { label: string; shortcut: string }) {
+    return (
+        <span className="inline-flex w-full items-center justify-between gap-2">
+            <span>{label}</span>
+            <kbd className="shrink-0 text-2xs font-normal normal-case opacity-45" aria-hidden="true">
+                {shortcut}
+            </kbd>
+        </span>
+    );
+}
+
 function SideBar({ isRetail, onToggleRetail }: { isRetail: boolean; onToggleRetail: () => void }) {
     const navigate = useNavigatePage();
 
     return (
-        <nav className="flex flex-col justify-center p-[1.25rem] gap-[1.5rem] rounded-[10px] bg-cream/40 card-glass-effect card-drop-shadow">
+        <nav className="flex flex-col justify-center p-[1.25rem] gap-[1.5rem] rounded-[10px] bg-cream/40 card-glass-effect card-drop-shadow [&>button>div]:w-full">
             {/*TODO: Remove this button I think because its redundant*/}
             <Button variant="grey" size="medium" onClick={() => navigate("quantity")}>
-                QTY
+                <HotkeyLabel label="QTY" shortcut="1" />
             </Button>
             <Button variant="grey" size="medium" onClick={() => navigate("search")}>
-                SEARCH ITEM
+                <HotkeyLabel label="SEARCH ITEM" shortcut="2" />
             </Button>
             <Button variant="grey" size="medium" onClick={() => navigate("discount")}>
-                DISC
+                <HotkeyLabel label="DISC" shortcut="3" />
             </Button>
             <Button variant="grey" size="medium" onClick={() => navigate("checkprice")}>
-                CHK PRC
+                <HotkeyLabel label="CHK PRC" shortcut="4" />
             </Button>
             <Button variant={isRetail ? "main" : "secondary"} size="medium" onClick={onToggleRetail}>
-                {isRetail ? "Retail" : "Wholesale"}
+                <HotkeyLabel label={isRetail ? "Retail" : "Wholesale"} shortcut="5" />
             </Button>
             <Button variant="grey" size="medium" onClick={() => navigate("reprint")}>
-                REPRINT
+                <HotkeyLabel label="REPRINT" shortcut="6" />
             </Button>
             {/*TODO: Remove this button I think because its redundant*/}
             <Button variant="grey" size="medium" onClick={() => navigate("suspended")}>
-                SUSPENDED
+                <HotkeyLabel label="SUSPENDED" shortcut="7" />
             </Button>
             <Button variant="grey" size="medium" onClick={() => navigate("cashout")}>
-                CASHOUT
+                <HotkeyLabel label="CASHOUT" shortcut="8" />
             </Button>
         </nav>
     );
@@ -131,15 +143,27 @@ export function Cashier_PointOfSale() {
     const [checkoutError, setCheckoutError] = useState("");
     const [lastTransactionId, setLastTransactionId] = useState<number | null>(null);
 
-    const getPrice = (product: BranchInventoryProduct) => (isRetail ? product.shelfPrice : product.basePrice);
+    const getBasePrice = (product: BranchInventoryProduct) => (isRetail ? product.shelfPrice : product.basePrice);
+    const getEffectiveUnitPrice = (product: BranchInventoryProduct, quantity: number) => {
+        const basePrice = getBasePrice(product);
+        const offer = product.activeOffer;
+        if (!offer) return basePrice;
+        if (quantity < offer.requiredQuantity) return basePrice;
+        return isRetail ? offer.discountedShelfPrice : offer.discountedBasePrice;
+    };
+
     const itemCount = cart.reduce((total, line) => total + line.quantity, 0);
-    const subtotal = cart.reduce((total, line) => total + getPrice(line.product) * line.quantity, 0);
+    const subtotal = cart.reduce(
+        (total, line) => total + getEffectiveUnitPrice(line.product, line.quantity) * line.quantity,
+        0
+    );
     const [seniorDiscountCustomer, setSeniorDiscountCustomer] = useState<SeniorDiscountCustomer | null>(null);
     const appliedDiscount = seniorDiscountCustomer ? Math.round(subtotal * 0.2 * 100) / 100 : 0;
     const total = Math.max(0, subtotal - appliedDiscount);
     const vatAmount = Math.round(((total * 12) / 112) * 100) / 100;
 
     const addProduct = (product: BranchInventoryProduct) => {
+        setQuantityProduct(product);
         setCart((currentCart) => {
             const existing = currentCart.find((line) => line.product.id === product.id);
             if (existing) {
@@ -164,11 +188,9 @@ export function Cashier_PointOfSale() {
     };
 
     const setProductQuantity = (product: BranchInventoryProduct, quantity: number) => {
-        setCart((currentCart) => {
-            if (quantity === 0) {
-                return currentCart.filter((line) => line.product.id !== product.id);
-            }
+        if (!Number.isInteger(quantity) || quantity < 1) return;
 
+        setCart((currentCart) => {
             const alreadyInCart = currentCart.some((line) => line.product.id === product.id);
             if (!alreadyInCart) return [...currentCart, { product, quantity }];
 
@@ -256,7 +278,7 @@ export function Cashier_PointOfSale() {
                 items: cart.map((line) => ({
                     productId: line.product.id,
                     quantity: line.quantity,
-                    currentPrice: getPrice(line.product),
+                    currentPrice: getEffectiveUnitPrice(line.product, line.quantity),
                     isBundle: false,
                 })),
             });
@@ -272,10 +294,87 @@ export function Cashier_PointOfSale() {
         }
     };
 
+    const startGatewayPayment = async (method: Exclude<PaymentMethod, "CASH">) => {
+        if (!cart.length || isSubmitting) throw new Error("There are no items to pay for.");
+
+        setIsSubmitting(true);
+        setCheckoutError("");
+        try {
+            return await createPosGatewayPayment({
+                paymentMethod: method,
+                discount: appliedDiscount,
+                items: cart.map((line) => ({
+                    productId: line.product.id,
+                    quantity: line.quantity,
+                    currentPrice: getEffectiveUnitPrice(line.product, line.quantity),
+                    isBundle: false,
+                })),
+            });
+        } catch (error) {
+            setCheckoutError(error instanceof Error ? error.message : "Unable to start this payment.");
+            throw error;
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
     const openPaymentPopup = () => {
         if (!cart.length || isSubmitting) return;
         navigate(`payment/${paymentMethod.toLowerCase()}`);
     };
+
+    const { pathname } = useLocation();
+
+    const handlePosShortcut = useEffectEvent((event: KeyboardEvent) => {
+        if (pathname !== ROUTES.CASHIER.pointOfSale || event.repeat || event.altKey || event.ctrlKey || event.metaKey) {
+            return;
+        }
+
+        const target = event.target;
+        if (
+            target instanceof HTMLElement &&
+            (target.isContentEditable ||
+                target instanceof HTMLInputElement ||
+                target instanceof HTMLTextAreaElement ||
+                target instanceof HTMLSelectElement)
+        ) {
+            return;
+        }
+
+        const matchedKey = event.code.match(/^(?:Digit|Numpad)([0-9])$/);
+        if (!matchedKey) return;
+
+        const digit = matchedKey[1];
+        const sideActions: Record<string, () => void> = {
+            "1": () => navigate("quantity"),
+            "2": () => navigate("search"),
+            "3": () => navigate("discount"),
+            "4": () => navigate("checkprice"),
+            "5": () => setIsRetail((current) => !current),
+            "6": () => navigate("reprint"),
+            "7": () => navigate("suspended"),
+            "8": () => navigate("cashout"),
+        };
+        const bottomActions: Record<string, () => void> = {
+            "1": () => setPaymentMethod("CASH"),
+            "2": () => setPaymentMethod("ECASH"),
+            "3": () => setPaymentMethod("CARD"),
+            "4": suspendCurrentSale,
+            "5": () => navigate("suspended"),
+            "6": () => navigate("void"),
+            "7": openPaymentPopup,
+        };
+        const action = event.shiftKey ? bottomActions[digit] : sideActions[digit];
+        if (!action) return;
+
+        event.preventDefault();
+        action();
+    });
+
+    useEffect(() => {
+        window.addEventListener("keydown", handlePosShortcut);
+        return () => window.removeEventListener("keydown", handlePosShortcut);
+    }, []);
 
     const buttonSize = "min-w-[100px] flex-1";
     const spacing = "p-2 gap-3 m-2";
@@ -307,27 +406,61 @@ export function Cashier_PointOfSale() {
                     >
                         <div className="flex min-w-0 min-h-0 flex-col gap-2">
                             {/* Amount Due Display */}
-                            <Card isGlass={false} dropShadow className="flex-1 h-fit! bg-off-white">
-                                <Card.Body>
-                                    <Text variant="crimson" weight="bold" size="big">
-                                        TOTAL AMOUNT DUE
-                                    </Text>
-                                    <Text variant="crimson" weight="extraBold" size="large">
-                                        {formatCurrency(total)}
-                                    </Text>
-                                    <div className="flex flex-row items-center justify-between">
-                                        <Text variant="crimson" weight="medium" size="normal">
-                                            Transaction #: {lastTransactionId ?? "Not saved"}
-                                        </Text>
-                                        <Text variant="crimson" weight="medium" size="small">
-                                            Discount: {formatCurrency(appliedDiscount)}
-                                        </Text>
-                                        <Text variant="crimson" weight="medium" size="small">
-                                            VAT 12%: {formatCurrency(vatAmount)}
-                                        </Text>
-                                        <Text variant="crimson" weight="medium" size="small">
-                                            Items: {itemCount}
-                                        </Text>
+                            <Card isGlass={false} dropShadow className="bg-off-white">
+                                <Card.Body className="@container">
+                                    <div className="grid min-w-0 gap-x-6 gap-y-3 md:grid-cols-[minmax(9rem,0.9fr)_minmax(0,1.1fr)] md:items-center lg:grid-cols-1 lg:items-stretch">
+                                        <div className="flex min-w-0 flex-col gap-y-1">
+                                            <Text
+                                                className="w-full min-w-0 [&>p]:text-[clamp(0.75rem,2.5cqi,1.375rem)]! [&>p]:whitespace-normal [&>p]:wrap-break-word"
+                                                variant="crimson"
+                                                weight="bold"
+                                                size="big"
+                                            >
+                                                TOTAL AMOUNT DUE
+                                            </Text>
+                                            <Text
+                                                className="min-w-0 [&>p]:text-[clamp(1.125rem,4cqi,2.25rem)]! [&>p]:whitespace-nowrap"
+                                                variant="crimson"
+                                                weight="extraBold"
+                                                size="large"
+                                            >
+                                                {formatCurrency(total)}
+                                            </Text>
+                                        </div>
+                                        <div className="grid min-w-0 grid-cols-2 gap-x-4 gap-y-1 xl:grid-cols-4">
+                                            <Text
+                                                className="min-w-0 [&>p]:wrap-break-word"
+                                                variant="crimson"
+                                                weight="medium"
+                                                size="normal"
+                                            >
+                                                Transaction #: {lastTransactionId ?? "Not saved"}
+                                            </Text>
+                                            <Text
+                                                className="min-w-0 [&>p]:wrap-break-word"
+                                                variant="crimson"
+                                                weight="medium"
+                                                size="small"
+                                            >
+                                                Discount: {formatCurrency(appliedDiscount)}
+                                            </Text>
+                                            <Text
+                                                className="min-w-0 [&>p]:wrap-break-word"
+                                                variant="crimson"
+                                                weight="medium"
+                                                size="small"
+                                            >
+                                                VAT 12%: {formatCurrency(vatAmount)}
+                                            </Text>
+                                            <Text
+                                                className="min-w-0 [&>p]:wrap-break-word"
+                                                variant="crimson"
+                                                weight="medium"
+                                                size="small"
+                                            >
+                                                Items: {itemCount}
+                                            </Text>
+                                        </div>
                                     </div>
                                 </Card.Body>
                             </Card>
@@ -339,12 +472,13 @@ export function Cashier_PointOfSale() {
                                         <Table.Header textVariant="cream" text="Quantity" />
                                         <Table.Header textVariant="cream" text="Description" />
                                         <Table.Header textVariant="cream" text="Price" />
+                                        <Table.Header textVariant="cream" text="Promo Price" />
                                         <Table.Header textVariant="cream" text="Amount" />
                                     </Table.Row>
                                     {cart.map((line) => (
                                         <Table.Row key={line.product.id}>
                                             <Table.Data>
-                                                <div className="flex flex-row justify-center gap-[10%] items-center">
+                                                <div className="flex flex-row items-center justify-center gap-[10%]">
                                                     {/*TODO: Change the quantity buttons and add yung basta pwede maedit yung number yeah*/}
                                                     <Button
                                                         size="smallest"
@@ -372,26 +506,32 @@ export function Cashier_PointOfSale() {
                                                 </button>
                                             </Table.Data>
                                             <Table.Data
-                                                text={formatCurrency(getPrice(line.product))}
+                                                text={formatCurrency(getBasePrice(line.product))}
                                                 className="cursor-pointer"
                                                 onClick={() => openQuantityPopup(line.product)}
                                             />
                                             <Table.Data
-                                                text={formatCurrency(line.quantity * getPrice(line.product))}
+                                                text={
+                                                    line.product.activeOffer
+                                                        ? formatCurrency(
+                                                              isRetail
+                                                                  ? line.product.activeOffer.discountedShelfPrice
+                                                                  : line.product.activeOffer.discountedBasePrice
+                                                          )
+                                                        : "—"
+                                                }
+                                                className="cursor-pointer"
+                                                onClick={() => openQuantityPopup(line.product)}
+                                            />
+                                            <Table.Data
+                                                text={formatCurrency(
+                                                    getEffectiveUnitPrice(line.product, line.quantity) * line.quantity
+                                                )}
                                                 className="cursor-pointer"
                                                 onClick={() => openQuantityPopup(line.product)}
                                             />
                                         </Table.Row>
                                     ))}
-                                    {!cart.length && (
-                                        <Table.Row>
-                                            <Table.Data colSpan={4}>
-                                                <Text align="center" variant="brown">
-                                                    Search and select a product to start a sale.
-                                                </Text>
-                                            </Table.Data>
-                                        </Table.Row>
-                                    )}
                                 </Table>
                             </div>
 
@@ -409,28 +549,28 @@ export function Cashier_PointOfSale() {
 
                                         <div className="flex w-full flex-wrap items-center justify-center gap-2">
                                             <Button
-                                                className={`${buttonSize}`}
+                                                className={`${buttonSize} [&>div]:w-full`}
                                                 variant={paymentMethod === "CASH" ? "main" : "transparent"}
                                                 size="medium"
                                                 onClick={() => setPaymentMethod("CASH")}
                                             >
-                                                Cash
+                                                <HotkeyLabel label="Cash" shortcut="Shift+1" />
                                             </Button>
                                             <Button
-                                                className={`${buttonSize}`}
+                                                className={`${buttonSize} [&>div]:w-full`}
                                                 variant={paymentMethod === "ECASH" ? "main" : "transparent"}
                                                 size="medium"
                                                 onClick={() => setPaymentMethod("ECASH")}
                                             >
-                                                E-Cash
+                                                <HotkeyLabel label="E-Cash" shortcut="Shift+2" />
                                             </Button>
                                             <Button
-                                                className={`${buttonSize}`}
+                                                className={`${buttonSize} [&>div]:w-full`}
                                                 variant={paymentMethod === "CARD" ? "main" : "transparent"}
                                                 size="medium"
                                                 onClick={() => setPaymentMethod("CARD")}
                                             >
-                                                Card
+                                                <HotkeyLabel label="Card" shortcut="Shift+3" />
                                             </Button>
                                         </div>
                                     </div>
@@ -444,30 +584,30 @@ export function Cashier_PointOfSale() {
                                         </div>
                                         <div className="flex w-full flex-wrap items-center justify-center gap-2">
                                             <Button
-                                                className={`${buttonSize}`}
+                                                className={`${buttonSize} [&>div]:w-full`}
                                                 variant="transparent"
                                                 size="medium"
                                                 onClick={suspendCurrentSale}
                                                 disabled={!cart.length}
                                             >
-                                                Suspend
+                                                <HotkeyLabel label="Suspend" shortcut="Shift+4" />
                                             </Button>
                                             <Button
-                                                className={`${buttonSize}`}
+                                                className={`${buttonSize} [&>div]:w-full`}
                                                 variant="transparent"
                                                 size="medium"
                                                 onClick={() => navigate("suspended")}
                                             >
-                                                Resume
+                                                <HotkeyLabel label="Resume" shortcut="Shift+5" />
                                             </Button>
                                             <Button
-                                                className={`${buttonSize}`}
+                                                className={`${buttonSize} [&>div]:w-full`}
                                                 variant="transparent"
                                                 size="medium"
                                                 onClick={() => navigate("void")}
                                                 disabled={!cart.length}
                                             >
-                                                Void
+                                                <HotkeyLabel label="Void" shortcut="Shift+6" />
                                             </Button>
                                         </div>
                                     </div>
@@ -479,13 +619,16 @@ export function Cashier_PointOfSale() {
                                         </Text>
                                     )}
                                     <Button
-                                        className="w-full!"
+                                        className="w-full! [&>div]:w-full"
                                         variant="main"
                                         size="medium"
                                         onClick={openPaymentPopup}
                                         disabled={!cart.length || isSubmitting}
                                     >
-                                        {isSubmitting ? "Processing..." : "Pay"}
+                                        <HotkeyLabel
+                                            label={isSubmitting ? "Processing..." : "Pay"}
+                                            shortcut="Shift+7"
+                                        />
                                     </Button>
                                 </div>
                             </Card>
@@ -501,6 +644,7 @@ export function Cashier_PointOfSale() {
                             amountDue: total,
                             transactionNumber: lastTransactionId ?? 0,
                             completePayment,
+                            startGatewayPayment,
                         }}
                     />
                 }

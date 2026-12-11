@@ -83,6 +83,20 @@ import {
     updateSubscriber,
 } from "../api/registrationService";
 
+import {
+    createPlan,
+    deletePlan,
+    getBusinessSubscription,
+    getPlan,
+    getPlansPage,
+    getSubscriptionAddPage,
+    getSubscriptionBusinesses,
+    renewBusiness,
+    setBusinessSubscriptionStatus,
+    subscribeBusiness,
+    updatePlan,
+} from "../api/subscriptionService";
+
 // Global Pages and Popups
 import { globalPopups } from "./GlobalPopupRoutes";
 
@@ -122,6 +136,10 @@ import {
     VoidCurrentSalePopup,
 } from "../components/popups/cashier/TransactionPopups";
 
+import { SalesSummaryViewPopup } from "../components/popups/cashier/SalesSummaryPopups";
+import { StartShiftPopup, EndShiftPopup } from "../components/popups/cashier/ShiftPopups";
+import { XReadPrintPopup, XReadReportPopup, XReadViewPopup } from "../components/popups/cashier/XReadPopups";
+
 // HQ Admin Pages and Popups
 import HQ_BranchWideOffers from "../pages/hq-admin/HQ.BranchWideOffers";
 import HQ_Dashboard from "../pages/hq-admin/HQ.Dashboard";
@@ -155,7 +173,7 @@ import SuperAdmin_Businesses from "../pages/super-admin/SuperAdmin.Businesses";
 import SuperAdmin_Subscriptions from "../pages/super-admin/SuperAdmin.Subscriptions";
 import SuperAdmin_SubscriberAccounts from "../pages/super-admin/SuperAdmin.SubscriberAccounts";
 
-import { DeleteSubscriptionPopup, SubscriptionFormPopup } from "../components/popups/super-admin/SubscriptionsPopups";
+import { ManageSubscriptionPopup, SubscriptionFormPopup } from "../components/popups/super-admin/SubscriptionsPopups";
 import { BusinessFormPopup, BusinessDeletePopup } from "../components/popups/super-admin/BusinessesPopups";
 import { PlansAddEditPopup, PlansDeletePopup } from "../components/popups/super-admin/PlansPopups";
 import {
@@ -208,14 +226,13 @@ export const protectedRoutes: RouteObject[] = [
                                     {
                                         path: "transactions/:id/view",
                                         element: (
-                                            <BranchManagerTransactionPopup
-                                                returnTo={ROUTES.BRANCH_MANAGER.dashboard}
-                                            />
+                                            <BranchManagerTransactionPopup returnTo={ROUTES.BRANCH_MANAGER.dashboard} />
                                         ),
                                         loader: getBranchManagerTransaction,
                                     },
                                     ...globalPopups,
-                                ],                            },
+                                ],
+                            },
                             {
                                 path: ROUTES.BRANCH_MANAGER.inventory,
                                 element: <BranchManager_Inventory />,
@@ -313,7 +330,8 @@ export const protectedRoutes: RouteObject[] = [
                                             <BranchManagerTransactionPopup
                                                 returnTo={ROUTES.BRANCH_MANAGER.transactions}
                                             />
-                                        ),                                        loader: getBranchManagerTransaction,
+                                        ),
+                                        loader: getBranchManagerTransaction,
                                     },
                                     ...globalPopups,
                                 ],
@@ -333,12 +351,12 @@ export const protectedRoutes: RouteObject[] = [
                             {
                                 path: ROUTES.CASHIER.dashboard,
                                 element: <Cashier_Dashboard />,
-                                children: [...globalPopups],
+                                children: [{ path: "start-shift", element: <StartShiftPopup /> }, ...globalPopups],
                             },
                             {
                                 path: ROUTES.CASHIER.transactions,
                                 element: <Cashier_Transactions />,
-                                children: [...globalPopups],
+                                children: [{ path: "view", element: <SalesSummaryViewPopup /> }, ...globalPopups],
                             },
                             {
                                 path: ROUTES.CASHIER.pointOfSale,
@@ -362,7 +380,13 @@ export const protectedRoutes: RouteObject[] = [
                             {
                                 path: ROUTES.CASHIER.xRead,
                                 element: <Cashier_XRead />,
-                                children: [...globalPopups],
+                                children: [
+                                    { path: "end-shift", element: <EndShiftPopup /> },
+                                    { path: "report", element: <XReadReportPopup /> },
+                                    { path: "print", element: <XReadPrintPopup /> },
+                                    { path: "transactions/:receiptNo/view", element: <XReadViewPopup /> },
+                                    ...globalPopups,
+                                ],
                             },
                         ],
                     },
@@ -575,18 +599,24 @@ export const protectedRoutes: RouteObject[] = [
                             {
                                 path: ROUTES.SUPER_ADMIN.plans,
                                 element: <SuperAdmin_Plans />,
+                                loader: getPlansPage,
                                 children: [
                                     {
                                         path: "add",
                                         element: <PlansAddEditPopup mode="add" />,
+                                        action: createPlan,
                                     },
                                     {
                                         path: ":id/edit",
                                         element: <PlansAddEditPopup mode="edit" />,
+                                        loader: getPlan,
+                                        action: updatePlan,
                                     },
                                     {
                                         path: ":id/delete",
                                         element: <PlansDeletePopup />,
+                                        loader: getPlan,
+                                        action: deletePlan,
                                     },
                                     ...globalPopups,
                                 ],
@@ -619,18 +649,25 @@ export const protectedRoutes: RouteObject[] = [
                             {
                                 path: ROUTES.SUPER_ADMIN.subscriptions,
                                 element: <SuperAdmin_Subscriptions />,
+                                loader: getSubscriptionBusinesses,
                                 children: [
                                     {
                                         path: "add",
                                         element: <SubscriptionFormPopup mode="add" />,
+                                        loader: getSubscriptionAddPage,
+                                        action: subscribeBusiness,
                                     },
                                     {
                                         path: ":id/edit",
                                         element: <SubscriptionFormPopup mode="edit" />,
+                                        loader: getBusinessSubscription,
+                                        action: renewBusiness,
                                     },
                                     {
-                                        path: ":id/delete",
-                                        element: <DeleteSubscriptionPopup />,
+                                        path: ":id/manage",
+                                        element: <ManageSubscriptionPopup />,
+                                        loader: getBusinessSubscription,
+                                        action: setBusinessSubscriptionStatus,
                                     },
                                     ...globalPopups,
                                 ],

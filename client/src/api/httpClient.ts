@@ -6,7 +6,7 @@ const FALLBACK_API_URL = "http://localhost:3000/api/v1";
 export type FetchOptions = RequestInit & { retry?: boolean };
 
 export const getApiUrl = (route: string): string => {
-    const api: string = import.meta.env.VITE_API_URL || FALLBACK_API_URL;
+    const api: string = import.meta.env.DEV ? "/api/v1" : import.meta.env.VITE_API_URL || FALLBACK_API_URL;
     const trimmed = route.trim();
     const cleanRoute = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
     return `${api.replace(/\/+$/, "")}${cleanRoute}`;

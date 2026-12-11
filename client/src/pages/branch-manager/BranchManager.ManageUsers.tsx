@@ -50,16 +50,16 @@ function StatCardsSection({ users }: { users: RegistrationUserEntry[] }) {
         icon: any;
         iconColor: any;
     }) => (
-        <Card isGlass={false} className="flex-1 min-w-[230px]">
-            <Card.Body className="py-4 flex items-center justify-between">
-                <div className="flex items-center gap-4">
+        <Card isGlass={false} className="min-w-0">
+            <Card.Body className="flex items-center justify-between gap-4 py-4">
+                <div className="flex min-w-0 items-center gap-4">
                     <Icon
                         icon={icon}
                         size="bigger"
                         variant={iconColor}
                         bg={{ variant: "off-white", type: "circle", padding: "small" }}
                     />
-                    <div className="flex flex-col">
+                    <div className="flex min-w-0 flex-col">
                         <Text size="description" variant="slate-medium" weight="medium">
                             {title}
                         </Text>
@@ -68,13 +68,13 @@ function StatCardsSection({ users }: { users: RegistrationUserEntry[] }) {
                         </Text>
                     </div>
                 </div>
-                <Icon icon={ChevronRightIcon} size="medium" variant="slate-medium" />
+                <Icon icon={ChevronRightIcon} size="medium" variant="slate-medium" className="shrink-0" />
             </Card.Body>
         </Card>
     );
 
     return (
-        <div className="flex flex-wrap gap-4 w-full">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard title="Total Users" value={total} icon={PersonOutlinedIcon} iconColor="crimson" />
             <StatCard title="Active Users" value={active} icon={HowToRegOutlinedIcon} iconColor="crimson" />
             <StatCard title="Unverified Users" value={unverified} icon={PauseCircleOutlinedIcon} iconColor="crimson" />
@@ -164,8 +164,20 @@ function EmployeeListSection({
                 </Text>
             </Card.Body>
 
-            <Card.Body className="flex flex-col gap-4" removePadding bordered={false}>
-                <Table pagination={{ maxItems: 3 }} rounded={false} bordered={false}>
+            <Card.Body removePadding bordered={false}>
+                <Table
+                    pagination={{
+                        maxItems: 5,
+                        bgVariant: "cream-muted",
+                        borderVariant: "brown",
+                        borderedTop: true,
+                        textSize: "description",
+                        textVariant: "crimson",
+                        textWeight: "medium",
+                    }}
+                    rounded={false}
+                    bordered={false}
+                >
                     <Table.Row borderedBottom>
                         <Table.Header text="Name" />
                         <Table.Header text="Email" />

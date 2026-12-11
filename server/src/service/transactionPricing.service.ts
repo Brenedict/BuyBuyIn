@@ -5,6 +5,7 @@ import { OfferType } from "@buybuyin/shared/prisma/enums";
 
 // Models
 import BranchWideOfferModel from "../models/branchWideOffer.model";
+import BranchInventoryModel from "../models/branchInventory.model";
 
 // Prisma config
 import prisma from "../config/prisma.config";
@@ -41,7 +42,10 @@ export type PricedItem = {
 export type PricedItems = {
     rows: PricedItem[];
     productSubtotal: number;
+    /** Total discount applied (overall offer + manual/senior discount). */
     discount: number;
+    /** Overall-offer discount portion (excludes manual/senior discount). */
+    overallOfferDiscount: number;
     totalPrice: number;
 };
 
@@ -63,13 +67,63 @@ const resolveBranchId = (requestor: PricingRequestor): number => {
     return requestor.branchId;
 };
 
+const computeDiscountedUnitPrice = (
+    price: number,
+    discountType: "PERCENTAGE" | "FIXED_VALUE",
+    value: number
+): number => {
+    const discounted = discountType === "FIXED_VALUE" ? price - value : price * (1 - value / 100);
+    return Math.max(0, roundMoney(discounted));
+};
+
+type ActiveOfferRow = Awaited<ReturnType<typeof BranchInventoryModel.getActiveIndividualOffersForProducts>>[number];
+
+const getBestIndividualOfferUnitPrice = (
+    shelfPrice: number,
+    basePrice: number,
+    quantity: number,
+    rows: ActiveOfferRow[]
+): number | null => {
+    let bestUnitPrice: number | null = null;
+    let bestBasePrice: number | null = null;
+    let bestOfferId: number | null = null;
+
+    for (const row of rows) {
+        const branchStatus = row.branchWideOffer.branchWideOfferBranches[0]?.branchOfferStatus ?? "ENABLED";
+        if (branchStatus === "DISABLED") continue;
+        if (quantity < row.requiredQuantity) continue;
+
+        const candidateUnitPrice = computeDiscountedUnitPrice(shelfPrice, row.discountType, row.unitDiscountValue);
+        const candidateBasePrice = computeDiscountedUnitPrice(basePrice, row.discountType, row.unitDiscountValue);
+        const candidateOfferId = row.branchWideOffer.id;
+
+        const isBetter =
+            bestUnitPrice === null ||
+            candidateUnitPrice < bestUnitPrice ||
+            (candidateUnitPrice === bestUnitPrice &&
+                (bestBasePrice === null || candidateBasePrice < bestBasePrice)) ||
+            (candidateUnitPrice === bestUnitPrice &&
+                candidateBasePrice === bestBasePrice &&
+                (bestOfferId === null || candidateOfferId < bestOfferId));
+
+        if (isBetter) {
+            bestUnitPrice = candidateUnitPrice;
+            bestBasePrice = candidateBasePrice;
+            bestOfferId = candidateOfferId;
+        }
+    }
+
+    return bestUnitPrice;
+};
+
 // ----------------------------- PUBLIC FUNCTIONS ------------------------------------------
 
 export const priceItems = async (
     items: PricingItem[],
     requestor: PricingRequestor,
     db: Prisma.TransactionClient = prisma,
-    now: Date = new Date()
+    now: Date = new Date(),
+    manualDiscount: number = 0
 ): Promise<PricedItems> => {
     const businessId = resolveBusinessId(requestor);
     const branchId = resolveBranchId(requestor);
@@ -89,10 +143,21 @@ export const priceItems = async (
         productIds.length > 0
             ? await db.product.findMany({
                   where: { id: { in: productIds } },
-                  select: { id: true, businessId: true, shelfPrice: true },
+                  select: { id: true, businessId: true, shelfPrice: true, basePrice: true },
               })
             : [];
     const productById = new Map(products.map((product) => [product.id, product]));
+
+    const activeOfferRows =
+        productIds.length > 0
+            ? await BranchInventoryModel.getActiveIndividualOffersForProducts(branchId, productIds, now)
+            : [];
+    const activeOfferRowsByProductId = new Map<number, ActiveOfferRow[]>();
+    for (const row of activeOfferRows) {
+        const existing = activeOfferRowsByProductId.get(row.productId) ?? [];
+        existing.push(row);
+        activeOfferRowsByProductId.set(row.productId, existing);
+    }
 
     const offerId = offerIds[0];
     const offer =
@@ -144,6 +209,15 @@ export const priceItems = async (
         }
     }
 
+    const resolveEffectiveProductUnitPrice = (
+        product: { id: number; shelfPrice: number; basePrice: number },
+        quantity: number
+    ): number => {
+        const baseUnitPrice = resolveProductUnitPrice(product);
+        const rows = activeOfferRowsByProductId.get(product.id) ?? [];
+        return getBestIndividualOfferUnitPrice(baseUnitPrice, product.basePrice, quantity, rows) ?? baseUnitPrice;
+    };
+
     const productLines: PricableLine[] = items.flatMap((item) => {
         if (item.productId === null) {
             return [];
@@ -151,10 +225,18 @@ export const priceItems = async (
 
         const product = productById.get(item.productId);
 
-        return product ? [{ currentPrice: resolveProductUnitPrice(product), quantity: item.quantity }] : [];
+        return product
+            ? [{ currentPrice: resolveEffectiveProductUnitPrice(product, item.quantity), quantity: item.quantity }]
+            : [];
     });
     const productSubtotal = roundMoney(sumLineSubtotals(productLines));
-    const discount = offer ? calculateOverallDiscount(productSubtotal, offer, now) : 0;
+    const overallOfferDiscount = offer ? calculateOverallDiscount(productSubtotal, offer, now) : 0;
+    // Manual/senior discount is client-requested (e.g. PWD/Senior 20%). Never trust the amount
+    // beyond the remaining subtotal after the overall offer discount.
+    const manual = roundMoney(
+        Math.min(Math.max(0, manualDiscount), Math.max(0, roundMoney(productSubtotal - overallOfferDiscount)))
+    );
+    const discount = roundMoney(overallOfferDiscount + manual);
     const totalPrice = roundMoney(Math.max(0, productSubtotal - discount));
 
     const rows: PricedItem[] = items.map((item): PricedItem => {
@@ -169,17 +251,26 @@ export const priceItems = async (
         }
 
         const product = productById.get(item.productId as number);
+        if (!product) {
+            return {
+                productId: item.productId,
+                branchWideOfferId: null,
+                quantity: item.quantity,
+                isBundle: item.isBundle ?? false,
+                currentPrice: 0,
+            };
+        }
 
         return {
             productId: item.productId,
             branchWideOfferId: null,
             quantity: item.quantity,
             isBundle: item.isBundle ?? false,
-            currentPrice: product ? resolveProductUnitPrice(product) : 0,
+            currentPrice: resolveEffectiveProductUnitPrice(product, item.quantity),
         };
     });
 
-    return { rows, productSubtotal, discount, totalPrice };
+    return { rows, productSubtotal, discount, overallOfferDiscount, totalPrice };
 };
 
 export const recalculateTransaction = async (
@@ -188,10 +279,17 @@ export const recalculateTransaction = async (
     tx?: Prisma.TransactionClient
 ) => {
     const recalculate = async (db: Prisma.TransactionClient) => {
-        const items = await db.transactionItem.findMany({
-            where: { transactionId },
-            select: { productId: true, branchWideOfferId: true, quantity: true, isBundle: true },
-        });
+        const [transaction, items] = await Promise.all([
+            db.transaction.findUnique({
+                where: { id: transactionId },
+                select: { discount: true },
+            }),
+            db.transactionItem.findMany({
+                where: { transactionId },
+                select: { productId: true, branchWideOfferId: true, quantity: true, isBundle: true },
+            }),
+        ]);
+
         const priced = await priceItems(
             items.map((item) => ({
                 productId: item.productId,
@@ -203,9 +301,21 @@ export const recalculateTransaction = async (
             db
         );
 
+        // No schema field for manual/senior discount: preserve any existing discount that is not
+        // explained by the currently computed overall-offer discount (capped to remaining subtotal).
+        const existingDiscount = transaction?.discount ?? 0;
+        const manual = roundMoney(
+            Math.min(
+                Math.max(0, roundMoney(existingDiscount - priced.overallOfferDiscount)),
+                Math.max(0, roundMoney(priced.productSubtotal - priced.overallOfferDiscount))
+            )
+        );
+        const discount = roundMoney(priced.overallOfferDiscount + manual);
+        const totalPrice = roundMoney(Math.max(0, priced.productSubtotal - discount));
+
         return db.transaction.update({
             where: { id: transactionId },
-            data: { discount: priced.discount, totalPrice: priced.totalPrice },
+            data: { discount, totalPrice },
         });
     };
 

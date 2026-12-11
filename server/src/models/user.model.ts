@@ -101,4 +101,9 @@ export default {
             },
         });
     },
+
+    // Counts all accounts of a given role linked to a business (used by subscription account-limit enforcement).
+    async countByRoleAndBusiness(role: RoleType, businessId: number): Promise<number> {
+        return prisma.user.count({ where: { role, businessId } });
+    },
 };

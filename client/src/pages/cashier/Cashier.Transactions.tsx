@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Outlet } from "react-router";
 
 import { Card } from "../../components/Card";
@@ -8,39 +8,66 @@ import Table from "../../components/Table";
 import GeneralInput from "../../components/inputs/GeneralInput";
 import SelectInput from "../../components/inputs/SelectInput";
 import { PageHeader } from "../../components/PageHeader";
-import { TABLE_CASHIER_TRANSACTIONS } from "../../TESTINGDATA/cashierTransactionData";
+import { getCashierTransactionSummary, type TransactionSummaryResponse } from "../../api/transactionService";
+import { formatMoney } from "../../utils/moneyUtils";
 
-// Icons
+import useNavigatePage from "../../hooks/useNavigatePage";
+
+import { ROUTES } from "../../routes/Routes";
+
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 
 export function Cashier_Transactions() {
-    const auditTotals = {
-        totalSales: "125,430.00",
-        totalTransactions: "248",
-        totalDiscounts: "4,250.20",
-        netSales: "121,180.00",
-    };
-
     const [dateFrom, setDateFrom] = useState("");
     const [dateTo, setDateTo] = useState("");
-
     const [summaryBy, setSummaryBy] = useState("closing-shift");
+    const [summary, setSummary] = useState<TransactionSummaryResponse | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [summaryError, setSummaryError] = useState("");
 
+    useEffect(() => {
+        let active = true;
+        setIsLoading(true);
+        setSummaryError("");
+        getCashierTransactionSummary({ summaryBy, from: dateFrom || undefined, to: dateTo || undefined })
+            .then((result) => {
+                if (active) setSummary(result);
+            })
+            .catch((error) => {
+                if (active) setSummaryError(error instanceof Error ? error.message : "Unable to load sales summary.");
+            })
+            .finally(() => {
+                if (active) setIsLoading(false);
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [dateFrom, dateTo, summaryBy]);
+
+    const totals = summary?.totals ?? { totalSales: 0, transactions: 0, discounts: 0, netSales: 0 };
+    const currency = (amount: number) => `₱ ${formatMoney(amount)}`;
     const summaryCards = [
-        { label: "Total Sales", value: `₱ ${auditTotals.totalSales}` },
-        { label: "Total Transactions", value: auditTotals.totalTransactions },
-        { label: "Total Discounts", value: `₱ ${auditTotals.totalDiscounts}` },
-        { label: "Net Sales", value: `₱ ${auditTotals.netSales}` },
+        { label: "Total Sales", value: currency(totals.totalSales) },
+        { label: "Total Transactions", value: totals.transactions.toLocaleString() },
+        { label: "Total Discounts", value: currency(totals.discounts) },
+        { label: "Net Sales", value: currency(totals.netSales) },
     ];
 
     const filterOptions = {
-        "Closing Shift": "closing-shift",
+        "Closing Shift (by time block)": "closing-shift",
         Day: "day",
         Cashier: "cashier",
     };
 
+    const navigate = useNavigatePage();
+
     const handleView = () => {
-        console.log("View clicked", { dateFrom, dateTo, summaryBy });
+        const query = new URLSearchParams({ summaryBy });
+        if (dateFrom) query.set("from", dateFrom);
+        if (dateTo) query.set("to", dateTo);
+
+        navigate(`${ROUTES.CASHIER.transactionsView}?${query.toString()}`);
     };
 
     return (
@@ -59,7 +86,7 @@ export function Cashier_Transactions() {
                                     <GeneralInput
                                         type="date"
                                         placeholder="MM/DD/YYYY"
-                                        defaultValue={dateFrom}
+                                        value={dateFrom}
                                         onChange={(e) => setDateFrom(e.target.value)}
                                     />
                                 </div>
@@ -70,8 +97,8 @@ export function Cashier_Transactions() {
                                     <GeneralInput
                                         type="date"
                                         placeholder="MM/DD/YYYY"
-                                        defaultValue={dateFrom}
-                                        onChange={(e) => setDateFrom(e.target.value)}
+                                        value={dateTo}
+                                        onChange={(e) => setDateTo(e.target.value)}
                                     />
                                 </div>
                             </div>
@@ -94,7 +121,13 @@ export function Cashier_Transactions() {
                                         onChange={(e) => setSummaryBy(e.target.value)}
                                     ></SelectInput>
                                 </div>
-                                <Button variant="main" onClick={handleView} className="shrink-0" leftIcon={VisibilityOutlinedIcon}>
+                                <Button
+                                    type="button"
+                                    variant="main"
+                                    onClick={handleView}
+                                    className="shrink-0"
+                                    leftIcon={VisibilityOutlinedIcon}
+                                >
                                     VIEW
                                 </Button>
                             </div>
@@ -109,9 +142,18 @@ export function Cashier_Transactions() {
                                 Audit Summary
                             </Text>
                             <Text weight="regular" size="medium" variant="black">
-                                Summary of Totals
+                                {summaryBy === "closing-shift"
+                                    ? "Completed sales grouped by transaction time (Manila)"
+                                    : "Summary of completed transactions"}
                             </Text>
                         </div>
+
+                        {isLoading && <Text variant="brown">Loading summary...</Text>}
+                        {summaryError && (
+                            <Text variant="crimson" role="alert">
+                                {summaryError}
+                            </Text>
+                        )}
 
                         <div className="flex flex-row justify-between gap-4">
                             {summaryCards.map((card) => (
@@ -148,6 +190,12 @@ export function Cashier_Transactions() {
                             bordered={false}
                             pagination={{
                                 maxItems: 6,
+                                bgVariant: "cream-muted",
+                                borderVariant: "brown",
+                                borderedTop: true,
+                                textSize: "description",
+                                textVariant: "crimson",
+                                textWeight: "medium",
                             }}
                         >
                             <Table.Row borderedBottom>
@@ -158,13 +206,13 @@ export function Cashier_Transactions() {
                                 <Table.Header text="Net Sales" />
                             </Table.Row>
 
-                            {TABLE_CASHIER_TRANSACTIONS.map((row) => (
-                                <Table.Row key={row.date}>
-                                    <Table.Data text={row.date} />
+                            {(summary?.dailyRows ?? []).map((row) => (
+                                <Table.Row key={row.label}>
+                                    <Table.Data text={row.label} />
                                     <Table.Data text={String(row.transactions)} />
-                                    <Table.Data text={`₱ ${row.totalSales}`} />
-                                    <Table.Data text={`₱ ${row.discounts}`} />
-                                    <Table.Data text={`₱ ${row.netSales}`} />
+                                    <Table.Data text={currency(row.totalSales)} />
+                                    <Table.Data text={currency(row.discounts)} />
+                                    <Table.Data text={currency(row.netSales)} />
                                 </Table.Row>
                             ))}
                         </Table>

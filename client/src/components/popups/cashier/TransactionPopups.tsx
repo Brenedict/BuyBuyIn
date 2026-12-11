@@ -31,9 +31,9 @@ export function ResumeTransactionsPopup() {
     };
 
     return (
-        <PopUp title="List of Suspended Transactions" size="md">
+        <PopUp title="List of Suspended Transactions" size="lg">
             <div data-no-drag className="flex flex-col gap-4">
-                <Table pageKey="resume_page">
+                <Table pageKey="resume_page" pagination={{ maxItems: 6 }}>
                     <Table.Row>
                         <Table.Header text="Transaction No." bgVariant="crimson" isPadded={false} />
                         <Table.Header text="Amount" bgVariant="crimson" isPadded={false} />
@@ -142,9 +142,9 @@ export function ReprintTransactionsPopup() {
     };
 
     return (
-        <PopUp title="List of Transactions" size="md">
+        <PopUp title="List of Transactions" size="lg">
             <div data-no-drag className="flex flex-col gap-4">
-                <Table pageKey="reprint_page">
+                <Table pageKey="reprint_page" pagination={{ maxItems: 6 }}>
                     <Table.Row>
                         <Table.Header text="Transaction No." bgVariant="crimson" isPadded={false} />
                         <Table.Header text="Amount" bgVariant="crimson" isPadded={false} />
@@ -268,11 +268,30 @@ function ItemsTable({ items, onSelectItem }: ItemsTableProps) {
                         style="uppercase"
                         isPadded={false}
                     />
+                    <Table.Header
+                        text="Promo Price"
+                        textVariant="crimson"
+                        bgVariant="off-white"
+                        style="uppercase"
+                        isPadded={false}
+                    />
                 </Table.Row>
                 {pageItems.map((item) => {
                     const handleSelect = () => onSelectItem?.(item);
                     const cellClass = onSelectItem ? "cursor-pointer" : "";
                     const itemCode = item.sku ?? `SKU-${String(item.id).padStart(4, "0")}`;
+                    const promoPrice = item.activeOffer
+                        ? (() => {
+                              const retailPromo = `₱${item.activeOffer.discountedShelfPrice.toFixed(2)}`;
+                              const wholesalePromo = `₱${item.activeOffer.discountedBasePrice.toFixed(2)}`;
+                              const label = retailPromo === wholesalePromo ? retailPromo : `${retailPromo} / ${wholesalePromo}`;
+                              const minQty =
+                                  item.activeOffer.requiredQuantity > 1
+                                      ? ` (min ${item.activeOffer.requiredQuantity})`
+                                      : "";
+                              return `${label}${minQty}`;
+                          })()
+                        : "—";
 
                     return (
                         <Table.Row key={item.id} borderedBottom>
@@ -281,7 +300,20 @@ function ItemsTable({ items, onSelectItem }: ItemsTableProps) {
                                 className={`whitespace-nowrap ${cellClass}`}
                                 onClick={handleSelect}
                             />
-                            <Table.Data text={item.productName} className={cellClass} onClick={handleSelect} />
+                            <Table.Data className={cellClass}>
+                                {onSelectItem ? (
+                                    <button
+                                        type="button"
+                                        className="rounded-sm text-brown underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson"
+                                        aria-label={`Add ${item.productName}`}
+                                        onClick={handleSelect}
+                                    >
+                                        {item.productName}
+                                    </button>
+                                ) : (
+                                    item.productName
+                                )}
+                            </Table.Data>
                             <Table.Data
                                 text={`₱${item.shelfPrice.toFixed(2)}`}
                                 className={cellClass}
@@ -292,6 +324,7 @@ function ItemsTable({ items, onSelectItem }: ItemsTableProps) {
                                 className={cellClass}
                                 onClick={handleSelect}
                             />
+                            <Table.Data text={promoPrice} className={cellClass} onClick={handleSelect} />
                         </Table.Row>
                     );
                 })}
@@ -345,7 +378,7 @@ function ItemsTable({ items, onSelectItem }: ItemsTableProps) {
 
 export function SearchItemPopup() {
     const navigate = useNavigatePage();
-    const { addProduct, searchInventory, setQuantityProduct } = usePos();
+    const { addProduct, searchInventory } = usePos();
 
     // What the cashier is currently typing in the search bar
     const [searchInput, setSearchInput] = useState<string>("");
@@ -420,8 +453,7 @@ export function SearchItemPopup() {
                     items={results}
                     onSelectItem={(product) => {
                         addProduct(product);
-                        setQuantityProduct(product);
-                        navigate("../quantity");
+                        navigate();
                     }}
                 />
             </div>
@@ -503,6 +535,16 @@ export function CheckPricePopup() {
                             </Text>
                             <Text size="normal" weight="bold" variant="off-white">
                                 {selectedItem ? `₱${selectedItem.basePrice.toFixed(2)}` : "—"}
+                            </Text>
+                        </div>
+                        <div className="flex flex-col items-center gap-1">
+                            <Text size="description" weight="bold" variant="off-white">
+                                PROMO (R/WS)
+                            </Text>
+                            <Text size="normal" weight="bold" variant="off-white">
+                                {selectedItem?.activeOffer
+                                    ? `₱${selectedItem.activeOffer.discountedShelfPrice.toFixed(2)} / ₱${selectedItem.activeOffer.discountedBasePrice.toFixed(2)}`
+                                    : "—"}
                             </Text>
                         </div>
                     </div>

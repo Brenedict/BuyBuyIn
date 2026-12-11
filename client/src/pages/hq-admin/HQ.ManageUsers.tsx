@@ -8,9 +8,9 @@ import { Card } from "../../components/Card";
 import { Text } from "../../components/Text";
 import { Button } from "../../components/Button";
 import Table from "../../components/Table";
-import SearchInput from "../../components/inputs/SearchInput";
 import SelectInput from "../../components/inputs/SelectInput";
 import Icon from "../../components/Icon";
+import { TableFilterBar } from "../../components/TableFilterBar";
 import { ActionButtons, EditDeleteButtons, EditManageButtons } from "../../components/partials/TablePartials";
 
 // Icons
@@ -33,6 +33,7 @@ import { AccountStatusType } from "@buybuyin/shared/prisma/enums";
 /* MAIN COMPONENT */
 export default function HQAdmin_ManageUsers() {
     const navigate = useNavigatePage();
+
 
     const { branches, managers } = useLoaderData<ManageUsersPageData>();
 
@@ -97,6 +98,7 @@ export default function HQAdmin_ManageUsers() {
                     onSearchChange={setBranchSearch}
                     locationFilter={branchLocationFilter}
                     onLocationChange={setBranchLocationFilter}
+                    limitFilter={branchLimitFilter}
                     onLimitChange={setBranchLimitFilter}
                     uniqueLocations={uniqueLocations}
                     uniqueLimits={uniqueLimits}
@@ -139,16 +141,16 @@ function StatCardsSection({
     const activeManagers = managers.filter((manager) => manager.accountStatus === AccountStatusType.ACTIVE).length;
 
     const StatCard = ({ title, value, icon, iconColor }: any) => (
-        <Card isGlass={false} className="flex-1 min-w-[230px]">
-            <Card.Body className="py-4 flex items-center justify-between">
-                <div className="flex items-center gap-4">
+        <Card isGlass={false} className="min-w-0">
+            <Card.Body className="flex items-center justify-between gap-4 py-4">
+                <div className="flex min-w-0 items-center gap-4">
                     <Icon
                         icon={icon}
                         size="bigger"
                         variant={iconColor}
                         bg={{ variant: "off-white", type: "circle", padding: "small" }}
                     />
-                    <div className="flex flex-col">
+                    <div className="flex min-w-0 flex-col">
                         <Text size="description" variant="slate-medium" weight="medium">
                             {title}
                         </Text>
@@ -157,13 +159,13 @@ function StatCardsSection({
                         </Text>
                     </div>
                 </div>
-                <Icon icon={ChevronRightIcon} size="medium" variant="slate-medium" />
+                <Icon icon={ChevronRightIcon} size="medium" variant="slate-medium" className="shrink-0" />
             </Card.Body>
         </Card>
     );
 
     return (
-        <div className="flex flex-wrap gap-4 w-full">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard title="Total Branches" value={totalBranches} icon={StorefrontOutlinedIcon} iconColor="crimson" />
             <StatCard title="Total Managers" value={totalManagers} icon={PeopleAltOutlinedIcon} iconColor="crimson" />
             <StatCard title="Active Managers" value={activeManagers} icon={HowToRegOutlinedIcon} iconColor="crimson" />
@@ -196,56 +198,77 @@ function BranchesSection({
     onSearchChange,
     locationFilter,
     onLocationChange,
+    limitFilter,
+    onLimitChange,
     uniqueLocations,
+    uniqueLimits,
     filteredBranches,
     handleAdd,
     handleEdit,
     handleDelete,
 }: any) {
     return (
-        <Card isGlass={false} className="overflow-visible! z-20 relative">
-            <Card.Body className="py-4 px-10 border-b border-slate-dark">
+        <Card isGlass={false} className="relative z-20 overflow-visible!">
+            <Card.Body className="border-b border-brown/20 px-6 py-4">
                 <Text weight="bold" size="big" variant="crimson">
                     Branches
                 </Text>
             </Card.Body>
 
-            <Card.Body className="flex flex-wrap items-center justify-between gap-6 py-6 px-10 overflow-visible!">
-                <div className="flex-1 min-w-[300px]">
-                    <SearchInput
-                        placeholder="Search by Branch ID"
-                        value={search}
-                        onChange={(e) => onSearchChange(e.target.value)}
-                        className="w-full!"
-                    />
-                </div>
-                <div className="flex flex-wrap items-center gap-4">
-                    <div className="w-48">
-                        <SelectInput
-                            name="branchLocationFilter"
-                            defaultValue={locationFilter}
-                            className="py-1!"
-                            onChange={(e: any) => onLocationChange(e.target.value)}
-                            options={{
-                                "All Locations": "All Locations",
-                                ...Object.fromEntries(uniqueLocations.map((loc: string) => [loc, loc] as const)),
-                            }}
-                        />
-                    </div>
-                    <Button
-                        variant="main"
-                        size="medium"
-                        className="whitespace-nowrap"
-                        onClick={handleAdd}
-                        leftIcon={AddIcon}
-                    >
-                        Add Branch                    </Button>
-                </div>
+            <Card.Body className="overflow-visible! px-6 py-5">
+                <TableFilterBar
+                    isComplex={false}
+                    searchValue={search}
+                    onSearchChange={(e) => onSearchChange(e.target.value)}
+                    searchPlaceholder="Search by Branch ID"
+                    filters={
+                        <>
+                            <div className="w-48">
+                                <SelectInput
+                                    name="branchLocationFilter"
+                                    defaultValue={locationFilter}
+                                    className="py-1!"
+                                    onChange={(e: any) => onLocationChange(e.target.value)}
+                                    options={{
+                                        "All Locations": "All Locations",
+                                        ...Object.fromEntries(uniqueLocations.map((loc: string) => [loc, loc] as const)),
+                                    }}
+                                />
+                            </div>
+
+                            <div className="w-48">
+                                <SelectInput
+                                    name="branchLimitFilter"
+                                    defaultValue={limitFilter}
+                                    className="py-1!"
+                                    onChange={(e: any) => onLimitChange(e.target.value)}
+                                    options={{
+                                        "All Limits": "All Limits",
+                                        ...Object.fromEntries(uniqueLimits.map((limit: number) => [`${limit} Limits`, String(limit)] as const)),
+                                    }}
+                                />
+                            </div>
+                        </>
+                    }
+                    actions={
+                        <Button variant="main" size="medium" className="whitespace-nowrap" onClick={handleAdd} leftIcon={AddIcon}>
+                            Add Branch
+                        </Button>
+                    }
+                />
             </Card.Body>
 
             <Card.Body removePadding bordered={false}>
                 <Table
-                    pagination={{ maxItems: 3 }}
+                    pagination={{
+                        maxItems: 3,
+                        bgVariant: "cream-muted",
+                        borderVariant: "brown",
+                        borderedTop: true,
+                        textSize: "description",
+                        textVariant: "crimson",
+                        textWeight: "medium",
+                    }}
                     bordered={false}
                     rounded={false}
                     shadow={false}
@@ -257,24 +280,16 @@ function BranchesSection({
                         <Table.Header text="Account Limit" />
                         <Table.Header text="Actions" />
                     </Table.Row>
-                    {filteredBranches.length > 0 ? (
-                        filteredBranches.map((branch: any) => (
-                            <Table.Row key={branch.id} borderedBottom>
-                                <Table.Data text={String(branch.id)} />
-                                <Table.Data text={branch.location} />
-                                <Table.Data text={branch.accountLimit.toString()} />
-                                <Table.Data>
-                                    <EditDeleteButtons
-                                        id={branch.id}
-                                        handleEdit={handleEdit}
-                                        handleDelete={handleDelete}
-                                    />
-                                </Table.Data>
-                            </Table.Row>
-                        ))
-                    ) : (
-                        <div className="p-4 text-center text-slate-500">No branches found.</div>
-                    )}
+                    {filteredBranches.map((branch: any) => (
+                        <Table.Row key={branch.id} borderedBottom>
+                            <Table.Data text={String(branch.id)} />
+                            <Table.Data text={branch.location} />
+                            <Table.Data text={branch.accountLimit.toString()} />
+                            <Table.Data>
+                                <EditDeleteButtons id={branch.id} handleEdit={handleEdit} handleDelete={handleDelete} />
+                            </Table.Data>
+                        </Table.Row>
+                    ))}
                 </Table>
             </Card.Body>
         </Card>
@@ -294,49 +309,52 @@ function BranchManagersSection({
     handleResendVerification,
 }: any) {
     return (
-        <Card isGlass={false} className="overflow-visible! z-10 relative">
-            <Card.Body className="py-4 px-10 border-b border-slate-dark">
+        <Card isGlass={false} className="relative z-10 overflow-visible!">
+            <Card.Body className="border-b border-brown/20 px-6 py-4">
                 <Text weight="bold" size="big" variant="crimson">
                     Branch Managers
                 </Text>
             </Card.Body>
 
-            <Card.Body className="flex flex-wrap items-center justify-between gap-6 py-6 px-10 overflow-visible!">
-                <div className="flex-1 min-w-[300px]">
-                    <SearchInput
-                        placeholder="Search Name, ID, or Email"
-                        value={search}
-                        onChange={(e) => onSearchChange(e.target.value)}
-                        className="w-full!"
-                    />
-                </div>
-                <div className="flex flex-wrap items-center gap-4">
-                    <div className="w-48">
-                        <SelectInput
-                            name="managerLocationFilter"
-                            defaultValue={locationFilter}
-                            className="py-1!"
-                            onChange={(e: any) => onLocationChange(e.target.value)}
-                            options={{
-                                "All Locations": "All Locations",
-                                ...Object.fromEntries(uniqueLocations.map((loc: string) => [loc, loc] as const)),
-                            }}
-                        />
-                    </div>
-                    <Button
-                        variant="main"
-                        size="medium"
-                        className="whitespace-nowrap"
-                        onClick={handleAdd}
-                        leftIcon={AddIcon}
-                    >
-                        Register Manager                    </Button>
-                </div>
+            <Card.Body className="overflow-visible! px-6 py-5">
+                <TableFilterBar
+                    isComplex={false}
+                    searchValue={search}
+                    onSearchChange={(e) => onSearchChange(e.target.value)}
+                    searchPlaceholder="Search Name, ID, or Email"
+                    filters={
+                        <div className="w-48">
+                            <SelectInput
+                                name="managerLocationFilter"
+                                defaultValue={locationFilter}
+                                className="py-1!"
+                                onChange={(e: any) => onLocationChange(e.target.value)}
+                                options={{
+                                    "All Locations": "All Locations",
+                                    ...Object.fromEntries(uniqueLocations.map((loc: string) => [loc, loc] as const)),
+                                }}
+                            />
+                        </div>
+                    }
+                    actions={
+                        <Button variant="main" size="medium" className="whitespace-nowrap" onClick={handleAdd} leftIcon={AddIcon}>
+                            Register Manager
+                        </Button>
+                    }
+                />
             </Card.Body>
 
             <Card.Body removePadding bordered={false}>
                 <Table
-                    pagination={{ maxItems: 5 }}
+                    pagination={{
+                        maxItems: 5,
+                        bgVariant: "cream-muted",
+                        borderVariant: "brown",
+                        borderedTop: true,
+                        textSize: "description",
+                        textVariant: "crimson",
+                        textWeight: "medium",
+                    }}
                     bordered={false}
                     rounded={false}
                     shadow={false}
@@ -351,42 +369,38 @@ function BranchManagersSection({
                         <Table.Header text="Status" />
                         <Table.Header text="Actions" />
                     </Table.Row>
-                    {filteredManagers.length > 0 ? (
-                        filteredManagers.map((manager: any) => (
-                            <Table.Row key={manager.id} borderedBottom>
-                                <Table.Data text={String(manager.id)} />
-                                <Table.Data text={manager.branch?.location ?? "—"} />
-                                <Table.Data text={manager.firstName} />
-                                <Table.Data text={manager.lastName} />
-                                <Table.Data text={manager.email} />
-                                <Table.Data text={manager.accountStatus} />
-                                <Table.Data>
-                                    <div className="flex items-center justify-center gap-2">
-                                        <EditManageButtons
+                    {filteredManagers.map((manager: any) => (
+                        <Table.Row key={manager.id} borderedBottom>
+                            <Table.Data text={String(manager.id)} />
+                            <Table.Data text={manager.branch?.location ?? "—"} />
+                            <Table.Data text={manager.firstName} />
+                            <Table.Data text={manager.lastName} />
+                            <Table.Data text={manager.email} />
+                            <Table.Data text={manager.accountStatus} />
+                            <Table.Data>
+                                <div className="flex items-center justify-center gap-2">
+                                    <EditManageButtons
+                                        id={manager.id}
+                                        handleEdit={handleEdit}
+                                        handleManage={handleManage}
+                                    />
+                                    {canResendVerification(manager) && (
+                                        <ActionButtons
                                             id={manager.id}
-                                            handleEdit={handleEdit}
-                                            handleManage={handleManage}
+                                            actions={[
+                                                {
+                                                    text: "Resend Verification",
+                                                    variant: "main",
+                                                    leftIcon: SendOutlinedIcon,
+                                                    handleClick: (id) => handleResendVerification(String(id)),
+                                                },
+                                            ]}
                                         />
-                                        {canResendVerification(manager) && (
-                                            <ActionButtons
-                                                id={manager.id}
-                                                actions={[
-                                                    {
-                                                        text: "Resend Verification",
-                                                        variant: "main",
-                                                        leftIcon: SendOutlinedIcon,
-                                                        handleClick: (id) => handleResendVerification(String(id)),
-                                                    },
-                                                ]}
-                                            />
-                                        )}
-                                    </div>
-                                </Table.Data>
-                            </Table.Row>
-                        ))
-                    ) : (
-                        <div className="p-4 text-center text-slate-500">No managers found.</div>
-                    )}
+                                    )}
+                                </div>
+                            </Table.Data>
+                        </Table.Row>
+                    ))}
                 </Table>
             </Card.Body>
         </Card>

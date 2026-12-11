@@ -3,7 +3,6 @@ import { Outlet, useLoaderData } from "react-router";
 
 // Components
 import { Card } from "../../components/Card";
-import { Text } from "../../components/Text";
 import { Button } from "../../components/Button";
 import Table from "../../components/Table";
 import { PageHeader } from "../../components/PageHeader";
@@ -49,33 +48,31 @@ export function SuperAdmin_SubscriberAccounts() {
     return (
         <Card className="w-full">
             <Card.Body className="flex flex-col gap-6 py-6 px-10">
-                <PageHeader
-                    headerText="Subscriber Accounts"
-                    descriptionText="Manage subscriber accounts and verification status."
-                />
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                    <PageHeader
+                        headerText="Subscriber Accounts"
+                        descriptionText="Manage subscriber accounts and verification status."
+                    />
+                    <Button size="medium" variant="main" onClick={handleAdd} leftIcon={AddIcon}>
+                        Add Subscriber
+                    </Button>
+                </div>
 
                 <Card isGlass={false}>
-                    <Card.Header
-                        toggleRightButton
-                        rightButton={
-                            <Button
-                                variant="main"
-                                onClick={handleAdd}
-                                className="border-none outline-none ring-0 shadow-none"
-                                leftIcon={AddIcon}
-                            >
-                                Add Subscriber
-                            </Button>
-                        }
-                        bordered={false}
-                    >
-                        <Text weight="bold" size="bigger" variant="crimson">
-                            Subscriber Account
-                        </Text>
-                    </Card.Header>
-
-                    <Card.Body className="flex flex-col gap-4" removePadding bordered={false}>
-                        <Table pagination={{ maxItems: 8 }} rounded={false} bordered={false}>
+                    <Card.Body removePadding bordered={false}>
+                        <Table
+                            bordered={false}
+                            rounded={false}
+                            pagination={{
+                                bgVariant: "cream-muted",
+                                borderVariant: "brown",
+                                borderedTop: true,
+                                maxItems: 8,
+                                textSize: "description",
+                                textVariant: "crimson",
+                                textWeight: "medium",
+                            }}
+                        >
                             <Table.Row borderedBottom>
                                 <Table.Header text="Last Name" />
                                 <Table.Header text="First Name" />
@@ -93,7 +90,7 @@ export function SuperAdmin_SubscriberAccounts() {
                                     <Table.Data size="normal" text={sub.business?.name ?? "—"} />
                                     <Table.Data size="normal" text={sub.accountStatus} />
                                     <Table.Data>
-                                        <div className="flex justify-center gap-2">
+                                        <div className="flex items-center justify-center gap-2">
                                             <EditManageButtons
                                                 id={sub.id}
                                                 handleEdit={handleEdit}
@@ -104,7 +101,7 @@ export function SuperAdmin_SubscriberAccounts() {
                                                     variant="main"
                                                     size="small"
                                                     leftIcon={SendOutlinedIcon}
-                                                    className="border-0! shadow!"
+                                                    className="shadow-sm"
                                                     onClick={handleResend(sub.id)}
                                                 >
                                                     Resend

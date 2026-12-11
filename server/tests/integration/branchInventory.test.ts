@@ -210,6 +210,7 @@ describe("Branch inventory routes", () => {
                     category: { id: findCategory("Apparel").id, categoryName: "Apparel" },
                     supplier: { id: findSupplier("Acme Supplies").id, supplierName: "Acme Supplies" },
                     sku: skuFor(findProduct("Alpha Shirt").id),
+                    activeOffer: null,
                 },
                 quantity: 10,
                 reorderThreshold: 5,
@@ -225,6 +226,16 @@ describe("Branch inventory routes", () => {
                 "status",
                 "stockValue",
                 "unitPrice",
+            ]);
+            expect(Object.keys((alpha as BranchInventoryEntry).product).sort()).toEqual([
+                "activeOffer",
+                "basePrice",
+                "category",
+                "id",
+                "productName",
+                "shelfPrice",
+                "sku",
+                "supplier",
             ]);
         });
 

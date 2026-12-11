@@ -9,6 +9,7 @@ import { Button } from "./Button";
 
 // Hooks
 import useNavigatePage from "../hooks/useNavigatePage";
+import { useIsLoading } from "../context/LoadingContext";
 
 type PopUpSize = "sm" | "md" | "lg";
 
@@ -43,6 +44,7 @@ export function PopUp({
 }: PopUpProps) {
     // Used for redirecting
     const navigate = useNavigatePage();
+    const isLoading = useIsLoading();
     const [isClosing, setIsClosing] = useState(false);
     const closingRef = useRef(false);
     const closeTimeoutRef = useRef<number | null>(null);
@@ -63,8 +65,7 @@ export function PopUp({
         closingRef.current = true;
 
         const prefersReducedMotion =
-            typeof window !== "undefined" &&
-            window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+            typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
         if (prefersReducedMotion) {
             doCloseRef.current();
@@ -93,6 +94,16 @@ export function PopUp({
 
     const modalRef = useRef<HTMLDivElement>(null);
 
+    useEffect(() => {
+        const modal = modalRef.current;
+        if (!modal || (document.activeElement && modal.contains(document.activeElement))) return;
+
+        const initialFocusTarget = modal.querySelector<HTMLElement>(
+            "[autofocus], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]):not([aria-label='Close'])"
+        );
+        initialFocusTarget?.focus();
+    }, []);
+
     const [position, setPosition] = useState({
         x: 0,
         y: 0,
@@ -109,6 +120,23 @@ export function PopUp({
         const handleEscapeKey = (e: KeyboardEvent) => {
             if (e.key === "Escape") {
                 requestCloseRef.current();
+                return;
+            }
+
+            if (e.key === "Backspace") {
+                const target = e.target;
+                const isEditable =
+                    target instanceof HTMLElement &&
+                    (target.isContentEditable ||
+                        target instanceof HTMLTextAreaElement ||
+                        target instanceof HTMLSelectElement ||
+                        (target instanceof HTMLInputElement &&
+                            !["button", "checkbox", "radio", "submit", "reset"].includes(target.type)));
+
+                if (!isEditable) {
+                    e.preventDefault();
+                    requestCloseRef.current();
+                }
             }
         };
 
@@ -172,7 +200,7 @@ export function PopUp({
         <div
             className={`fixed inset-0 z-9999 bg-slate-dark/50 ${
                 isClosing ? "ui-animate-fade-out" : "ui-animate-fade-in"
-            }`}
+            } ${isLoading ? "hidden" : ""}`}
             onPointerMove={handlePointerMove}
             onPointerUp={handleOnRelease}
             onClick={requestClose}

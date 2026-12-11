@@ -11,6 +11,7 @@
 
 // BuyBuyIn Imports
 import type { RoleType, User } from "@buybuyin/shared/prisma/client";
+import type { UserUncheckedUpdateInput } from "@buybuyin/shared/prisma/models";
 import {
     type BusinessEntityRegistrationSchemaType,
     type BusinessEntityUpdateSchemaType,

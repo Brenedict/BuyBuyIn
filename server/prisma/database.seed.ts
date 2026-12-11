@@ -75,31 +75,60 @@ type BranchSeed = {
     accountLimit: number;
 };
 
-type OfferSeed = {
-    offerName: string;
+// The permanent base subscription plans seeded on a fresh database.
+// These are marked isBase so they can be edited but never deleted by SUPER ADMINs.
+// Account limits scale with each included branch: 2 HQ admins, 2 branch managers, 5 cashiers.
+type BasePlanSeed = {
+    packageType: string;
+    packageName: string;
     description: string;
-    offerType: OfferType;
-    offerStatus: OfferStatusType;
-    discountType?: DiscountType;
-    overallDiscountValue?: number;
+    numberBranches: number;
+    baseCost: number;
+    additionalBranchCost: number;
+    duration: number;
+    hqAdminAccountLimit: number;
+    branchManagerAccountLimit: number;
+    cashierAccountLimit: number;
 };
 
-type TransactionSeed = {
-    branchKey: string;
-    cashierEmail: string;
-    productNames: string[];
-    quantity: number;
-    daysAgo: number;
-    paymentMethod: PaymentMethodType;
-    withOverallOffer: boolean;
-    status: TransactionStatusType;
-};
-
-type BranchSeed = {
-    key: string;
-    location: string;
-    accountLimit: number;
-};
+const BASE_PLAN_SEEDS: BasePlanSeed[] = [
+    {
+        packageType: "BASIC",
+        packageName: "Basic",
+        description: "For small businesses getting started",
+        numberBranches: 1,
+        baseCost: 1999,
+        additionalBranchCost: 999,
+        duration: 1,
+        hqAdminAccountLimit: 2,
+        branchManagerAccountLimit: 2,
+        cashierAccountLimit: 5,
+    },
+    {
+        packageType: "PRO",
+        packageName: "Pro",
+        description: "For growing businesses with more branches",
+        numberBranches: 5,
+        baseCost: 4999,
+        additionalBranchCost: 999,
+        duration: 1,
+        hqAdminAccountLimit: 10,
+        branchManagerAccountLimit: 10,
+        cashierAccountLimit: 25,
+    },
+    {
+        packageType: "ENTERPRISE",
+        packageName: "Enterprise",
+        description: "For large businesses needing maximum capacity",
+        numberBranches: 10,
+        baseCost: 8999,
+        additionalBranchCost: 999,
+        duration: 1,
+        hqAdminAccountLimit: 20,
+        branchManagerAccountLimit: 20,
+        cashierAccountLimit: 50,
+    },
+];
 
 // Supplier Data
 const supplierSeeds: SupplierSeed[] = [
@@ -335,6 +364,89 @@ const individualOfferSeed: OfferSeed = {
 // Cashiers (North): cashier.north@buybuyin.com (ACTIVE), cashier2.north@buybuyin.com (ACTIVE)
 // Cashiers (South): cashier.south@buybuyin.com (ACTIVE), cashier2.south@buybuyin.com (ACTIVE)
 // Notes: UNVERIFIED examples set resetToken to a non-empty placeholder and resetTokenExpiresAt to a past Date (expired) so client resend logic treats them as resendable.    {
+const userSeeds: UserSeed[] = [
+    {
+        email: "superadmin@gmail.com",
+        firstName: "John",
+        lastName: "Doe",
+        role: "SUPERADMIN",
+        businessId: null,
+        branchKey: null,
+        accountStatus: "ACTIVE",
+    },
+    {
+        email: "hqadmin@gmail.com",
+        firstName: "John",
+        lastName: "Doe",
+        role: "HQADMIN",
+        businessId: 0,
+        branchKey: null,
+        accountStatus: "ACTIVE",
+    },
+    {
+        email: "branchmanager@gmail.com",
+        firstName: "John",
+        lastName: "Doe",
+        role: "BRANCHMANAGER",
+        businessId: 0,
+        branchKey: "main",
+        accountStatus: "ACTIVE",
+    },
+    {
+        email: "cashier@gmail.com",
+        firstName: "Maria",
+        lastName: "Santos",
+        role: "CASHIER",
+        businessId: 0,
+        branchKey: "main",
+        accountStatus: "ACTIVE",
+    },
+    {
+        email: "cashier2.main@buybuyin.com",
+        firstName: "Kevin",
+        lastName: "Reyes",
+        role: "CASHIER",
+        businessId: 0,
+        branchKey: "main",
+        accountStatus: "ACTIVE",
+    },
+    {
+        email: "bm.north@buybuyin.com",
+        firstName: "Paolo",
+        lastName: "Reyes",
+        role: "BRANCHMANAGER",
+        businessId: 0,
+        branchKey: "north",
+        accountStatus: "ACTIVE",
+    },
+    {
+        email: "cashier.north@buybuyin.com",
+        firstName: "Alyssa",
+        lastName: "Cruz",
+        role: "CASHIER",
+        businessId: 0,
+        branchKey: "north",
+        accountStatus: "ACTIVE",
+    },
+    {
+        email: "cashier2.north@buybuyin.com",
+        firstName: "Daniel",
+        lastName: "Lim",
+        role: "CASHIER",
+        businessId: 0,
+        branchKey: "north",
+        accountStatus: "ACTIVE",
+    },
+    {
+        email: "bm.south@buybuyin.com",
+        firstName: "Leah",
+        lastName: "Garcia",
+        role: "BRANCHMANAGER",
+        businessId: 0,
+        branchKey: "south",
+        accountStatus: "ACTIVE",
+    },
+    {
         email: "cashier.south@buybuyin.com",
         firstName: "Carlo",
         lastName: "Mendoza",
@@ -697,6 +809,28 @@ async function main() {
         )
     );
     const branchIdByKey = new Map(branchSeeds.map((seed, index) => [seed.key, branches[index]!.id]));
+
+    // Predetermined subscription plans + an active subscription for the seeded business.
+    await prisma.subscription.createMany({
+        data: BASE_PLAN_SEEDS.map((plan) => ({
+            ...plan,
+            isBase: true,
+        })),
+    });
+
+    const basicPlan = await prisma.subscription.findFirstOrThrow({ where: { packageType: "BASIC" } });
+    await prisma.businessSubscription.create({
+        data: {
+            dateApplied: new Date(),
+            additionalBranches: 0,
+            totalCost: basicPlan.baseCost,
+            hqAdminLimit: basicPlan.hqAdminAccountLimit,
+            branchManagerLimit: basicPlan.branchManagerAccountLimit,
+            cashierLimit: basicPlan.cashierAccountLimit,
+            subscriptionId: basicPlan.id,
+            businessId: business.id,
+        },
+    });
 
     // Suppliers
     const suppliers = await prisma.supplier.createManyAndReturn({

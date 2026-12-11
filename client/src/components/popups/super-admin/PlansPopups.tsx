@@ -6,77 +6,54 @@ import TextAreaInput from "../../inputs/TextAreaInput";
 
 // Hooks
 import useNavigatePage from "../../../hooks/useNavigatePage";
-import { useParams } from "react-router";
+import { Form, useLoaderData } from "react-router";
 import { Text } from "../../Text";
 import { ROUTES } from "../../../routes/Routes";
 
-// TEST DATA
-import { MOCK_PLANS } from "../../../TESTINGDATA/subscriptionPlans";
-import { useMemo } from "react";
+// BuyBuyin Shared Imports
+import type { SubscriptionPlanEntry } from "@buybuyin/shared/schema/subscription";
 
-// TODO: All types defined here are temporary and will be replaced with ZOD
-/* ---------- Types ---------- */
-
-export type Plan = {
-    id: number;
-    name: string;
-    description: string;
-    price: number;
-    durationDays: number;
-    branches: number;
-    hqAdmins: number;
-    cashiers: number;
-    branchManagers: number;
-};
-
-// Form fields are strings so inputs stay controlled and can be empty.
-export type PlanForm = {
-    name: string;
-    description: string;
-    price: string;
-    durationDays: string;
-    cashiers: string;
-    branchManagers: string;
-    hqAdmins: string;
-    branches: string;
-};
-
-function planToForm(p: Plan): PlanForm {
-    return {
-        name: p.name,
-        description: p.description,
-        price: String(p.price),
-        durationDays: String(p.durationDays),
-        cashiers: String(p.cashiers),
-        branchManagers: String(p.branchManagers),
-        hqAdmins: String(p.hqAdmins),
-        branches: String(p.branches),
-    };
-}
-
-export function PlansAddEditPopup({ mode = "add" }: { mode: "add" | "edit" }) {
-    // Extracts the Branch Wide Offer Id from the URL Param
-    const { id } = useParams();
-
+export function PlansAddEditPopup({ mode }: { mode: "add" | "edit" }) {
     // Used for redirecting
-    const useNavigate = useNavigatePage();
+    const navigate = useNavigatePage();
 
-    // Extracting the test data. The 'useMemo' is for caching.
-    const testPlan = useMemo(() => MOCK_PLANS.find((plan) => String(plan.id) == id), [id]);
+    const loadData = useLoaderData();
+    const plan = mode === "edit" ? (loadData as SubscriptionPlanEntry | null) : null;
 
     // When triggered, returns the page to the root (exiting the popup)
-    const handleClose = () => useNavigate(ROUTES.SUPER_ADMIN.plans);
+    const handleClose = () => navigate(ROUTES.SUPER_ADMIN.plans);
+
+    if (mode === "edit" && !plan) {
+        return (
+            <PopUp title="Plan Not Found" handleCloseProp={handleClose}>
+                <Text>The subscription plan you are looking for no longer exists.</Text>
+                <div className="flex w-full gap-2 pt-4">
+                    <Button type="button" variant="secondary" size="normal" className="flex-1" onClick={handleClose}>
+                        Close
+                    </Button>
+                </div>
+            </PopUp>
+        );
+    }
 
     return (
-        <PopUp title={`${mode === "add" ? "Add New" : "Edit"} Plan`} handleCloseProp={handleClose}>
-            <section className="flex flex-col gap-3">
+        <PopUp
+            title={`${mode === "add" ? "Add New" : "Edit"} Plan`}
+            subtitle={
+                mode === "add"
+                    ? "Fill in the plan details below"
+                    : `Editing ${plan?.packageName}. Base plans can be edited but never deleted.`
+            }
+            handleCloseProp={handleClose}
+        >
+            <Form method="post" className="flex flex-col gap-4">
                 <GeneralInput
                     name="packageName"
                     type="text"
                     label="Package Name"
                     labelVariant="small"
                     placeholder="Enter Plan Name"
-                    defaultValue={testPlan?.name}
+                    defaultValue={plan?.packageName}
                     required
                 />
                 <TextAreaInput
@@ -84,78 +61,158 @@ export function PlansAddEditPopup({ mode = "add" }: { mode: "add" | "edit" }) {
                     label="Description"
                     labelVariant="small"
                     placeholder="Short description about the plan"
-                    defaultValue={testPlan?.description}
-                    required
+                    defaultValue={plan?.description ?? ""}
                 />
 
                 <div className="grid grid-cols-2 gap-3">
                     <GeneralInput
+                        name="baseCost"
                         label="Price"
                         labelVariant="small"
                         type="number"
                         min={0}
+                        step="any"
                         placeholder="₱0.00"
+                        defaultValue={plan?.baseCost}
                         required
-                        defaultValue={testPlan?.price}
                     />
                     <GeneralInput
-                        label="Duration"
+                        name="duration"
+                        label="Duration (months)"
                         labelVariant="small"
                         type="number"
                         min={1}
-                        placeholder="Number of days"
+                        placeholder="1"
+                        defaultValue={plan?.duration}
                         required
-                        defaultValue={testPlan?.durationDays}
                     />
                 </div>
 
-                <GeneralInput
-                    label="Base Account Limit"
-                    labelVariant="small"
-                    required
-                    type="number"
-                    min={0}
-                    placeholder="100"
-                />
+                <div className="grid grid-cols-2 gap-3">
+                    <GeneralInput
+                        name="numberBranches"
+                        label="Number of Branches"
+                        labelVariant="small"
+                        type="number"
+                        min={1}
+                        placeholder="1"
+                        defaultValue={plan?.numberBranches}
+                        required
+                    />
+                    <GeneralInput
+                        name="additionalBranchCost"
+                        label="Additional Branch Cost"
+                        labelVariant="small"
+                        type="number"
+                        min={0}
+                        step="any"
+                        placeholder="₱999.00"
+                        defaultValue={plan?.additionalBranchCost}
+                        required
+                    />
+                </div>
 
-                <GeneralInput
-                    label="Number of Branches"
-                    labelVariant="small"
-                    required
-                    type="number"
-                    min={0}
-                    placeholder="5"
-                />
+                <div className="grid grid-cols-3 gap-3">
+                    <GeneralInput
+                        name="hqAdminAccountLimit"
+                        label="HQ Admins"
+                        labelVariant="small"
+                        type="number"
+                        min={0}
+                        placeholder="10"
+                        defaultValue={plan?.hqAdminAccountLimit}
+                        required
+                    />
+                    <GeneralInput
+                        name="branchManagerAccountLimit"
+                        label="Branch Managers"
+                        labelVariant="small"
+                        type="number"
+                        min={0}
+                        placeholder="10"
+                        defaultValue={plan?.branchManagerAccountLimit}
+                        required
+                    />
+                    <GeneralInput
+                        name="cashierAccountLimit"
+                        label="Cashiers"
+                        labelVariant="small"
+                        type="number"
+                        min={0}
+                        placeholder="10"
+                        defaultValue={plan?.cashierAccountLimit}
+                        required
+                    />
+                </div>
 
                 <div className="flex gap-2">
                     <Button onClick={handleClose} className="flex-1" variant="secondary" size="normal">
                         Cancel
                     </Button>
-                    <Button className="flex-1" size="normal">
-                        Save
+                    <Button type="submit" className="flex-1" size="normal">
+                        {mode === "add" ? "Add" : "Save"}
                     </Button>
                 </div>
-            </section>
+            </Form>
         </PopUp>
     );
 }
 
 export function PlansDeletePopup() {
     // Used for redirecting
-    const useNavigate = useNavigatePage();
+    const navigate = useNavigatePage();
 
     // When triggered, returns the page to the root (exiting the popup)
-    const handleClose = () => useNavigate(ROUTES.SUPER_ADMIN.plans);
+    const handleClose = () => navigate(ROUTES.SUPER_ADMIN.plans);
+
+    const plan = useLoaderData<SubscriptionPlanEntry | null>();
+
+    if (!plan) {
+        return (
+            <PopUp title="Plan Not Found" handleCloseProp={handleClose}>
+                <Text>The subscription plan you are looking for no longer exists.</Text>
+                <div className="flex w-full gap-2 pt-4">
+                    <Button type="button" variant="secondary" size="normal" className="flex-1" onClick={handleClose}>
+                        Close
+                    </Button>
+                </div>
+            </PopUp>
+        );
+    }
+
+    if (plan.isBase) {
+        return (
+            <PopUp title="Delete Plan" handleCloseProp={handleClose}>
+                <section className="flex flex-col gap-4">
+                    <Text>
+                        <span className="font-bold">{plan.packageName}</span> is a permanent base plan and cannot be
+                        deleted.
+                    </Text>
+                    <div className="flex gap-2">
+                        <Button onClick={handleClose} className="flex-1" variant="secondary" size="normal">
+                            Close
+                        </Button>
+                    </div>
+                </section>
+            </PopUp>
+        );
+    }
+
+    const formId = "deletePlanForm";
 
     return (
-        <PopUp title="Delete Offer" handleCloseProp={handleClose}>
+        <PopUp title="Delete Plan" subtitle="This action cannot be undone" handleCloseProp={handleClose}>
             <section className="flex flex-col gap-4">
-                <Text>Are you sure you want to delete this subscription plan?</Text>
+                <Text>
+                    Are you sure you want to delete the <span className="font-bold">{plan.packageName}</span> plan?
+                </Text>
+
+                <Form id={formId} method="post" />
                 <div className="flex gap-2">
                     <Button onClick={handleClose} className="flex-1" variant="secondary" size="normal">
                         Cancel
                     </Button>
-                    <Button className="flex-1" size="normal">
+                    <Button type="submit" className="flex-1" size="normal" form={formId}>
                         Delete
                     </Button>
                 </div>

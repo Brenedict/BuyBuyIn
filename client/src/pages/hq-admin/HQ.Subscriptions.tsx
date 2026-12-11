@@ -7,7 +7,7 @@ import { Card } from "../../components/Card";
 import { Text } from "../../components/Text";
 import { Button } from "../../components/Button";
 import Table from "../../components/Table";
-import SearchInput from "../../components/inputs/SearchInput";
+import { TableFilterBar } from "../../components/TableFilterBar";
 import { PageHeader } from "../../components/PageHeader";
 
 // Material UI Icons
@@ -45,7 +45,7 @@ interface StatCardProps {
 
 export default function HQ_SubscriptionDetails() {
     return (
-        <Card isGlass={true} dropShadow={true} className="w-full">
+        <Card className="w-full">
             <Card.Body className="ui-stagger flex flex-col gap-6 py-6 px-10">
                 <PageHeader
                     headerText="Subscription Details"
@@ -53,7 +53,7 @@ export default function HQ_SubscriptionDetails() {
                 />
                 <CurrentPlanSection />
 
-                <div className="flex items-start gap-6">
+                <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
                     <BranchSubscriptionSection />
                     <BranchStatsSection />
                 </div>
@@ -131,7 +131,7 @@ function BranchSubscriptionSection() {
     );
 
     return (
-        <Card isGlass={false} dropShadow={false} className="w-[70%]">
+        <Card isGlass={false} className="min-w-0 flex-1">
             <Card.Header
                 toggleRightButton
                 rightButton={
@@ -149,21 +149,17 @@ function BranchSubscriptionSection() {
                 bordered
             >
                 <Text weight="bold" size="big" variant="crimson">
-                    Branch Subscription
+                    Branch Subscriptions
                 </Text>
             </Card.Header>
 
-            <Card.Body className="flex gap-4">
+            <Card.Body className="flex gap-4 px-6 py-5">
                 <Form onChange={handleChange} className="grow">
-                    <SearchInput
-                        disabled={false}
-                        hidden={false}
-                        id="hq_brName_search"
-                        label=""
-                        name="search"
-                        defaultValue={values.search}
-                        onChange={() => {}}
-                        placeholder="Search Branch Name"
+                    <TableFilterBar
+                        isComplex={false}
+                        searchName="search"
+                        searchDefaultValue={values.search}
+                        searchPlaceholder="Search branch name"
                     />
                 </Form>
 
@@ -201,9 +197,9 @@ function BranchSubscriptionSection() {
 
                 {filteredBranches.map((branch: BranchSubscription) => (
                     <Table.Row key={branch.id}>
-                        <Table.Data text={branch.branchName} className="w-[25%]"></Table.Data>
+                        <Table.Data text={branch.branchName} className="w-[25%]" />
 
-                        <Table.Data text={branch.branchAddress} className="w-[50%]"></Table.Data>
+                        <Table.Data text={branch.branchAddress} className="w-[50%]" />
 
                         <Table.Data className="w-[25%]">
                             <div className="flex justify-center">
@@ -213,6 +209,7 @@ function BranchSubscriptionSection() {
                     </Table.Row>
                 ))}
             </Table>
+
         </Card>
     );
 }
@@ -241,19 +238,17 @@ function BranchStatsSection() {
     const inactiveBranches = totalBranches - activeBranches;
 
     return (
-        <div className="flex w-[30%] flex-col gap-4">
+        <div className="flex w-full flex-col gap-4 xl:w-[22rem] xl:shrink-0">
             <StatCard
                 icon={StorefrontIcon}
                 badgeIcon={CheckCircleIcon}
                 badgeVariant="active"
                 count={activeBranches}
                 label="Active Branches"
-                //caption="+3 this month"
             />
 
             <StatCard
                 icon={StorefrontIcon}
-                //badgeIcon={CancelIcon}
                 badgeVariant="inactive"
                 count={inactiveBranches}
                 label="Inactive Branches"

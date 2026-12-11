@@ -20,6 +20,10 @@ export default {
         });
     },
 
+    async countByBusiness(businessId: number): Promise<number> {
+        return prisma.branch.count({ where: { businessId } });
+    },
+
     async createBranch(branch: BranchEntityRegistrationSchemaType & { businessId: number }) {
         return prisma.branch.create({
             data: branch,

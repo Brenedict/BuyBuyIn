@@ -65,6 +65,49 @@ async function seedResetTokenUser(expiresAt = new Date(Date.now() + 60 * 60 * 10
     });
 }
 
+// Seeds an active subscription (plan + BusinessSubscription row) for a business.
+async function seedActiveSubscription(
+    businessId: number,
+    packageType: "BASIC" | "PRO" | "ENTERPRISE",
+    additionalBranches = 0
+) {
+    const baseCost = packageType === "BASIC" ? 1999 : packageType === "PRO" ? 4999 : 8999;
+    const accountLimit = packageType === "BASIC" ? 10 : packageType === "PRO" ? 50 : 100;
+
+    const plan = await prisma.subscription.findFirst({ where: { packageType } });
+    const subscriptionId = plan
+        ? plan.id
+        : (
+              await prisma.subscription.create({
+                  data: {
+                      packageType,
+                      packageName: packageType,
+                      numberBranches: packageType === "BASIC" ? 1 : packageType === "PRO" ? 5 : 10,
+                      baseCost,
+                      additionalBranchCost: 999,
+                      duration: 1,
+                      hqAdminAccountLimit: accountLimit,
+                      branchManagerAccountLimit: accountLimit,
+                      cashierAccountLimit: accountLimit,
+                      isBase: true,
+                  },
+              })
+          ).id;
+
+    return prisma.businessSubscription.create({
+        data: {
+            dateApplied: new Date(),
+            additionalBranches,
+            totalCost: baseCost,
+            hqAdminLimit: accountLimit,
+            branchManagerLimit: accountLimit,
+            cashierLimit: accountLimit,
+            subscriptionId,
+            businessId,
+        },
+    });
+}
+
 describe("Registration routes", () => {
     app.use("/registration", registrationRouter);
 
@@ -93,6 +136,10 @@ describe("Registration routes", () => {
         branch = await prisma.branch.create({
             data: { ...mockBranchPayload, businessId: business.id },
         });
+
+        // Give the business an active subscription with generous capacity so the
+        // default branch/account creation tests pass. Limit enforcement is tested separately.
+        await seedActiveSubscription(business.id, "ENTERPRISE", 0);
 
         roles[RoleType.BRANCHMANAGER] = await prisma.user.update({
             where: { id: roles[RoleType.BRANCHMANAGER].id },
@@ -1014,6 +1061,109 @@ describe("Registration routes", () => {
 
             // The offer itself survives.
             expect(await prisma.branchWideOffer.findUnique({ where: { id: offer.id } })).not.toBeNull();
+        });
+    });
+
+    describe("subscription enforcement on creation", () => {
+        it("rejects branch creation when the business has no active subscription", async () => {
+            const noSubBiz = await prisma.business.create({ data: { name: "No Sub Biz", location: "Manila" } });
+            await prisma.user.update({
+                where: { id: roles[RoleType.HQADMIN].id },
+                data: { businessId: noSubBiz.id },
+            });
+            setCurrentAuthUser(await prisma.user.findUniqueOrThrow({ where: { id: roles[RoleType.HQADMIN].id } }));
+
+            const res = await request(app)
+                .post("/registration/branch-entity")
+                .send({ location: "Overflow Branch", accountLimit: 3 })
+                .expect(400);
+
+            expect(res.body).toEqual({ error: "Business has no active subscription" });
+        });
+
+        it("rejects branch creation beyond the subscription's branch cap", async () => {
+            const limitedBiz = await prisma.business.create({ data: { name: "Limited Biz", location: "Manila" } });
+            await seedActiveSubscription(limitedBiz.id, "BASIC", 0);
+            // BASIC allows 1 branch; seed that one so the cap is already reached.
+            await prisma.branch.create({ data: { location: "Only Branch", accountLimit: 5, businessId: limitedBiz.id } });
+
+            await prisma.user.update({
+                where: { id: roles[RoleType.HQADMIN].id },
+                data: { businessId: limitedBiz.id },
+            });
+            setCurrentAuthUser(await prisma.user.findUniqueOrThrow({ where: { id: roles[RoleType.HQADMIN].id } }));
+
+            const res = await request(app)
+                .post("/registration/branch-entity")
+                .send({ location: "Second Branch", accountLimit: 3 })
+                .expect(400);
+
+            expect(res.body).toEqual({ error: expect.stringContaining("Branch limit reached") });
+        });
+
+        it("rejects subscriber creation beyond the HQ ADMIN account cap", async () => {
+            const limitedBiz = await prisma.business.create({ data: { name: "Account Limited", location: "Manila" } });
+            await seedActiveSubscription(limitedBiz.id, "BASIC", 0);
+
+            // Fill all 10 BASIC HQ ADMIN slots.
+            await prisma.user.createMany({
+                data: Array.from({ length: 10 }, (_, i) => ({
+                    email: `filler${i}@gmail.com`,
+                    password: passwordHash,
+                    firstName: "Filler",
+                    lastName: "User",
+                    role: RoleType.HQADMIN,
+                    businessId: limitedBiz.id,
+                })),
+            });
+
+            setCurrentAuthUser(roles[RoleType.SUPERADMIN]);
+
+            const res = await request(app)
+                .post("/registration/subscriber-account")
+                .send({ email: "overflow.subscriber@gmail.com", firstName: "Over", lastName: "Flow", businessId: limitedBiz.id })
+                .expect(400);
+
+            expect(res.body).toEqual({ error: expect.stringContaining("account limit reached") });
+        });
+
+        it("rejects manager creation beyond the BRANCH MANAGER account cap", async () => {
+            const limitedBiz = await prisma.business.create({ data: { name: "Manager Limited", location: "Manila" } });
+            await seedActiveSubscription(limitedBiz.id, "BASIC", 0);
+
+            const limitedBranch = await prisma.branch.create({
+                data: { location: "Limited Branch", accountLimit: 5, businessId: limitedBiz.id },
+            });
+
+            await prisma.user.createMany({
+                data: Array.from({ length: 10 }, (_, i) => ({
+                    email: `manager${i}@gmail.com`,
+                    password: passwordHash,
+                    firstName: "Mgr",
+                    lastName: "User",
+                    role: RoleType.BRANCHMANAGER,
+                    businessId: limitedBiz.id,
+                })),
+            });
+
+            await prisma.user.update({
+                where: { id: roles[RoleType.HQADMIN].id },
+                data: { businessId: limitedBiz.id },
+            });
+            setCurrentAuthUser(await prisma.user.findUniqueOrThrow({ where: { id: roles[RoleType.HQADMIN].id } }));
+
+            const res = await request(app)
+                .post("/registration/manager-account")
+                .send({
+                    email: "overflow.manager@gmail.com",
+                    firstName: "Over",
+                    lastName: "Manager",
+                    businessId: limitedBiz.id,
+                    branchId: limitedBranch.id,
+                })
+                .expect(400);
+
+            expect(res.body).toEqual({ error: expect.stringContaining("account limit reached") });
         });
     });
 });

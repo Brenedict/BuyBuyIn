@@ -33,7 +33,7 @@ export function ResumeTransactionsPopup() {
     };
 
     return (
-        <PopUp title="List of Suspended Transactions" size="lg">
+        <PopUp title="List of Suspended Transactions" size="lg" disableBackdropBlur>
             <div data-no-drag className="flex flex-col gap-4">
                 <Table pageKey="resume_page" pagination={{ maxItems: 6 }}>
                     <Table.Row>
@@ -144,7 +144,7 @@ export function ReprintTransactionsPopup() {
     };
 
     return (
-        <PopUp title="List of Transactions" size="lg">
+        <PopUp title="List of Transactions" size="lg" disableBackdropBlur>
             <div data-no-drag className="flex flex-col gap-4">
                 <Table pageKey="reprint_page" pagination={{ maxItems: 6 }}>
                     <Table.Row>
@@ -502,7 +502,7 @@ export function SearchItemPopup() {
     };
 
     return (
-        <PopUp title="Search Item" size="lg">
+        <PopUp title="Search Item" size="lg" disableBackdropBlur>
             <div className="flex flex-col gap-4">
                 <form onSubmit={handleSubmit} className="flex items-start gap-2">
                     <SearchInput
@@ -617,7 +617,7 @@ export function CheckPricePopup() {
     const matchedBundles = bundleOffers.filter((offer) => offerMatchesSearch(offer, submittedQuery));
 
     return (
-        <PopUp title="Check Price" size="lg">
+        <PopUp title="Check Price" size="lg" disableBackdropBlur>
             <div className="flex flex-col gap-4">
                 <div className="flex items-center justify-between gap-4 rounded-2xl bg-crimson px-5 py-4">
                     <div className="flex flex-col gap-1">
@@ -768,7 +768,7 @@ export function VoidCurrentSalePopup() {
     };
 
     return (
-        <PopUp title={isVoided ? "Item(s) Voided" : "Void Items"} size="sm">
+        <PopUp title={isVoided ? "Item(s) Voided" : "Void Items"} size="sm" disableBackdropBlur>
             <div className="flex flex-col gap-4">
                 <Text variant="brown">
                     {isVoided

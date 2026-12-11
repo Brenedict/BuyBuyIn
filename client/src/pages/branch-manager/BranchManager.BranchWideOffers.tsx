@@ -193,7 +193,7 @@ export function BranchManager_BranchWideOffers() {
 
     return (
         <Card className="w-full">
-            <Card.Body className="flex flex-col gap-8 py-6 px-10">
+            <Card.Body className="ui-stagger flex flex-col gap-8 py-6 px-10">
                 {/* --- HEADER SECTION --- */}
                 <div className="flex flex-row flex-wrap items-start justify-between gap-6">
                     <div className="space-y-1">

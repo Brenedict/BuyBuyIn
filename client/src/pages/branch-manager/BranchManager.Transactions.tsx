@@ -56,6 +56,14 @@ const PAYMENT_METHOD_LABELS: Record<PaymentMethodType, string> = {
     CARD: "Card Payment",
 };
 
+function CategoryPill({ label }: { label: string }) {
+    return (
+        <div className="w-fit rounded-full px-4 py-1 text-small-description font-bold border border-slate-light text-slate-dark">
+            {label}
+        </div>
+    );
+}
+
 const formatTransactionDate = (date: string) => {
     const parsed = new Date(date);
 
@@ -101,7 +109,7 @@ function StatCard({
             <Card.Body className="flex items-center justify-between py-4">
                 <div className="flex w-full flex-col gap-2">
                     <div className="flex w-full items-center justify-between gap-3">
-                        <Text size="description" variant="slate-medium" weight="bold" className="uppercase">
+                        <Text size="description" variant="crimson" weight="bold" className="uppercase">
                             {title}
                         </Text>
                         <Icon
@@ -210,7 +218,7 @@ function ControlsSection({
 }: ControlsProps) {
     return (
         <Card isGlass={false} className="overflow-visible! z-20 relative">
-            <Card.Body className="flex flex-wrap items-center justify-between gap-6 overflow-visible!">
+            <Card.Body className="flex flex-wrap items-center justify-between gap-6 overflow-visible! bg-cream/60">
                 <div className="flex-1 min-w-[300px]">
                     <SearchInput
                         placeholder="Search transaction, cashier ID"
@@ -329,7 +337,11 @@ function TransactionListSection({ transactions, onView }: TransactionListProps) 
                             <Table.Data text={txn.quantity.toString()} />
                             <Table.Data text={NumberFormat(txn.price, "₱")} />
                             <Table.Data text={txn.date} />
-                            <Table.Data text={txn.paymentMethod} />
+                            <Table.Data>
+                                <div className="flex justify-center">
+                                    <CategoryPill label={txn.paymentMethod} />
+                                </div>
+                            </Table.Data>
                             <Table.Data>
                                 <div className="flex justify-center gap-2">
                                     <Button
@@ -409,7 +421,7 @@ export default function BranchManager_Transactions() {
 
     return (
         <Card className="w-full">
-            <Card.Body className="flex flex-col gap-6 py-6 px-10">
+            <Card.Body className="ui-stagger flex flex-col gap-6 py-6 px-10">
                 <PageHeader
                     headerText="Transactions"
                     descriptionText="Monitor and review all recent branch transactions."

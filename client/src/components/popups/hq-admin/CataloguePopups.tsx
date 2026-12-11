@@ -7,6 +7,7 @@ import { Button } from "../../Button";
 import { Text } from "../../Text";
 import GeneralInput from "../../inputs/GeneralInput";
 import SelectInput from "../../inputs/SelectInput";
+import { PopupSection } from "../../partials/PopUpPartials";
 
 // Hooks
 import useNavigatePage from "../../../hooks/useNavigatePage";
@@ -22,6 +23,9 @@ import { ROUTES } from "../../../routes/Routes";
 
 // Material UI Icons
 import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
+import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
+import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
+import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
 
 export function ProductFormPopup({ mode }: { mode: "add" | "edit" }) {
     const navigate = useNavigatePage();
@@ -61,56 +65,71 @@ export function ProductFormPopup({ mode }: { mode: "add" | "edit" }) {
             handleCloseProp={handleClose}
         >
             <Form id={formId} method="post" className="flex flex-col gap-4">
-                <GeneralInput
-                    name="productName"
-                    type="text"
-                    label="Product Name"
-                    labelVariant="small"
-                    defaultValue={product?.productName}
-                    required
-                />
-
-                <div className="grid grid-cols-2 gap-3">
+                <PopupSection
+                    title="Product Details"
+                    icon={<Inventory2OutlinedIcon aria-hidden className="text-crimson" fontSize="small" />}
+                >
                     <GeneralInput
-                        name="basePrice"
-                        type="number"
-                        min={0}
-                        step="0.01"
-                        label="Base Price"
+                        name="productName"
+                        type="text"
+                        label="Product Name"
                         labelVariant="small"
-                        defaultValue={product?.basePrice}
+                        defaultValue={product?.productName}
                         required
                     />
-                    <GeneralInput
-                        name="shelfPrice"
-                        type="number"
-                        min={0}
-                        step="0.01"
-                        label="Shelf Price"
-                        labelVariant="small"
-                        defaultValue={product?.shelfPrice}
-                        required
-                    />
-                </div>
+                </PopupSection>
 
-                <div className="grid grid-cols-2 gap-3">
-                    <SelectInput
-                        id="supplierId"
-                        name="supplierId"
-                        label="Supplier"
-                        labelVariant="small"
-                        options={supplierOptions}
-                        defaultValue={defaultSupplier}
-                    />
-                    <SelectInput
-                        id="categoryId"
-                        name="categoryId"
-                        label="Category"
-                        labelVariant="small"
-                        options={categoryOptions}
-                        defaultValue={defaultCategory}
-                    />
-                </div>
+                <PopupSection
+                    title="Pricing"
+                    icon={<PaymentsOutlinedIcon aria-hidden className="text-crimson" fontSize="small" />}
+                >
+                    <div className="grid grid-cols-2 gap-3">
+                        <GeneralInput
+                            name="basePrice"
+                            type="number"
+                            min={0}
+                            step="0.01"
+                            label="Base Price"
+                            labelVariant="small"
+                            defaultValue={product?.basePrice}
+                            required
+                        />
+                        <GeneralInput
+                            name="shelfPrice"
+                            type="number"
+                            min={0}
+                            step="0.01"
+                            label="Shelf Price"
+                            labelVariant="small"
+                            defaultValue={product?.shelfPrice}
+                            required
+                        />
+                    </div>
+                </PopupSection>
+
+                <PopupSection
+                    title="Supplier & Category"
+                    icon={<LocalShippingOutlinedIcon aria-hidden className="text-crimson" fontSize="small" />}
+                >
+                    <div className="grid grid-cols-2 gap-3">
+                        <SelectInput
+                            id="supplierId"
+                            name="supplierId"
+                            label="Supplier"
+                            labelVariant="small"
+                            options={supplierOptions}
+                            defaultValue={defaultSupplier}
+                        />
+                        <SelectInput
+                            id="categoryId"
+                            name="categoryId"
+                            label="Category"
+                            labelVariant="small"
+                            options={categoryOptions}
+                            defaultValue={defaultCategory}
+                        />
+                    </div>
+                </PopupSection>
             </Form>
 
             <div className="flex w-full gap-2 pt-12">

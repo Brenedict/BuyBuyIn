@@ -1,6 +1,6 @@
 export const TABLE_XREAD = [
     {
-        date: "July 07, 2026",
+        date: "December 07, 2026",
         time: "10:00 am",
         receiptNo: "7a2b9c8de12f-4a3b-8c5d-9e6f1a2b3c4d",
         refNo: "f8e7d6c-5b4a-3f2e-1d0c-9f8e7d6c5b4a",
@@ -8,7 +8,7 @@ export const TABLE_XREAD = [
         amount: 50.0,
     },
     {
-        date: "July 07, 2026",
+        date: "December 07, 2026",
         time: "10:15 am",
         receiptNo: "8b3c0d9ef23a-5b4c-9d6e-0f7a2b3c4d5e",
         refNo: "a9f8e7d6c5b4-3f2e-1d0c-9f8e7d6c5b4a",
@@ -16,7 +16,7 @@ export const TABLE_XREAD = [
         amount: 125.5,
     },
     {
-        date: "July 07, 2026",
+        date: "December 07, 2026",
         time: "10:32 am",
         receiptNo: "9c4d1e0fa34b-6c5d-0e7f-1a8b3c4d5e6f",
         refNo: "b0a9f8e7d6c5-4b3a-2e1d-0c9f8e7d6c5b",
@@ -24,7 +24,7 @@ export const TABLE_XREAD = [
         amount: 89.75,
     },
     {
-        date: "July 07, 2026",
+        date: "December 07, 2026",
         time: "11:05 am",
         receiptNo: "0d5e2f1ab45c-7d6e-1f8a-2b9c4d5e6f7a",
         refNo: "c1b0a9f8e7d6-5c4b-3a2e-1d0c9f8e7d6c",
@@ -32,7 +32,7 @@ export const TABLE_XREAD = [
         amount: 250.0,
     },
     {
-        date: "July 07, 2026",
+        date: "December 07, 2026",
         time: "11:47 am",
         receiptNo: "1e6f3a2bc56d-8e7f-2a9b-3c0d5e6f7a8b",
         refNo: "d2c1b0a9f8e7-6d5c-4b3a-2e1d0c9f8e7d",
@@ -40,7 +40,7 @@ export const TABLE_XREAD = [
         amount: 175.25,
     },
     {
-        date: "July 07, 2026",
+        date: "December 07, 2026",
         time: "12:20 pm",
         receiptNo: "2f7a4b3cd67e-9f8a-3b0c-4d1e6f7a8b9c",
         refNo: "e3d2c1b0a9f8-7e6d-5c4b-3a2e1d0c9f8e",
@@ -48,7 +48,7 @@ export const TABLE_XREAD = [
         amount: 320.0,
     },
     {
-        date: "July 07, 2026",
+        date: "December 07, 2026",
         time: "1:02 pm",
         receiptNo: "3a8b5c4de78f-0a9b-4c1d-5e2f7a8b9c0d",
         refNo: "f4e3d2c1b0a9-8f7e-6d5c-4b3a2e1d0c9f",
@@ -56,7 +56,7 @@ export const TABLE_XREAD = [
         amount: 75.5,
     },
     {
-        date: "July 07, 2026",
+        date: "December 07, 2026",
         time: "1:38 pm",
         receiptNo: "4b9c6d5ef89a-1b0c-5d2e-6f3a8b9c0d1e",
         refNo: "a5f4e3d2c1b0-9a8f-7e6d-5c4b3a2e1d0c",
@@ -64,7 +64,7 @@ export const TABLE_XREAD = [
         amount: 450.75,
     },
     {
-        date: "July 07, 2026",
+        date: "December 07, 2026",
         time: "2:15 pm",
         receiptNo: "5c0d7e6fa90b-2c1d-6e3f-7a4b9c0d1e2f",
         refNo: "b6a5f4e3d2c1-0b9a-8f7e-6d5c4b3a2e1d",
@@ -72,7 +72,7 @@ export const TABLE_XREAD = [
         amount: 199.99,
     },
     {
-        date: "July 07, 2026",
+        date: "December 07, 2026",
         time: "2:51 pm",
         receiptNo: "6d1e8f7ab01c-3d2e-7f4a-8b5c0d1e2f3a",
         refNo: "c7b6a5f4e3d2-1c0b-9a8f-7e6d5c4b3a2e",
@@ -80,7 +80,7 @@ export const TABLE_XREAD = [
         amount: 600.0,
     },
     {
-        date: "July 07, 2026",
+        date: "December 07, 2026",
         time: "3:26 pm",
         receiptNo: "7e2f9a8bc12d-4e3f-8a5b-9c6d1e2f3a4b",
         refNo: "d8c7b6a5f4e3-2d1c-0b9a-8f7e6d5c4b3a",
@@ -88,7 +88,7 @@ export const TABLE_XREAD = [
         amount: 375.0,
     },
     {
-        date: "July 07, 2026",
+        date: "December 07, 2026",
         time: "4:10 pm",
         receiptNo: "8f3a0b9cd23e-5f4a-9b6c-0d7e2f3a4b5c",
         refNo: "e9d8c7b6a5f4-3e2d-1c0b-9a8f7e6d5c4b",
@@ -96,7 +96,7 @@ export const TABLE_XREAD = [
         amount: 85.25,
     },
     {
-        date: "July 07, 2026",
+        date: "December 07, 2026",
         time: "4:45 pm",
         receiptNo: "9a4b1c0de34f-6a5b-0c7d-1e8f3a4b5c6d",
         refNo: "f0e9d8c7b6a5-4f3e-2d1c-0b9a8f7e6d5c",
@@ -104,7 +104,7 @@ export const TABLE_XREAD = [
         amount: 150.0,
     },
     {
-        date: "July 07, 2026",
+        date: "December 07, 2026",
         time: "5:18 pm",
         receiptNo: "0b5c2d1ef45a-7b6c-1d8e-2f9a4b5c6d7e",
         refNo: "a1f0e9d8c7b6-5a4f-3e2d-1c0b9a8f7e6d",
@@ -112,7 +112,7 @@ export const TABLE_XREAD = [
         amount: 275.5,
     },
     {
-        date: "July 07, 2026",
+        date: "December 07, 2026",
         time: "6:03 pm",
         receiptNo: "1c6d3e2fa56b-8c7d-2e9f-3a0b5c6d7e8f",
         refNo: "b2a1f0e9d8c7-6b5a-4f3e-2d1c0b9a8f7e",
@@ -120,7 +120,7 @@ export const TABLE_XREAD = [
         amount: 520.75,
     },
     {
-        date: "July 07, 2026",
+        date: "December 07, 2026",
         time: "6:42 pm",
         receiptNo: "2d7e4f3ab67c-9d8e-3f0a-4b1c6d7e8f9a",
         refNo: "c3b2a1f0e9d8-7c6b-5a4f-3e2d1c0b9a8f",
@@ -128,7 +128,7 @@ export const TABLE_XREAD = [
         amount: 95.0,
     },
     {
-        date: "July 07, 2026",
+        date: "December 07, 2026",
         time: "7:15 pm",
         receiptNo: "3e8f5a4bc78d-0e9f-4a1b-5c2d7e8f9a0b",
         refNo: "d4c3b2a1f0e9-8d7c-6b5a-4f3e2d1c0b9a",
@@ -136,7 +136,7 @@ export const TABLE_XREAD = [
         amount: 725.25,
     },
     {
-        date: "July 07, 2026",
+        date: "December 07, 2026",
         time: "8:04 pm",
         receiptNo: "4f9a6b5cd89e-1f0a-5b2c-6d3e8f9a0b1c",
         refNo: "e5d4c3b2a1f0-9e8d-7c6b-5a4f3e2d1c0b",
@@ -144,7 +144,7 @@ export const TABLE_XREAD = [
         amount: 210.0,
     },
     {
-        date: "July 07, 2026",
+        date: "December 07, 2026",
         time: "8:47 pm",
         receiptNo: "5a0b7c6de90f-2a1b-6c3d-7e4f9a0b1c2d",
         refNo: "f6e5d4c3b2a1-0f9e-8d7c-6b5a4f3e2d1c",
@@ -152,7 +152,7 @@ export const TABLE_XREAD = [
         amount: 340.5,
     },
     {
-        date: "July 07, 2026",
+        date: "December 07, 2026",
         time: "9:22 pm",
         receiptNo: "6b1c8d7efa01-3b2c-7d4e-8f5a0b1c2d3e",
         refNo: "a7f6e5d4c3b2-1a0f-9e8d-7c6b5a4f3e2d",

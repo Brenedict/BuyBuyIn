@@ -4,6 +4,7 @@ import { Text } from "../../Text";
 import { Button } from "../../Button";
 import GeneralInput from "../../inputs/GeneralInput";
 import SelectInput from "../../inputs/SelectInput";
+import { PopupSection } from "../../partials/PopUpPartials";
 
 // Hooks
 import useNavigatePage from "../../../hooks/useNavigatePage";
@@ -15,6 +16,8 @@ import { ROUTES } from "../../../routes/Routes";
 import type { RegistrationBranchEntry, DeleteContextData } from "@buybuyin/shared/schema/registration";
 import type { ManagerFormLoaderData } from "../../../api/registrationService";
 import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
+import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
+import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 
 /* BRANCH POPUPS */
 export function BranchFormPopup({ mode }: { mode: "add" | "edit" }) {
@@ -167,27 +170,46 @@ export function BranchManagerFormPopup({ mode }: { mode: "add" | "edit" }) {
         return (
             <PopUp title="Add Manager" handleCloseProp={handleClose}>
                 <Form method="post" className="flex flex-col gap-4">
-                    <GeneralInput id="email" name="email" type="email" label="Email" labelVariant="small" required />
-                    <div className="flex gap-3">
-                        <GeneralInput
-                            id="firstName"
-                            name="firstName"
-                            type="text"
-                            label="First Name"
-                            labelVariant="small"
-                            required
-                        />
-                        <GeneralInput
-                            id="lastName"
-                            name="lastName"
-                            type="text"
-                            label="Last Name"
-                            labelVariant="small"
-                            required
-                        />
-                    </div>
+                    <PopupSection
+                        title="Manager Details"
+                        icon={<PersonOutlinedIcon aria-hidden className="text-crimson" fontSize="small" />}
+                    >
+                        <div className="flex flex-col gap-4">
+                            <GeneralInput
+                                id="email"
+                                name="email"
+                                type="email"
+                                label="Email"
+                                labelVariant="small"
+                                required
+                            />
+                            <div className="flex gap-3">
+                                <GeneralInput
+                                    id="firstName"
+                                    name="firstName"
+                                    type="text"
+                                    label="First Name"
+                                    labelVariant="small"
+                                    required
+                                />
+                                <GeneralInput
+                                    id="lastName"
+                                    name="lastName"
+                                    type="text"
+                                    label="Last Name"
+                                    labelVariant="small"
+                                    required
+                                />
+                            </div>
+                        </div>
+                    </PopupSection>
 
-                    <BranchAssignmentSelect branches={branches} />
+                    <PopupSection
+                        title="Branch Assignment"
+                        icon={<StorefrontOutlinedIcon aria-hidden className="text-crimson" fontSize="small" />}
+                    >
+                        <BranchAssignmentSelect branches={branches} />
+                    </PopupSection>
 
                     <FormActionButtons mode="add" isReadOnly={false} handleClose={handleClose} />
                 </Form>
@@ -216,52 +238,64 @@ export function BranchManagerFormPopup({ mode }: { mode: "add" | "edit" }) {
     return (
         <PopUp title="Edit Manager" subtitle="Update the manager's details below" handleCloseProp={handleClose}>
             <Form method="post" className="flex flex-col gap-4">
-                <div className="flex gap-3">
-                    <GeneralInput
-                        id="firstName"
-                        name="firstName"
-                        type="text"
-                        label="First Name"
-                        labelVariant="small"
-                        defaultValue={manager.firstName}
-                        required
-                    />
-                    <GeneralInput
-                        id="lastName"
-                        name="lastName"
-                        type="text"
-                        label="Last Name"
-                        labelVariant="small"
-                        defaultValue={manager.lastName}
-                        required
-                    />
-                </div>
-
-                <GeneralInput
-                    id="email"
-                    name="email"
-                    type="email"
-                    label="Email"
-                    labelVariant="small"
-                    defaultValue={manager.email}
-                    required
-                />
-
-                <div
-                    className="flex flex-col gap-1 cursor-pointer [&_*]:cursor-pointer [&_*]:font-normal"
-                    onMouseDown={(e) => e.stopPropagation()}
-                    onPointerDown={(e) => e.stopPropagation()}
+                <PopupSection
+                    title="Manager Details"
+                    icon={<PersonOutlinedIcon aria-hidden className="text-crimson" fontSize="small" />}
                 >
-                    <SelectInput
-                        id="branch"
-                        name="branchId"
-                        label="Branch"
-                        labelVariant="small"
-                        options={branchOptions}
-                        defaultValue={defaultBranchId}
-                        className="rounded-2xl border border-black-400 overflow-hidden"
-                    />
-                </div>
+                    <div className="flex flex-col gap-4">
+                        <div className="flex gap-3">
+                            <GeneralInput
+                                id="firstName"
+                                name="firstName"
+                                type="text"
+                                label="First Name"
+                                labelVariant="small"
+                                defaultValue={manager.firstName}
+                                required
+                            />
+                            <GeneralInput
+                                id="lastName"
+                                name="lastName"
+                                type="text"
+                                label="Last Name"
+                                labelVariant="small"
+                                defaultValue={manager.lastName}
+                                required
+                            />
+                        </div>
+
+                        <GeneralInput
+                            id="email"
+                            name="email"
+                            type="email"
+                            label="Email"
+                            labelVariant="small"
+                            defaultValue={manager.email}
+                            required
+                        />
+                    </div>
+                </PopupSection>
+
+                <PopupSection
+                    title="Branch Assignment"
+                    icon={<StorefrontOutlinedIcon aria-hidden className="text-crimson" fontSize="small" />}
+                >
+                    <div
+                        className="flex flex-col gap-1 cursor-pointer [&_*]:cursor-pointer [&_*]:font-normal"
+                        onMouseDown={(e) => e.stopPropagation()}
+                        onPointerDown={(e) => e.stopPropagation()}
+                    >
+                        <SelectInput
+                            id="branch"
+                            name="branchId"
+                            label="Branch"
+                            labelVariant="small"
+                            options={branchOptions}
+                            defaultValue={defaultBranchId}
+                            className="rounded-2xl border border-black-400 overflow-hidden"
+                        />
+                    </div>
+                </PopupSection>
 
                 <FormActionButtons mode="edit" isReadOnly={false} handleClose={handleClose} />
             </Form>

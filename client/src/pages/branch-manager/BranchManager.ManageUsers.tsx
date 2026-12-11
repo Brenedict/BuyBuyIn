@@ -60,10 +60,10 @@ function StatCardsSection({ users }: { users: RegistrationUserEntry[] }) {
                         bg={{ variant: "off-white", type: "circle", padding: "small" }}
                     />
                     <div className="flex min-w-0 flex-col">
-                        <Text size="description" variant="slate-medium" weight="medium">
+                        <Text size="description" variant="crimson" weight="medium">
                             {title}
                         </Text>
-                        <Text size="large" variant="black" weight="bold">
+                        <Text size="large" variant="crimson" weight="bold">
                             {value}
                         </Text>
                     </div>
@@ -144,6 +144,17 @@ const canResendVerification = (user: RegistrationUserEntry) => {
     return new Date(user.resetTokenExpiresAt) < new Date();
 };
 
+function AccountStatusBadge({ status }: { status: string }) {
+    const statusClass =
+        status === AccountStatusType.ACTIVE
+            ? "border border-crimson text-crimson"
+            : "border border-slate-light text-slate-light";
+
+    return (
+        <div className={`w-fit rounded-full px-4 py-1 text-small-description font-bold ${statusClass}`}>{status}</div>
+    );
+}
+
 // Employee List
 function EmployeeListSection({
     users,
@@ -191,7 +202,11 @@ function EmployeeListSection({
                             <Table.Data text={`${user.firstName} ${user.lastName}`} />
                             <Table.Data text={user.email} />
                             <Table.Data text={user.branch?.location ?? "—"} />
-                            <Table.Data text={user.accountStatus} />
+                            <Table.Data>
+                                <div className="flex justify-center">
+                                    <AccountStatusBadge status={user.accountStatus} />
+                                </div>
+                            </Table.Data>
                             <Table.Data>
                                 <div className="flex items-center justify-center gap-2">
                                     <EditManageButtons
@@ -253,7 +268,7 @@ export default function BranchManager_ManageUsers() {
 
     return (
         <Card className="w-full">
-            <Card.Body className="flex flex-col gap-6 py-6 px-10">
+            <Card.Body className="ui-stagger flex flex-col gap-6 py-6 px-10">
                 <PageHeader
                     headerText="Manage Users"
                     descriptionText="Register users and manage roles and permissions."

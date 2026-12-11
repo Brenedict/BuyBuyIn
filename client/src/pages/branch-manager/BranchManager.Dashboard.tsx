@@ -48,6 +48,14 @@ export function NumberFormat(value: number, symbol?: string) {
     return `${symbol ?? ""} ${value.toLocaleString()}`;
 }
 
+function CategoryPill({ label }: { label: string }) {
+    return (
+        <div className="w-fit rounded-full px-4 py-1 text-small-description font-bold border border-slate-light text-slate-dark">
+            {label}
+        </div>
+    );
+}
+
 export function BranchManager_Dashboard() {
     const data = useLoaderData<BranchManagerDashboardResponse>();
     const [searchParams, setSearchParams] = useSearchParams();
@@ -76,13 +84,13 @@ export function BranchManager_Dashboard() {
 
     return (
         <Card className="w-full">
-            <Card.Body className="flex flex-col gap-8 py-6 px-10">
+            <Card.Body className="ui-stagger flex flex-col gap-8 py-6 px-10">
                 <div className="flex flex-wrap items-end justify-between gap-4">
-                    <div className="space-y-1">
+                    <div className="min-w-0 space-y-1">
                         <Text variant="crimson" size="large" weight="extraBold">
                             Dashboard
                         </Text>
-                        <Text size="big" variant="brown" weight="light" className="leading-snug">
+                        <Text size="big" variant="brown" weight="light" className="min-w-0 break-words leading-snug">
                             Track branch sales, performance, and recent activity.
                         </Text>
                     </div>
@@ -188,7 +196,11 @@ export function BranchManager_Dashboard() {
                                     <Table.Data text={NumberFormat(transaction.quantity)} />
                                     <Table.Data text={NumberFormat(transaction.totalPrice, "₱")} />
                                     <Table.Data text={formatShortDate(new Date(transaction.dateofTransaction))} />
-                                    <Table.Data text={transaction.paymentMethod} />
+                                    <Table.Data>
+                                        <div className="flex justify-center">
+                                            <CategoryPill label={transaction.paymentMethod} />
+                                        </div>
+                                    </Table.Data>
 
                                     <Table.Data>
                                         <ActionButtons
@@ -243,7 +255,11 @@ export function BranchManager_Dashboard() {
                                 <Table.Row key={employee.id}>
                                     <Table.Data text={formatUserId(employee.id)} />
                                     <Table.Data text={employee.name} />
-                                    <Table.Data text={employee.roleName} />
+                                    <Table.Data>
+                                        <div className="flex justify-center">
+                                            <CategoryPill label={employee.roleName} />
+                                        </div>
+                                    </Table.Data>
                                     <Table.Data text={NumberFormat(employee.totalSales, "₱")} />
                                 </Table.Row>
                             ))}

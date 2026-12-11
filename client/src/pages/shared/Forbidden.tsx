@@ -6,10 +6,12 @@ import { Card } from "../../components/Card";
 import { Text } from "../../components/Text";
 import { Button } from "../../components/Button";
 import { PageHeader } from "../../components/PageHeader";
+import Icon from "../../components/Icon";
 
 // Material UI Icons
 import HomeIcon from "@mui/icons-material/Home";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 
 // Routes
 import { ROLE_HOME } from "../../routes/Routes";
@@ -33,7 +35,15 @@ export function Forbidden() {
 
     return (
         <Card className="w-full">
-            <Card.Body className="flex flex-col gap-6 items-center text-center py-14 px-6">
+            <Card.Body className="ui-stagger flex flex-col gap-6 items-center text-center py-14 px-6">
+                <div className="ui-animate-fade-up">
+                    <Icon
+                        icon={LockOutlinedIcon}
+                        size="bigger"
+                        variant="crimson"
+                        bg={{ variant: "off-white", type: "circle", padding: "big" }}
+                    />
+                </div>
                 <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-crimson/10 text-crimson">
                     <Text size="bigger" weight="extraBold" variant="crimson">
                         403

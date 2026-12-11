@@ -6,6 +6,10 @@ import GeneralInput from "../../inputs/GeneralInput";
 import SelectInput from "../../inputs/SelectInput";
 import ChoiceInput from "../../inputs/ChoiceInput";
 
+// Icons
+import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
+import SubscriptionsOutlinedIcon from "@mui/icons-material/SubscriptionsOutlined";
+
 // Hooks
 import useNavigatePage from "../../../hooks/useNavigatePage";
 
@@ -63,61 +67,83 @@ export function SubscriptionFormPopup({ mode }: { mode: "add" | "edit" }) {
             handleCloseProp={handleClose}
         >
             <Form method="post" className="flex flex-col gap-4">
-                {isEdit ? (
-                    <div className="flex flex-col gap-1 rounded-2xl bg-off-white p-3">
-                        <Text size="description" weight="medium" variant="brown">
-                            Current Plan
+                <div className="flex flex-col gap-3">
+                    <div className="flex items-center gap-2">
+                        <StorefrontOutlinedIcon aria-hidden className="text-crimson" fontSize="small" />
+                        <Text size="small" weight="bold" variant="crimson">
+                            Business Details
                         </Text>
-                        <Text size="normal" weight="bold" variant="crimson">
-                            {subscription?.packageName} — {subscription?.packageType}
-                        </Text>
+                        <span aria-hidden className="h-px flex-1 bg-crimson/20" />
                     </div>
-                ) : (
-                    <div
-                        className="flex flex-col gap-1 cursor-pointer [&_*]:cursor-pointer [&_*]:font-normal"
-                        onMouseDown={(e) => e.stopPropagation()}
-                        onPointerDown={(e) => e.stopPropagation()}
-                    >
-                        <SelectInput
-                            id="business"
-                            name="businessId"
-                            label="Business"
+
+                    {isEdit ? (
+                        <div className="flex flex-col gap-1 rounded-2xl bg-off-white p-3">
+                            <Text size="description" weight="medium" variant="brown">
+                                Current Plan
+                            </Text>
+                            <Text size="normal" weight="bold" variant="crimson">
+                                {subscription?.packageName}
+                            </Text>
+                        </div>
+                    ) : (
+                        <div
+                            className="flex flex-col gap-1 cursor-pointer [&_*]:cursor-pointer [&_*]:font-normal"
+                            onMouseDown={(e) => e.stopPropagation()}
+                            onPointerDown={(e) => e.stopPropagation()}
+                        >
+                            <SelectInput
+                                id="business"
+                                name="businessId"
+                                label="Business"
+                                labelVariant="small"
+                                options={businessOptions}
+                                defaultValue={defaultBusinessId}
+                                className="rounded-2xl border border-black-400 overflow-hidden"
+                            />
+                        </div>
+                    )}
+                </div>
+
+                <div className="flex flex-col gap-3">
+                    <div className="flex items-center gap-2">
+                        <SubscriptionsOutlinedIcon aria-hidden className="text-crimson" fontSize="small" />
+                        <Text size="small" weight="bold" variant="crimson">
+                            Subscription Details
+                        </Text>
+                        <span aria-hidden className="h-px flex-1 bg-crimson/20" />
+                    </div>
+
+                    <div className="flex flex-col gap-4">
+                        {!isEdit && (
+                            <div
+                                className="flex flex-col gap-1 cursor-pointer [&_*]:cursor-pointer [&_*]:font-normal"
+                                onMouseDown={(e) => e.stopPropagation()}
+                                onPointerDown={(e) => e.stopPropagation()}
+                            >
+                                <SelectInput
+                                    id="package"
+                                    name="subscriptionId"
+                                    label="Subscription Plan"
+                                    labelVariant="small"
+                                    options={planOptions}
+                                    defaultValue={defaultPlan}
+                                    className="rounded-2xl border border-black-400 overflow-hidden"
+                                />
+                            </div>
+                        )}
+
+                        <GeneralInput
+                            name="additionalBranches"
+                            type="number"
+                            label="Additional Branches"
                             labelVariant="small"
-                            options={businessOptions}
-                            defaultValue={defaultBusinessId}
-                            className="rounded-2xl border border-black-400 overflow-hidden"
+                            placeholder="0"
+                            min={0}
+                            defaultValue={isEdit ? currentAdditionalBranches : "0"}
+                            required
                         />
                     </div>
-                )}
-
-                {!isEdit && (
-                    <div
-                        className="flex flex-col gap-1 cursor-pointer [&_*]:cursor-pointer [&_*]:font-normal"
-                        onMouseDown={(e) => e.stopPropagation()}
-                        onPointerDown={(e) => e.stopPropagation()}
-                    >
-                        <SelectInput
-                            id="package"
-                            name="subscriptionId"
-                            label="Subscription Plan"
-                            labelVariant="small"
-                            options={planOptions}
-                            defaultValue={defaultPlan}
-                            className="rounded-2xl border border-black-400 overflow-hidden"
-                        />
-                    </div>
-                )}
-
-                <GeneralInput
-                    name="additionalBranches"
-                    type="number"
-                    label="Additional Branches"
-                    labelVariant="small"
-                    placeholder="0"
-                    min={0}
-                    defaultValue={isEdit ? currentAdditionalBranches : "0"}
-                    required
-                />
+                </div>
 
                 <div className="flex gap-2 pt-2">
                     <Button type="button" variant="secondary" size="normal" className="flex-1" onClick={handleClose}>
@@ -223,3 +249,4 @@ export function ManageSubscriptionPopup() {
         </PopUp>
     );
 }
+

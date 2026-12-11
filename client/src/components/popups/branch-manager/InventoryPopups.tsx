@@ -8,6 +8,7 @@ import { Button } from "../../Button";
 import { Text } from "../../Text";
 import GeneralInput from "../../inputs/GeneralInput";
 import SelectInput from "../../inputs/SelectInput";
+import { PopupSection } from "../../partials/PopUpPartials";
 
 // Hooks
 import useNavigatePage from "../../../hooks/useNavigatePage";
@@ -20,6 +21,8 @@ import { ROUTES } from "../../../routes/Routes";
 
 // Material UI Icons
 import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
+import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
+import TuneOutlinedIcon from "@mui/icons-material/TuneOutlined";
 
 export function InventoryItemRestockPopup() {
     const navigate = useNavigatePage();
@@ -214,39 +217,53 @@ export function InventoryItemAddPopup() {
             handleCloseProp={handleClose}
         >
             <Form id={formId} method="post" className="flex flex-col gap-4">
-                <Text>Only products from the business catalogue can be added to your inventory.</Text>
+                <PopupSection
+                    title="Product Details"
+                    icon={<Inventory2OutlinedIcon aria-hidden className="text-crimson" fontSize="small" />}
+                >
+                    <div className="flex flex-col gap-4">
+                        <Text>Only products from the business catalogue can be added to your inventory.</Text>
 
-                <SelectInput
-                    id="product"
-                    name="productId"
-                    label="Product"
-                    options={productOptions}
-                    defaultValue={defaultProductId}
-                />
+                        <SelectInput
+                            id="product"
+                            name="productId"
+                            label="Product"
+                            options={productOptions}
+                            defaultValue={defaultProductId}
+                        />
+                    </div>
+                </PopupSection>
 
-                <div className="grid grid-cols-2 gap-3">
-                    <GeneralInput
-                        name="quantity"
-                        type="number"
-                        min={1}
-                        label="Quantity to Add"
-                        labelVariant="small"
-                        required
-                    />
+                <PopupSection
+                    title="Stock Levels"
+                    icon={<TuneOutlinedIcon aria-hidden className="text-crimson" fontSize="small" />}
+                >
+                    <div className="flex flex-col gap-4">
+                        <div className="grid grid-cols-2 gap-3">
+                            <GeneralInput
+                                name="quantity"
+                                type="number"
+                                min={1}
+                                label="Quantity to Add"
+                                labelVariant="small"
+                                required
+                            />
 
-                    <GeneralInput
-                        name="reorderThreshold"
-                        type="number"
-                        min={0}
-                        label="Reorder Threshold"
-                        labelVariant="small"
-                        required
-                    />
-                </div>
+                            <GeneralInput
+                                name="reorderThreshold"
+                                type="number"
+                                min={0}
+                                label="Reorder Threshold"
+                                labelVariant="small"
+                                required
+                            />
+                        </div>
 
-                <Text size="description" variant="brown">
-                    A restocking alert will appear when stock drops to this number.
-                </Text>
+                        <Text size="description" variant="brown">
+                            A restocking alert will appear when stock drops to this number.
+                        </Text>
+                    </div>
+                </PopupSection>
                 <div className="flex w-full gap-2 pt-4">
                     <Button type="button" variant="secondary" size="normal" className="flex-1" onClick={handleClose}>
                         Cancel

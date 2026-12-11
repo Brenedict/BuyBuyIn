@@ -26,6 +26,15 @@ const subscriptionStatus = (entry: BusinessSubscriptionListEntry): string => {
     return entry.isActive ? "Active" : "Expired";
 };
 
+function SubscriptionStatusBadge({ status }: { status: string }) {
+    const statusClass =
+        status === "Active" ? "border border-crimson text-crimson" : "border border-slate-light text-slate-light";
+
+    return (
+        <div className={`w-fit rounded-full px-4 py-1 text-small-description font-bold ${statusClass}`}>{status}</div>
+    );
+}
+
 const formatExpiry = (entry: BusinessSubscriptionListEntry): string => {
     if (!entry.subscription) return "—";
 
@@ -50,8 +59,8 @@ export function SuperAdmin_Subscriptions() {
         navigate(ROUTES.SUPER_ADMIN.subscriptionsManage(String(id)), true);
 
     return (
-        <Card className="w-full">
-            <Card.Body className="flex flex-col gap-6 py-6 px-10">
+        <Card className="flex min-h-[calc(100dvh-8.75rem)] w-full flex-col">
+            <Card.Body className="ui-stagger flex min-h-0 flex-1 flex-col gap-6 px-10 py-6">
                 <div className="flex flex-wrap items-end justify-between gap-4">
                     <PageHeader headerText="Subscriptions" descriptionText="Manage business subscription assignments." />
                     <Button size="medium" variant="main" onClick={handleAdd} leftIcon={AddIcon}>
@@ -59,9 +68,10 @@ export function SuperAdmin_Subscriptions() {
                     </Button>
                 </div>
 
-                <Card isGlass={false}>
-                    <Card.Body removePadding bordered={false}>
+                <Card isGlass={false} className="flex min-h-0 flex-1 flex-col">
+                    <Card.Body removePadding bordered={false} className="flex min-h-0 flex-1 flex-col">
                         <Table
+                            className="min-h-0 flex-1"
                             bordered={false}
                             rounded={false}
                             pagination={{
@@ -89,7 +99,11 @@ export function SuperAdmin_Subscriptions() {
                                     <Table.Data size="normal" text={entry.business.location} />
                                     <Table.Data size="normal" text={entry.subscription?.packageName ?? "—"} />
                                     <Table.Data size="normal" text={formatExpiry(entry)} />
-                                    <Table.Data size="normal" text={subscriptionStatus(entry)} />
+                                    <Table.Data>
+                                        <div className="flex justify-center">
+                                            <SubscriptionStatusBadge status={subscriptionStatus(entry)} />
+                                        </div>
+                                    </Table.Data>
                                     <Table.Data>
                                         <EditManageButtons
                                             id={entry.business.id}

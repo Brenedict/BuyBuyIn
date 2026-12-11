@@ -4,6 +4,11 @@ import { Text } from "../../Text";
 import { Button } from "../../Button";
 import GeneralInput from "../../inputs/GeneralInput";
 import SelectInput from "../../inputs/SelectInput";
+import { PopupSection } from "../../partials/PopUpPartials";
+
+// Icons
+import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
+import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 
 // Hooks
 import useNavigatePage from "../../../hooks/useNavigatePage";
@@ -60,54 +65,66 @@ export function CashierAddEditPopup({ mode }: { mode: "add" | "edit" }) {
             handleCloseProp={handleClose}
         >
             <Form method="post" className="flex flex-col gap-4">
-                <GeneralInput
-                    name="email"
-                    type="email"
-                    label="Email"
-                    labelVariant="small"
-                    placeholder="sample@email.com"
-                    defaultValue={cashier?.email}
-                    required
-                />
-                <div className="flex gap-4">
-                    <GeneralInput
-                        name="firstName"
-                        type="text"
-                        label="First Name"
-                        labelVariant="small"
-                        placeholder="Pedro"
-                        defaultValue={cashier?.firstName}
-                        required
-                    />
-                    <GeneralInput
-                        name="lastName"
-                        type="text"
-                        label="Last Name"
-                        labelVariant="small"
-                        placeholder="Santos"
-                        defaultValue={cashier?.lastName}
-                        required
-                    />
-                </div>
-
-                {/* Stops PopUp drag handler from hijacking dropdown clicks & matches font */}
-                <div
-                    className="flex flex-col gap-1 cursor-pointer [&_*]:cursor-pointer [&_*]:font-normal"
-                    onMouseDown={(e) => e.stopPropagation()}
-                    onPointerDown={(e) => e.stopPropagation()}
+                <PopupSection
+                    title="Cashier Details"
+                    icon={<PersonOutlinedIcon aria-hidden className="text-crimson" fontSize="small" />}
                 >
-                    {!isEdit && <input type="hidden" name="businessId" value={businessId} />}
-                    <SelectInput
-                        id="branch"
-                        name="branchId"
-                        label="Branch"
-                        labelVariant="small"
-                        options={branchOptions}
-                        defaultValue={defaultBranchId}
-                        onChange={handleBranchChange}
-                        className="rounded-2xl border border-black-400 overflow-hidden"
-                    />
-                </div>
+                    <div className="flex flex-col gap-4">
+                        <GeneralInput
+                            name="email"
+                            type="email"
+                            label="Email"
+                            labelVariant="small"
+                            placeholder="sample@email.com"
+                            defaultValue={cashier?.email}
+                            required
+                        />
+                        <div className="flex gap-4">
+                            <GeneralInput
+                                name="firstName"
+                                type="text"
+                                label="First Name"
+                                labelVariant="small"
+                                placeholder="Pedro"
+                                defaultValue={cashier?.firstName}
+                                required
+                            />
+                            <GeneralInput
+                                name="lastName"
+                                type="text"
+                                label="Last Name"
+                                labelVariant="small"
+                                placeholder="Santos"
+                                defaultValue={cashier?.lastName}
+                                required
+                            />
+                        </div>
+                    </div>
+                </PopupSection>
+
+                <PopupSection
+                    title="Branch Assignment"
+                    icon={<StorefrontOutlinedIcon aria-hidden className="text-crimson" fontSize="small" />}
+                >
+                    {/* Stops PopUp drag handler from hijacking dropdown clicks & matches font */}
+                    <div
+                        className="flex flex-col gap-1 cursor-pointer [&_*]:cursor-pointer [&_*]:font-normal"
+                        onMouseDown={(e) => e.stopPropagation()}
+                        onPointerDown={(e) => e.stopPropagation()}
+                    >
+                        {!isEdit && <input type="hidden" name="businessId" value={businessId} />}
+                        <SelectInput
+                            id="branch"
+                            name="branchId"
+                            label="Branch"
+                            labelVariant="small"
+                            options={branchOptions}
+                            defaultValue={defaultBranchId}
+                            onChange={handleBranchChange}
+                            className="rounded-2xl border border-black-400 overflow-hidden"
+                        />
+                    </div>
+                </PopupSection>
 
                 <div className="flex gap-2 pt-2">
                     <Button type="button" variant="secondary" size="normal" className="flex-1" onClick={handleClose}>

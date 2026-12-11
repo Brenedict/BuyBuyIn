@@ -5,6 +5,11 @@ import { Button } from "../../Button";
 import GeneralInput from "../../inputs/GeneralInput";
 import PasswordInput from "../../inputs/PasswordInput";
 import SelectInput from "../../inputs/SelectInput";
+import { PopupSection } from "../../partials/PopUpPartials";
+
+// Icons
+import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
+import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 
 // Test Data
 import { SAMPLE_SUBSCRIBERS_DATA } from "../../../TESTINGDATA/subscribersData";
@@ -62,52 +67,64 @@ export function SubscriberAddEditPopup({ mode }: { mode: "add" | "edit" }) {
             handleCloseProp={handleClose}
         >
             <Form method="post" className="flex flex-col gap-4">
-                <GeneralInput
-                    name="email"
-                    type="email"
-                    label="Email"
-                    labelVariant="small"
-                    placeholder="sample@email.com"
-                    defaultValue={subscriber?.email}
-                    required
-                />
-                <div className="flex gap-4">
-                    <GeneralInput
-                        name="firstName"
-                        type="text"
-                        label="First Name"
-                        labelVariant="small"
-                        placeholder="Pedro"
-                        defaultValue={subscriber?.firstName}
-                        required
-                    />
-                    <GeneralInput
-                        name="lastName"
-                        type="text"
-                        label="Last Name"
-                        labelVariant="small"
-                        placeholder="Santos"
-                        defaultValue={subscriber?.lastName}
-                        required
-                    />
-                </div>
-
-                {/* Stops PopUp drag handler from hijacking dropdown clicks & matches font */}
-                <div
-                    className="flex flex-col gap-1 cursor-pointer [&_*]:cursor-pointer [&_*]:font-normal"
-                    onMouseDown={(e) => e.stopPropagation()}
-                    onPointerDown={(e) => e.stopPropagation()}
+                <PopupSection
+                    title="Account Details"
+                    icon={<PersonOutlinedIcon aria-hidden className="text-crimson" fontSize="small" />}
                 >
-                    <SelectInput
-                        id="business"
-                        name="businessId"
-                        label={mode === "add" ? "Business " : "Change Business "}
-                        labelVariant="small"
-                        options={businessOptions}
-                        defaultValue={defaultBusinessId}
-                        className="rounded-2xl border border-black-400 overflow-hidden"
-                    />
-                </div>
+                    <div className="flex flex-col gap-4">
+                        <GeneralInput
+                            name="email"
+                            type="email"
+                            label="Email"
+                            labelVariant="small"
+                            placeholder="sample@email.com"
+                            defaultValue={subscriber?.email}
+                            required
+                        />
+                        <div className="flex gap-4">
+                            <GeneralInput
+                                name="firstName"
+                                type="text"
+                                label="First Name"
+                                labelVariant="small"
+                                placeholder="Pedro"
+                                defaultValue={subscriber?.firstName}
+                                required
+                            />
+                            <GeneralInput
+                                name="lastName"
+                                type="text"
+                                label="Last Name"
+                                labelVariant="small"
+                                placeholder="Santos"
+                                defaultValue={subscriber?.lastName}
+                                required
+                            />
+                        </div>
+                    </div>
+                </PopupSection>
+
+                <PopupSection
+                    title="Business Assignment"
+                    icon={<StorefrontOutlinedIcon aria-hidden className="text-crimson" fontSize="small" />}
+                >
+                    {/* Stops PopUp drag handler from hijacking dropdown clicks & matches font */}
+                    <div
+                        className="flex flex-col gap-1 cursor-pointer [&_*]:cursor-pointer [&_*]:font-normal"
+                        onMouseDown={(e) => e.stopPropagation()}
+                        onPointerDown={(e) => e.stopPropagation()}
+                    >
+                        <SelectInput
+                            id="business"
+                            name="businessId"
+                            label={mode === "add" ? "Business " : "Change Business "}
+                            labelVariant="small"
+                            options={businessOptions}
+                            defaultValue={defaultBusinessId}
+                            className="rounded-2xl border border-black-400 overflow-hidden"
+                        />
+                    </div>
+                </PopupSection>
 
                 <div className="flex gap-2 pt-2">
                     <Button type="button" variant="secondary" size="normal" className="flex-1" onClick={handleClose}>

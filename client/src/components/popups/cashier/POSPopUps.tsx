@@ -6,6 +6,7 @@ import { PopUp } from "../../PopUp";
 import { Button } from "../../Button";
 import { Text } from "../../Text";
 import GeneralInput from "../../inputs/GeneralInput";
+import ChoiceInput from "../../inputs/ChoiceInput";
 import { Label } from "../../inputs/InputLabel";
 import type { BranchInventoryProduct } from "@buybuyin/shared/schema/branchInventory";
 import { formatMoney, toCents } from "../../../utils/moneyUtils";
@@ -63,7 +64,7 @@ export function QtyPopUp() {
     };
 
     return (
-        <PopUp title="Enter Product Quantity">
+        <PopUp title="Enter Product Quantity" disableBackdropBlur>
             <div className="flex flex-col gap-4">
                 <form className="flex flex-col gap-3" onSubmit={handleSearch}>
                     <GeneralInput
@@ -135,7 +136,7 @@ export function AddItemPopUp() {
     //TODO:change the value to the standardized format
     const gap = "gap-[1rem]";
     return (
-        <PopUp title="Enter Product">
+        <PopUp title="Enter Product" disableBackdropBlur>
             <form className={`flex flex-col ${gap}`}>
                 <Text size="mediumBig" weight="medium">
                     Product Name/ID
@@ -182,7 +183,7 @@ export function DiscountPopUp() {
     };
 
     return (
-        <PopUp title="Apply Discount">
+        <PopUp title="Apply Discount" disableBackdropBlur>
             <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
                 <Text variant="brown">
                     Subtotal: {new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(subtotal)}
@@ -253,37 +254,41 @@ export function OverallOfferPopUp() {
         new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(amount);
 
     return (
-        <PopUp title="Overall Offer">
+        <PopUp title="Overall Offer" disableBackdropBlur>
             <div className="flex flex-col gap-4">
                 <div className="flex flex-col gap-2">
-                    <label className="flex items-center gap-2 text-brown" data-no-drag>
-                        <input
-                            type="radio"
+                    <div data-no-drag>
+                        <ChoiceInput
+                            inputVariant="radio"
+                            id="overall-offer-none"
                             name="overall-offer"
                             checked={draftOverallOfferId === null}
                             onChange={() => setDraftOverallOfferId(null)}
-                        />
-                        None
-                    </label>
+                        >
+                            None
+                        </ChoiceInput>
+                    </div>
                     {overallOfferOptions.map(({ offer }) => (
-                        <label key={offer.id} className="flex items-center gap-2 text-brown" data-no-drag>
-                            <input
-                                type="radio"
+                        <div key={offer.id} data-no-drag>
+                            <ChoiceInput
+                                inputVariant="radio"
+                                id={`overall-offer-${offer.id}`}
                                 name="overall-offer"
                                 checked={draftOverallOfferId === offer.id}
                                 onChange={() => setDraftOverallOfferId(offer.id)}
-                            />
-                            <span>
-                                {offer.offerName}
-                                {offer.discountType && offer.overallDiscountValue !== null
-                                    ? ` - ${
-                                          offer.discountType === "PERCENTAGE"
-                                              ? `${offer.overallDiscountValue}% off`
-                                              : `${formatCurrency(offer.overallDiscountValue)} off`
-                                      }`
-                                    : ""}
-                            </span>
-                        </label>
+                            >
+                                <span>
+                                    {offer.offerName}
+                                    {offer.discountType && offer.overallDiscountValue !== null
+                                        ? ` - ${
+                                              offer.discountType === "PERCENTAGE"
+                                                  ? `${offer.overallDiscountValue}% off`
+                                                  : `${formatCurrency(offer.overallDiscountValue)} off`
+                                          }`
+                                        : ""}
+                                </span>
+                            </ChoiceInput>
+                        </div>
                     ))}
                     {overallOfferOptions.length === 0 && (
                         <Text size="small" variant="slate-light">
@@ -330,7 +335,7 @@ export function CashOutPopup() {
 
     if (confirmed) {
         return (
-            <PopUp title="Cashout Details Confirmed">
+            <PopUp title="Cashout Details Confirmed" disableBackdropBlur>
                 <div className="flex flex-col gap-4" data-no-drag>
                     <Text variant="brown">Reason: {reason}</Text>
                     <Text variant="brown">Amount: PHP {formatMoney(numericAmount)}</Text>
@@ -346,7 +351,7 @@ export function CashOutPopup() {
     }
 
     return (
-        <PopUp title="Cashout">
+        <PopUp title="Cashout" disableBackdropBlur>
             <form className="flex flex-col gap-4" data-no-drag onSubmit={handleSubmit}>
                 <div className="w-full">
                     <Label htmlFor="cashout-reason" label="Reason" isRequired />
@@ -436,7 +441,7 @@ function PaymentPopupShell({
     children: ReactNode;
 }) {
     return (
-        <PopUp title={title} size={PAYMENT_POPUP_SIZE} handleCloseProp={onClose}>
+        <PopUp title={title} size={PAYMENT_POPUP_SIZE} handleCloseProp={onClose} disableBackdropBlur>
             <div className="flex flex-col items-center gap-4 py-2 text-center">{children}</div>
             <div className="flex w-full gap-2 pt-4">{actions}</div>
         </PopUp>

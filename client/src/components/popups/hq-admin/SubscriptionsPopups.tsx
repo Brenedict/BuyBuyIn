@@ -8,6 +8,14 @@ import { Button } from "../../Button";
 import { Text } from "../../Text";
 import GeneralInput from "../../inputs/GeneralInput";
 import ChoiceInput from "../../inputs/ChoiceInput";
+import { PopupSection } from "../../partials/PopUpPartials";
+
+// Icons
+import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
+import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
+import SubscriptionsOutlinedIcon from "@mui/icons-material/SubscriptionsOutlined";
+import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
+import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
 
 // Hooks
 import useNavigatePage from "../../../hooks/useNavigatePage";
@@ -215,70 +223,85 @@ export function NewPaymentMethodPopup() {
     return (
         <PopUp title="New Payment Method" size="md" handleCloseProp={handleClose}>
             <Form method="post" className="flex flex-col gap-4">
-                <GeneralInput
-                    id="cardHolderName"
-                    name="cardHolderName"
-                    type="text"
-                    label="Card Holder Name"
-                    labelVariant="small"
-                    placeholder="Juan Dela Cruz"
-                    className="rounded-lg!"
-                    required
-                    value={form.cardHolderName}
-                    onChange={setField("cardHolderName")}
-                />
-                <GeneralInput
-                    id="cardNumber"
-                    name="cardNumber"
-                    type="text"
-                    label="Card Number"
-                    labelVariant="small"
-                    placeholder="•••• •••• •••• ••••"
-                    className="rounded-lg!"
-                    required
-                    value={form.cardNumber}
-                    onChange={setField("cardNumber")}
-                />
-                <GeneralInput
-                    id="expirationDate"
-                    name="expirationDate"
-                    type="text"
-                    label="Expiration Date"
-                    labelVariant="small"
-                    placeholder="MM/YY"
-                    className="rounded-lg!"
-                    required
-                    value={form.expirationDate}
-                    onChange={setField("expirationDate")}
-                />
-                <GeneralInput
-                    id="billingEmail"
-                    name="billingEmail"
-                    type="email"
-                    label="Billing Email"
-                    labelVariant="small"
-                    placeholder="billing@example.com"
-                    className="rounded-lg!"
-                    required
-                    value={form.billingEmail}
-                    onChange={setField("billingEmail")}
-                />
+                <PopupSection
+                    title="Card Details"
+                    icon={<CreditCardOutlinedIcon aria-hidden className="text-crimson" fontSize="small" />}
+                >
+                    <div className="flex flex-col gap-4">
+                        <GeneralInput
+                            id="cardHolderName"
+                            name="cardHolderName"
+                            type="text"
+                            label="Card Holder Name"
+                            labelVariant="small"
+                            placeholder="Juan Dela Cruz"
+                            className="rounded-lg!"
+                            required
+                            value={form.cardHolderName}
+                            onChange={setField("cardHolderName")}
+                        />
+                        <GeneralInput
+                            id="cardNumber"
+                            name="cardNumber"
+                            type="text"
+                            label="Card Number"
+                            labelVariant="small"
+                            placeholder="•••• •••• •••• ••••"
+                            className="rounded-lg!"
+                            required
+                            value={form.cardNumber}
+                            onChange={setField("cardNumber")}
+                        />
+                        <GeneralInput
+                            id="expirationDate"
+                            name="expirationDate"
+                            type="text"
+                            label="Expiration Date"
+                            labelVariant="small"
+                            placeholder="MM/YY"
+                            className="rounded-lg!"
+                            required
+                            value={form.expirationDate}
+                            onChange={setField("expirationDate")}
+                        />
+                    </div>
+                </PopupSection>
 
-                <div>
-                    <Text size="small" variant="crimson">
-                        Default
-                    </Text>
-                    <ChoiceInput
-                        id="isDefault"
-                        name="isDefault"
-                        value="true"
-                        checked={isDefault}
-                        onChange={(e: ChangeEvent<HTMLInputElement>) => setIsDefault(e.target.checked)}
-                    >
-                        Set as default payment method
-                    </ChoiceInput>
-                    {!isDefault && <input type="hidden" name="isDefault" value="false" />}
-                </div>
+                <PopupSection
+                    title="Billing"
+                    icon={<PaymentsOutlinedIcon aria-hidden className="text-crimson" fontSize="small" />}
+                >
+                    <div className="flex flex-col gap-4">
+                        <GeneralInput
+                            id="billingEmail"
+                            name="billingEmail"
+                            type="email"
+                            label="Billing Email"
+                            labelVariant="small"
+                            placeholder="billing@example.com"
+                            className="rounded-lg!"
+                            required
+                            value={form.billingEmail}
+                            onChange={setField("billingEmail")}
+                        />
+
+                        <div>
+                            <Text size="small" variant="crimson">
+                                Default
+                            </Text>
+                            <ChoiceInput
+                                id="isDefault"
+                                name="isDefault"
+                                value="true"
+                                checked={isDefault}
+                                onChange={(e: ChangeEvent<HTMLInputElement>) => setIsDefault(e.target.checked)}
+                            >
+                                Set as default payment method
+                            </ChoiceInput>
+                            {!isDefault && <input type="hidden" name="isDefault" value="false" />}
+                        </div>
+                    </div>
+                </PopupSection>
 
                 <div className="flex w-full justify-end gap-2 pt-4">
                     <Button type="submit" variant="main" size="normal">
@@ -324,45 +347,52 @@ export function ChangeSubscriptionPopup() {
     return (
         <PopUp title="Change Subscription" size="md" handleCloseProp={handleClose}>
             <Form method="post" className="flex flex-col gap-6">
-                <div className="flex flex-col gap-3">
-                    <Text size="normal" weight="medium" variant="crimson">
-                        Select a subscription plan for your organization.
-                    </Text>
+                <PopupSection
+                    title="Subscription Plan"
+                    icon={<SubscriptionsOutlinedIcon aria-hidden className="text-crimson" fontSize="small" />}
+                >
+                    <div className="flex flex-col gap-3">
+                        <Text size="normal" weight="medium" variant="crimson">
+                            Select a subscription plan for your organization.
+                        </Text>
 
-                    {plans.map((plan) => (
-                        <ChoiceInput
-                            key={plan.id}
-                            id={`plan-${plan.id}`}
-                            name="subscriptionId"
-                            inputVariant="radio"
-                            value={String(plan.id)}
-                            checked={selectedPlanId === String(plan.id)}
-                            onChange={() => setSelectedPlanId(String(plan.id))}
-                        >
-                            {plan.packageName} ({formatPhp(plan.baseCost)}/{plan.duration} mo)
-                        </ChoiceInput>
-                    ))}
-                </div>
+                        {plans.map((plan) => (
+                            <ChoiceInput
+                                key={plan.id}
+                                id={`plan-${plan.id}`}
+                                name="subscriptionId"
+                                inputVariant="radio"
+                                value={String(plan.id)}
+                                checked={selectedPlanId === String(plan.id)}
+                                onChange={() => setSelectedPlanId(String(plan.id))}
+                            >
+                                {plan.packageName} ({formatPhp(plan.baseCost)}/{plan.duration} mo)
+                            </ChoiceInput>
+                        ))}
+                    </div>
+                </PopupSection>
 
                 <input type="hidden" name="additionalBranches" value={String(additionalBranches)} />
 
-                <div className="flex flex-col gap-3">
-                    <Text size="normal" weight="bold" variant="crimson">
-                        Billing Impact
-                    </Text>
-                    <Text size="description" variant="slate-light">
-                        Current Cost: ₱{currentCost.toLocaleString("en-PH")}/period
-                    </Text>
-                    <Text size="description" variant="slate-light">
-                        New Cost: ₱{newCost.toLocaleString("en-PH")}/period
-                    </Text>
-                    <Text size="description" variant="slate-light">
-                        Difference: {differenceLabel}
-                    </Text>
-                    <Text size="small" variant="slate-light">
-                        Additional branches are kept the same ({additionalBranches}).
-                    </Text>
-                </div>
+                <PopupSection
+                    title="Billing Impact"
+                    icon={<PaymentsOutlinedIcon aria-hidden className="text-crimson" fontSize="small" />}
+                >
+                    <div className="flex flex-col gap-3">
+                        <Text size="description" variant="slate-light">
+                            Current Cost: ₱{currentCost.toLocaleString("en-PH")}/period
+                        </Text>
+                        <Text size="description" variant="slate-light">
+                            New Cost: ₱{newCost.toLocaleString("en-PH")}/period
+                        </Text>
+                        <Text size="description" variant="slate-light">
+                            Difference: {differenceLabel}
+                        </Text>
+                        <Text size="small" variant="slate-light">
+                            Additional branches are kept the same ({additionalBranches}).
+                        </Text>
+                    </div>
+                </PopupSection>
 
                 <div className="flex w-full justify-end gap-2 pt-4">
                     <Button type="submit" variant="main" size="normal" disabled={!selectedPlanId}>
@@ -407,76 +437,88 @@ export function AddBranchPopup() {
     return (
         <PopUp title="ADD BRANCH" size="lg" handleCloseProp={handleClose}>
             <Form method="post" className="flex flex-col gap-4">
-                <GeneralInput
-                    {...inputProps}
-                    id="location"
-                    name="location"
-                    type="text"
-                    label="Complete Address / Branch Location"
-                    placeholder="Level 2, Greenbelt 5, Legazpi Street, Ayala Center, Makati City"
-                    required
-                    value={form.location}
-                    onChange={setField("location")}
-                />
-
-                <div className="grid grid-cols-2 gap-3">
+                <PopupSection
+                    title="Branch Details"
+                    icon={<StorefrontOutlinedIcon aria-hidden className="text-crimson" fontSize="small" />}
+                >
                     <GeneralInput
                         {...inputProps}
-                        id="accountLimit"
-                        name="accountLimit"
-                        type="number"
-                        min={1}
-                        label="Account Limit"
-                        placeholder="10"
+                        id="location"
+                        name="location"
+                        type="text"
+                        label="Complete Address / Branch Location"
+                        placeholder="Level 2, Greenbelt 5, Legazpi Street, Ayala Center, Makati City"
                         required
-                        value={form.accountLimit}
-                        onChange={setField("accountLimit")}
+                        value={form.location}
+                        onChange={setField("location")}
                     />
-                    <GeneralInput
-                        {...inputProps}
-                        id="branchEmail"
-                        type="email"
-                        label="Branch Email (optional)"
-                        placeholder="makati.branch@gmail.com"
-                        value={form.branchEmail}
-                        onChange={setField("branchEmail")}
-                    />
-                </div>
+                </PopupSection>
 
-                <div className="grid grid-cols-2 gap-3">
-                    <GeneralInput
-                        {...inputProps}
-                        id="branchManager"
-                        type="text"
-                        label="Branch Manager (optional)"
-                        placeholder="Maria Osiana Buenas Dabocol"
-                        value={form.branchManager}
-                        onChange={setField("branchManager")}
-                    />
-                    <GeneralInput
-                        {...inputProps}
-                        id="cityMunicipality"
-                        type="text"
-                        label="City/Municipality (optional)"
-                        placeholder="Makati City"
-                        value={form.cityMunicipality}
-                        onChange={setField("cityMunicipality")}
-                    />
-                </div>
+                <PopupSection
+                    title="Branch Information"
+                    icon={<BusinessOutlinedIcon aria-hidden className="text-crimson" fontSize="small" />}
+                >
+                    <div className="flex flex-col gap-4">
+                        <div className="grid grid-cols-2 gap-3">
+                            <GeneralInput
+                                {...inputProps}
+                                id="accountLimit"
+                                name="accountLimit"
+                                type="number"
+                                min={1}
+                                label="Account Limit"
+                                placeholder="10"
+                                required
+                                value={form.accountLimit}
+                                onChange={setField("accountLimit")}
+                            />
+                            <GeneralInput
+                                {...inputProps}
+                                id="branchEmail"
+                                type="email"
+                                label="Branch Email (optional)"
+                                placeholder="makati.branch@gmail.com"
+                                value={form.branchEmail}
+                                onChange={setField("branchEmail")}
+                            />
+                        </div>
 
-                <GeneralInput
-                    {...inputProps}
-                    id="branchCode"
-                    type="text"
-                    label="Branch Code (optional)"
-                    placeholder="Internal reference"
-                    value={form.branchCode}
-                    onChange={setField("branchCode")}
-                />
+                        <div className="grid grid-cols-2 gap-3">
+                            <GeneralInput
+                                {...inputProps}
+                                id="branchManager"
+                                type="text"
+                                label="Branch Manager (optional)"
+                                placeholder="Maria Osiana Buenas Dabocol"
+                                value={form.branchManager}
+                                onChange={setField("branchManager")}
+                            />
+                            <GeneralInput
+                                {...inputProps}
+                                id="cityMunicipality"
+                                type="text"
+                                label="City/Municipality (optional)"
+                                placeholder="Makati City"
+                                value={form.cityMunicipality}
+                                onChange={setField("cityMunicipality")}
+                            />
+                        </div>
 
-                <Text size="small" variant="slate-light">
-                    Only branch location and account limit are saved. Other fields are for reference.
-                </Text>
+                        <GeneralInput
+                            {...inputProps}
+                            id="branchCode"
+                            type="text"
+                            label="Branch Code (optional)"
+                            placeholder="Internal reference"
+                            value={form.branchCode}
+                            onChange={setField("branchCode")}
+                        />
+
+                        <Text size="small" variant="slate-light">
+                            Only branch location and account limit are saved. Other fields are for reference.
+                        </Text>
+                    </div>
+                </PopupSection>
 
                 <div className="flex w-full justify-end gap-2 pt-4">
                     <Button type="submit" variant="main" size="normal">

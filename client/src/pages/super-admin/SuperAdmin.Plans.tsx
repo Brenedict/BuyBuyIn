@@ -61,13 +61,19 @@ function PlanCard({
     plan,
     onEdit,
     onDelete,
+    featured = false,
 }: {
     plan: SubscriptionPlanEntry;
     onEdit: (id: number) => void;
     onDelete: (id: number) => void;
+    featured?: boolean;
 }) {
     return (
-        <Card isGlass={false} dropShadow={false} className="flex h-full flex-col">
+        <Card
+            isGlass={false}
+            dropShadow={false}
+            className={`flex h-full w-full min-w-0 flex-col ${featured ? "shadow-xl ring-2 ring-crimson xl:scale-[1.02]" : ""}`}
+        >
             <Card.Body removePadding className="flex h-full flex-col gap-5 p-6">
                 {/* Name + base plan badge */}
                 <div className="flex items-start justify-between gap-3">
@@ -92,7 +98,7 @@ function PlanCard({
 
                 {/* Price */}
                 <div className="flex flex-col gap-1">
-                    <div className="flex items-baseline gap-1">
+                    <div className="flex min-w-0 flex-wrap items-baseline gap-1">
                         <span className="text-medium font-bold text-crimson">₱</span>
                         <span className="text-large font-extrabold leading-none tracking-tight text-slate-dark tabular-nums">
                             {formatPrice(plan.baseCost)}
@@ -135,7 +141,7 @@ function PlanCard({
                 </ul>
 
                 {/* Actions */}
-                <div className="mt-auto flex items-stretch gap-2 pt-1">
+                <div className="mt-auto flex min-w-0 items-stretch gap-2 pt-1">
                     <Button
                         type="button"
                         size="normal"
@@ -188,9 +194,9 @@ export function SuperAdmin_Plans() {
     };
 
     return (
-        <Card className="w-full">
-            <Card.Body className="flex flex-col gap-8 py-6 px-10">
-                <div className="flex flex-wrap items-end justify-between gap-4">
+        <Card className="w-full min-w-0">
+            <Card.Body className="flex flex-col gap-8 px-4 py-6 sm:px-6 lg:px-10">
+                <div className="flex min-w-0 flex-wrap items-end justify-between gap-4">
                     <PageHeader headerText="Plans" descriptionText="Manage subscription plans and pricing." />
 
                     <Button onClick={handleAdd} size="medium" leftIcon={AddIcon}>
@@ -208,9 +214,16 @@ export function SuperAdmin_Plans() {
                         </Text>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
-                        {plans.map((plan) => (
-                            <PlanCard key={plan.id} plan={plan} onEdit={handleEdit} onDelete={handleDelete} />
+                    <div className="grid w-full min-w-0 grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
+                        {/* Plans load ordered by base cost (Basic/Pro/Enterprise in seed), so index 1 is the middle tier. */}
+                        {plans.map((plan, index) => (
+                            <PlanCard
+                                key={plan.id}
+                                plan={plan}
+                                onEdit={handleEdit}
+                                onDelete={handleDelete}
+                                featured={index === 1}
+                            />
                         ))}
                     </div>
                 )}

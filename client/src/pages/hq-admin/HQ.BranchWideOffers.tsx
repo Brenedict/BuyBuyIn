@@ -106,7 +106,6 @@ function OfferCard({ offer }: { offer: BranchWideOfferEntry }) {
     };
 
     const status = getStatusVariant(offer.offerStatus);
-    const shortenedTitle = offer.offerName.length > 20 ? `${offer.offerName.substring(0, 20)}...` : offer.offerName;
     const editPath = ROUTES.HQ_ADMIN.branchOffersEdit(String(offer.id));
     const deletePath = ROUTES.HQ_ADMIN.branchOffersDelete(String(offer.id));
 
@@ -126,9 +125,9 @@ function OfferCard({ offer }: { offer: BranchWideOfferEntry }) {
             onClick={() => navigate(editPath, true)}
         >
             <Card.Body className="flex xl:flex-row md:flex-col gap-3 justify-between">
-                <div className="flex flex-col gap-3">
-                    <Text weight="extraBold" size="big" className="col-span-2">
-                        {shortenedTitle}
+                <div className="flex min-w-0 flex-col gap-3">
+                    <Text weight="extraBold" size="big" className="col-span-2 line-clamp-2 break-words">
+                        {offer.offerName}
                     </Text>
                     <Text variant="slate-light">
                         {formatFullDate(new Date(offer.startDate))} - {formatFullDate(new Date(offer.endDate))}

@@ -112,7 +112,7 @@ function StaticLayout() {
     const welcomeRole = formatRoleLabel(user?.role);
 
     return (
-        <main className="relative flex h-screen w-screen min-w-[1024px] flex-col overflow-hidden bg-off-white antialiased">
+        <main className="relative flex h-screen w-full min-w-0 flex-col overflow-hidden bg-off-white antialiased lg:min-w-[1024px]">
             <AppBackground />
 
             {welcomeVisible && (

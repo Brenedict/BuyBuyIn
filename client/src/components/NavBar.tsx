@@ -183,7 +183,7 @@ export function NavBar({ role }: NavBarProps) {
                 <div className="flex flex-row items-center justify-end gap-3 min-w-0">
                     <OfflineStatusBadge isOffline={isOffline} pendingCount={pendingCount} lastSyncedAt={lastSyncedAt} />
                     <DateTimeDisplay currentDateTime={currentDateTime} />
-                    <div className="h-9 w-px bg-slate-light/40 shrink-0" />
+                    <div className="hidden h-9 w-px shrink-0 bg-slate-light/40 lg:block" />
                     <UserProfileMenu roleLabel={RoleLabels[role]} />
                     <LogoutButton onLogout={handleLogout} />
                 </div>
@@ -203,7 +203,7 @@ function BrandSection() {
             <Icon icon={BuyBuyInIcon} variant="cream" size="bigger" iconClassName={iconSize} />
             <div className="h-9 w-px bg-slate-light/40" />
             {user?.role !== "SUPERADMIN" && (
-                <div className="flex flex-row items-center gap-2 rounded-full bg-slate-medium/70 px-4 py-2 whitespace-nowrap">
+                <div className="hidden flex-row items-center gap-2 rounded-full bg-slate-medium/70 px-4 py-2 whitespace-nowrap lg:flex">
                     <LocationOnIcon className="text-off-white! text-lg!" />
                     <div>
                         <Text variant="off-white" weight="bold" size="small">
@@ -240,7 +240,7 @@ function NavigationSection({ items }: { items: NavItem[] }) {
                         >
                             <Icon icon={item.icon} variant="off-white" size="bigger" iconClassName={iconSize} />
                             <Text
-                                className="text-[10px]! text-center whitespace-nowrap"
+                                className="hidden! text-[10px]! text-center whitespace-nowrap sm:flex!"
                                 variant="off-white"
                                 weight="bold"
                                 size="smaller"
@@ -323,7 +323,7 @@ function DateTimeDisplay({ currentDateTime }: { currentDateTime: Date }) {
     }).format(currentDateTime);
 
     return (
-        <div className="flex flex-row items-center shrink-0">
+        <div className="hidden shrink-0 items-center lg:flex lg:flex-row">
             <Text variant="off-white" weight="medium" size="small" className="whitespace-nowrap">
                 {formattedDate} · {formattedTime}
             </Text>
@@ -345,7 +345,7 @@ function UserProfileMenu({ roleLabel }: { roleLabel: string }) {
             <div className="flex items-center justify-center w-10 h-10 rounded-full bg-crimson text-off-white font-bold text-sm shrink-0">
                 {initials}
             </div>
-            <div className="flex flex-col items-start min-w-0">
+            <div className="hidden min-w-0 flex-col items-start lg:flex">
                 <Text variant="off-white" weight="bold" size="small" className="whitespace-nowrap">
                     {fullName}
                 </Text>

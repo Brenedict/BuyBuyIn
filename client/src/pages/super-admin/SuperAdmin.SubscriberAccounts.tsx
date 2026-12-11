@@ -32,6 +32,17 @@ const canResendVerification = (user: RegistrationUserEntry) => {
     return new Date(user.resetTokenExpiresAt) < new Date();
 };
 
+function AccountStatusBadge({ status }: { status: string }) {
+    const statusClass =
+        status === AccountStatusType.ACTIVE
+            ? "border border-crimson text-crimson"
+            : "border border-slate-light text-slate-light";
+
+    return (
+        <div className={`w-fit rounded-full px-4 py-1 text-small-description font-bold ${statusClass}`}>{status}</div>
+    );
+}
+
 export function SuperAdmin_SubscriberAccounts() {
     const navigate = useNavigatePage();
 
@@ -46,8 +57,8 @@ export function SuperAdmin_SubscriberAccounts() {
         navigate(ROUTES.SUPER_ADMIN.subscriberAccountsResend(String(id)), true);
 
     return (
-        <Card className="w-full">
-            <Card.Body className="flex flex-col gap-6 py-6 px-10">
+        <Card className="flex min-h-[calc(100dvh-8.75rem)] w-full flex-col">
+            <Card.Body className="ui-stagger flex min-h-0 flex-1 flex-col gap-6 px-10 py-6">
                 <div className="flex flex-wrap items-end justify-between gap-4">
                     <PageHeader
                         headerText="Subscriber Accounts"
@@ -58,9 +69,10 @@ export function SuperAdmin_SubscriberAccounts() {
                     </Button>
                 </div>
 
-                <Card isGlass={false}>
-                    <Card.Body removePadding bordered={false}>
+                <Card isGlass={false} className="flex min-h-0 flex-1 flex-col">
+                    <Card.Body removePadding bordered={false} className="flex min-h-0 flex-1 flex-col">
                         <Table
+                            className="min-h-0 flex-1"
                             bordered={false}
                             rounded={false}
                             pagination={{
@@ -88,7 +100,11 @@ export function SuperAdmin_SubscriberAccounts() {
                                     <Table.Data size="normal" text={sub.firstName} />
                                     <Table.Data size="normal" text={sub.email} />
                                     <Table.Data size="normal" text={sub.business?.name ?? "—"} />
-                                    <Table.Data size="normal" text={sub.accountStatus} />
+                                    <Table.Data>
+                                        <div className="flex justify-center">
+                                            <AccountStatusBadge status={sub.accountStatus} />
+                                        </div>
+                                    </Table.Data>
                                     <Table.Data>
                                         <div className="flex items-center justify-center gap-2">
                                             <EditManageButtons

@@ -42,6 +42,14 @@ const computePromoPrice = (
 const formatDiscount = (discountType: "PERCENTAGE" | "FIXED_VALUE", value: number): string =>
     discountType === "PERCENTAGE" ? `${value}%` : formatPeso(value);
 
+function CategoryPill({ label }: { label: string }) {
+    return (
+        <div className="w-fit rounded-full px-4 py-1 text-small-description font-bold border border-slate-light text-slate-dark">
+            {label}
+        </div>
+    );
+}
+
 // Popup showing the details of a single branch-wide offer
 export function ViewOfferPopup() {
     const navigate = useNavigatePage();
@@ -227,7 +235,13 @@ export function ViewOfferPopup() {
                                 <Table.Header text="Discount Value" textVariant="crimson" bgVariant="off-white" />
                             </Table.Row>
                             <Table.Row borderedBottom>
-                                <Table.Data text={offer.discountType === "PERCENTAGE" ? "Percentage" : "Fixed Value"} />
+                                <Table.Data>
+                                    <div className="flex justify-center">
+                                        <CategoryPill
+                                            label={offer.discountType === "PERCENTAGE" ? "Percentage" : "Fixed Value"}
+                                        />
+                                    </div>
+                                </Table.Data>
                                 <Table.Data
                                     text={
                                         offer.discountType && offer.overallDiscountValue !== null

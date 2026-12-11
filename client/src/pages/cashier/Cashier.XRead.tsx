@@ -124,6 +124,14 @@ function Date_Section({
     );
 }
 
+function CategoryPill({ label }: { label: string }) {
+    return (
+        <div className="w-fit rounded-full px-4 py-1 text-small-description font-bold border border-slate-light text-slate-dark">
+            {label}
+        </div>
+    );
+}
+
 function XREAD_Table({
     transactions,
     onView,
@@ -169,7 +177,11 @@ function XREAD_Table({
                             <Table.Data text={entry.time} />
                             <Table.Data text={entry.receiptNo} />
                             <Table.Data text={entry.refNo} />
-                            <Table.Data text={entry.paymentMethod} />
+                            <Table.Data>
+                                <div className="flex justify-center">
+                                    <CategoryPill label={entry.paymentMethod} />
+                                </div>
+                            </Table.Data>
 
                             <Table.Data text={"₱ " + entry.amount} />
                             <Table.Data>

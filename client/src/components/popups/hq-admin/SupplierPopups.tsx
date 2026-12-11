@@ -6,6 +6,7 @@ import { PopUp } from "../../PopUp";
 import { Button } from "../../Button";
 import { Text } from "../../Text";
 import GeneralInput from "../../inputs/GeneralInput";
+import { PopupSection } from "../../partials/PopUpPartials";
 
 // Hooks
 import useNavigatePage from "../../../hooks/useNavigatePage";
@@ -18,6 +19,9 @@ import { ROUTES } from "../../../routes/Routes";
 
 // Material UI Icons
 import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
+import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
+import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
+import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 
 export function SupplierFormPopup({ mode }: { mode: "add" | "edit" }) {
     const navigate = useNavigatePage();
@@ -49,53 +53,70 @@ export function SupplierFormPopup({ mode }: { mode: "add" | "edit" }) {
             handleCloseProp={handleClose}
         >
             <Form id={formId} method="post" className="flex flex-col gap-4">
-                <GeneralInput
-                    name="supplierName"
-                    type="text"
-                    label="Supplier Name"
-                    labelVariant="small"
-                    defaultValue={supplier?.supplierName}
-                    required
-                />
-
-                <div className="grid grid-cols-2 gap-3">
+                <PopupSection
+                    title="Supplier Details"
+                    icon={<StorefrontOutlinedIcon aria-hidden className="text-crimson" fontSize="small" />}
+                >
                     <GeneralInput
-                        name="contactPerson"
+                        name="supplierName"
                         type="text"
-                        label="Contact Person"
+                        label="Supplier Name"
                         labelVariant="small"
-                        defaultValue={supplier?.contactPerson}
+                        defaultValue={supplier?.supplierName}
                         required
                     />
+                </PopupSection>
+
+                <PopupSection
+                    title="Contact Details"
+                    icon={<PersonOutlinedIcon aria-hidden className="text-crimson" fontSize="small" />}
+                >
+                    <div className="flex flex-col gap-4">
+                        <div className="grid grid-cols-2 gap-3">
+                            <GeneralInput
+                                name="contactPerson"
+                                type="text"
+                                label="Contact Person"
+                                labelVariant="small"
+                                defaultValue={supplier?.contactPerson}
+                                required
+                            />
+                            <GeneralInput
+                                name="email"
+                                type="email"
+                                label="Email"
+                                labelVariant="small"
+                                defaultValue={supplier?.email}
+                                required
+                            />
+                        </div>
+
+                        <GeneralInput
+                            name="contactNumber"
+                            type="text"
+                            label="Contact Number"
+                            labelVariant="small"
+                            defaultValue={supplier?.contactNumber}
+                            maxLength={11}
+                            inputMode="numeric"
+                            required
+                        />
+                    </div>
+                </PopupSection>
+
+                <PopupSection
+                    title="Location"
+                    icon={<LocationOnOutlinedIcon aria-hidden className="text-crimson" fontSize="small" />}
+                >
                     <GeneralInput
-                        name="email"
-                        type="email"
-                        label="Email"
+                        name="address"
+                        type="text"
+                        label="Address"
                         labelVariant="small"
-                        defaultValue={supplier?.email}
+                        defaultValue={supplier?.address}
                         required
                     />
-                </div>
-
-                <GeneralInput
-                    name="contactNumber"
-                    type="text"
-                    label="Contact Number"
-                    labelVariant="small"
-                    defaultValue={supplier?.contactNumber}
-                    maxLength={11}
-                    inputMode="numeric"
-                    required
-                />
-
-                <GeneralInput
-                    name="address"
-                    type="text"
-                    label="Address"
-                    labelVariant="small"
-                    defaultValue={supplier?.address}
-                    required
-                />
+                </PopupSection>
             </Form>
             <div className="flex w-full gap-2 pt-12">
                 <Button type="button" variant="secondary" size="normal" className="flex-1" onClick={handleClose}>

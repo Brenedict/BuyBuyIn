@@ -3,6 +3,12 @@ import { PopUp } from "../../PopUp";
 import { Button } from "../../Button";
 import GeneralInput from "../../inputs/GeneralInput";
 import TextAreaInput from "../../inputs/TextAreaInput";
+import { PopupSection } from "../../partials/PopUpPartials";
+
+// Icons
+import SubscriptionsOutlinedIcon from "@mui/icons-material/SubscriptionsOutlined";
+import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
+import GroupOutlinedIcon from "@mui/icons-material/GroupOutlined";
 
 // Hooks
 import useNavigatePage from "../../../hooks/useNavigatePage";
@@ -47,103 +53,122 @@ export function PlansAddEditPopup({ mode }: { mode: "add" | "edit" }) {
             handleCloseProp={handleClose}
         >
             <Form method="post" className="flex flex-col gap-4">
-                <GeneralInput
-                    name="packageName"
-                    type="text"
-                    label="Package Name"
-                    labelVariant="small"
-                    placeholder="Enter Plan Name"
-                    defaultValue={plan?.packageName}
-                    required
-                />
-                <TextAreaInput
-                    name="description"
-                    label="Description"
-                    labelVariant="small"
-                    placeholder="Short description about the plan"
-                    defaultValue={plan?.description ?? ""}
-                />
+                <PopupSection
+                    title="Plan Details"
+                    icon={<SubscriptionsOutlinedIcon aria-hidden className="text-crimson" fontSize="small" />}
+                >
+                    <div className="flex flex-col gap-4">
+                        <GeneralInput
+                            name="packageName"
+                            type="text"
+                            label="Package Name"
+                            labelVariant="small"
+                            placeholder="Enter Plan Name"
+                            defaultValue={plan?.packageName}
+                            required
+                        />
+                        <TextAreaInput
+                            name="description"
+                            label="Description"
+                            labelVariant="small"
+                            placeholder="Short description about the plan"
+                            defaultValue={plan?.description ?? ""}
+                        />
+                    </div>
+                </PopupSection>
 
-                <div className="grid grid-cols-2 gap-3">
-                    <GeneralInput
-                        name="baseCost"
-                        label="Price"
-                        labelVariant="small"
-                        type="number"
-                        min={0}
-                        step="any"
-                        placeholder="₱0.00"
-                        defaultValue={plan?.baseCost}
-                        required
-                    />
-                    <GeneralInput
-                        name="duration"
-                        label="Duration (months)"
-                        labelVariant="small"
-                        type="number"
-                        min={1}
-                        placeholder="1"
-                        defaultValue={plan?.duration}
-                        required
-                    />
-                </div>
+                <PopupSection
+                    title="Pricing"
+                    icon={<PaymentsOutlinedIcon aria-hidden className="text-crimson" fontSize="small" />}
+                >
+                    <div className="flex flex-col gap-4">
+                        <div className="grid grid-cols-2 gap-3">
+                            <GeneralInput
+                                name="baseCost"
+                                label="Price"
+                                labelVariant="small"
+                                type="number"
+                                min={0}
+                                step="any"
+                                placeholder="₱0.00"
+                                defaultValue={plan?.baseCost}
+                                required
+                            />
+                            <GeneralInput
+                                name="duration"
+                                label="Duration (months)"
+                                labelVariant="small"
+                                type="number"
+                                min={1}
+                                placeholder="1"
+                                defaultValue={plan?.duration}
+                                required
+                            />
+                        </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                    <GeneralInput
-                        name="numberBranches"
-                        label="Number of Branches"
-                        labelVariant="small"
-                        type="number"
-                        min={1}
-                        placeholder="1"
-                        defaultValue={plan?.numberBranches}
-                        required
-                    />
-                    <GeneralInput
-                        name="additionalBranchCost"
-                        label="Additional Branch Cost"
-                        labelVariant="small"
-                        type="number"
-                        min={0}
-                        step="any"
-                        placeholder="₱999.00"
-                        defaultValue={plan?.additionalBranchCost}
-                        required
-                    />
-                </div>
+                        <div className="grid grid-cols-2 gap-3">
+                            <GeneralInput
+                                name="numberBranches"
+                                label="Number of Branches"
+                                labelVariant="small"
+                                type="number"
+                                min={1}
+                                placeholder="1"
+                                defaultValue={plan?.numberBranches}
+                                required
+                            />
+                            <GeneralInput
+                                name="additionalBranchCost"
+                                label="Additional Branch Cost"
+                                labelVariant="small"
+                                type="number"
+                                min={0}
+                                step="any"
+                                placeholder="₱999.00"
+                                defaultValue={plan?.additionalBranchCost}
+                                required
+                            />
+                        </div>
+                    </div>
+                </PopupSection>
 
-                <div className="grid grid-cols-3 gap-3">
-                    <GeneralInput
-                        name="hqAdminAccountLimit"
-                        label="HQ Admins"
-                        labelVariant="small"
-                        type="number"
-                        min={0}
-                        placeholder="10"
-                        defaultValue={plan?.hqAdminAccountLimit}
-                        required
-                    />
-                    <GeneralInput
-                        name="branchManagerAccountLimit"
-                        label="Branch Managers"
-                        labelVariant="small"
-                        type="number"
-                        min={0}
-                        placeholder="10"
-                        defaultValue={plan?.branchManagerAccountLimit}
-                        required
-                    />
-                    <GeneralInput
-                        name="cashierAccountLimit"
-                        label="Cashiers"
-                        labelVariant="small"
-                        type="number"
-                        min={0}
-                        placeholder="10"
-                        defaultValue={plan?.cashierAccountLimit}
-                        required
-                    />
-                </div>
+                <PopupSection
+                    title="Account Limits"
+                    icon={<GroupOutlinedIcon aria-hidden className="text-crimson" fontSize="small" />}
+                >
+                    <div className="grid grid-cols-3 gap-3">
+                        <GeneralInput
+                            name="hqAdminAccountLimit"
+                            label="HQ Admins"
+                            labelVariant="small"
+                            type="number"
+                            min={0}
+                            placeholder="10"
+                            defaultValue={plan?.hqAdminAccountLimit}
+                            required
+                        />
+                        <GeneralInput
+                            name="branchManagerAccountLimit"
+                            label="Branch Managers"
+                            labelVariant="small"
+                            type="number"
+                            min={0}
+                            placeholder="10"
+                            defaultValue={plan?.branchManagerAccountLimit}
+                            required
+                        />
+                        <GeneralInput
+                            name="cashierAccountLimit"
+                            label="Cashiers"
+                            labelVariant="small"
+                            type="number"
+                            min={0}
+                            placeholder="10"
+                            defaultValue={plan?.cashierAccountLimit}
+                            required
+                        />
+                    </div>
+                </PopupSection>
 
                 <div className="flex gap-2">
                     <Button onClick={handleClose} className="flex-1" variant="secondary" size="normal">

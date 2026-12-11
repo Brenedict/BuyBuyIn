@@ -32,8 +32,8 @@ export function SuperAdmin_Businesses() {
     const handleDelete = (id: string | number) => () => navigate(ROUTES.SUPER_ADMIN.businessesDelete(String(id)), true);
 
     return (
-        <Card className="w-full">
-            <Card.Body className="flex flex-col gap-6 py-6 px-10">
+        <Card className="flex min-h-[calc(100dvh-8.75rem)] w-full flex-col">
+            <Card.Body className="ui-stagger flex min-h-0 flex-1 flex-col gap-6 px-10 py-6">
                 <div className="flex flex-wrap items-end justify-between gap-4">
                     <PageHeader headerText="Businesses" descriptionText="Manage registered businesses." />
                     <Button size="medium" variant="main" onClick={handleAdd} leftIcon={AddIcon}>
@@ -41,9 +41,10 @@ export function SuperAdmin_Businesses() {
                     </Button>
                 </div>
 
-                <Card isGlass={false}>
-                    <Card.Body removePadding bordered={false}>
+                <Card isGlass={false} className="flex min-h-0 flex-1 flex-col">
+                    <Card.Body removePadding bordered={false} className="flex min-h-0 flex-1 flex-col">
                         <Table
+                            className="min-h-0 flex-1"
                             bordered={false}
                             rounded={false}
                             pagination={{

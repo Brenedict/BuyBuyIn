@@ -192,6 +192,17 @@ const canResendVerification = (user: {
     return new Date(user.resetTokenExpiresAt) < new Date();
 };
 
+function AccountStatusBadge({ status }: { status: string }) {
+    const statusClass =
+        status === AccountStatusType.ACTIVE
+            ? "border border-crimson text-crimson"
+            : "border border-slate-light text-slate-light";
+
+    return (
+        <div className={`w-fit rounded-full px-4 py-1 text-small-description font-bold ${statusClass}`}>{status}</div>
+    );
+}
+
 function BranchesSection({
     search,
     onSearchChange,
@@ -395,7 +406,11 @@ function BranchManagersSection({
                             <Table.Data text={manager.firstName} />
                             <Table.Data text={manager.lastName} />
                             <Table.Data text={manager.email} />
-                            <Table.Data text={manager.accountStatus} />
+                            <Table.Data>
+                                <div className="flex justify-center">
+                                    <AccountStatusBadge status={manager.accountStatus} />
+                                </div>
+                            </Table.Data>
                             <Table.Data>
                                 <div className="flex items-center justify-center gap-2">
                                     <EditManageButtons

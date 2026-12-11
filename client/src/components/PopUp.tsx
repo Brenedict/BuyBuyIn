@@ -22,6 +22,7 @@ type PopUpProps = {
     size?: PopUpSize;
     handleCloseProp?: () => void;
     fill?: boolean;
+    disableBackdropBlur?: boolean;
 };
 
 const PopUpWidthClasses: Record<PopUpSize, string> = {
@@ -41,6 +42,7 @@ export function PopUp({
     size = "md",
     handleCloseProp,
     fill = false,
+    disableBackdropBlur = false,
 }: PopUpProps) {
     // Used for redirecting
     const navigate = useNavigatePage();
@@ -198,7 +200,7 @@ export function PopUp({
 
     return createPortal(
         <div
-            className={`fixed inset-0 z-9999 bg-slate-dark/50 ${
+            className={`fixed inset-0 z-9999 bg-slate-dark/50 ${disableBackdropBlur ? "" : "backdrop-blur-[2px] "}${
                 isClosing ? "ui-animate-fade-out" : "ui-animate-fade-in"
             } ${isLoading ? "hidden" : ""}`}
             onPointerMove={handlePointerMove}
@@ -225,7 +227,7 @@ export function PopUp({
                 onClick={(e) => e.stopPropagation()}
             >
                 <Card
-                    className={`bg-off-white ${fill ? "flex h-full flex-col" : ""} ${
+                    className={`bg-off-white shadow-2xl ${fill ? "flex h-full flex-col" : ""} ${
                         isClosing ? "ui-animate-scale-out" : "ui-animate-scale-in"
                     }`}
                 >
@@ -258,7 +260,9 @@ export function PopUp({
                             )}
                         </div>
                     </Card.Header>
-                    <Card.Body className={`${bodyClassName ?? "bg-off-white"} ${fill ? "min-h-0 flex-1" : ""}`}>
+                    <Card.Body
+                        className={`${bodyClassName ?? "bg-gradient-to-b from-off-white to-cream/40"} ${fill ? "min-h-0 flex-1" : ""}`}
+                    >
                         {children}
                     </Card.Body>
                 </Card>

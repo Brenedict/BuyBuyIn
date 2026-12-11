@@ -7,6 +7,7 @@ import { Button } from "../../Button";
 import { Text } from "../../Text";
 import GeneralInput from "../../inputs/GeneralInput";
 import SelectInput from "../../inputs/SelectInput";
+import { PopupSection } from "../../partials/PopUpPartials";
 
 // Hooks
 import useNavigatePage from "../../../hooks/useNavigatePage";
@@ -23,6 +24,8 @@ import { ROUTES } from "../../../routes/Routes";
 
 // Material UI Icons
 import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
+import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
+import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
 
 export function BranchOfferDeletePopup() {
     const navigate = useNavigatePage();
@@ -108,55 +111,72 @@ function BranchOfferProductFormPopup({
     return (
         <PopUp title={title} subtitle={selectedProduct?.productName} size="md" handleCloseProp={onClose}>
             <section className="flex flex-col gap-4">
-                <SelectInput
-                    label="Product"
-                    name="productFormProduct"
-                    defaultValue={String(productInput.productId)}
-                    options={productOptions}
-                    onChange={(e) => onChange({ productId: Number(e.target.value) })}
-                />
-                <GeneralInput
-                    type="number"
-                    label="Quantity"
-                    name="productFormQuantity"
-                    min={1}
-                    value={productInput.requiredQuantity}
-                    onChange={(e) => onChange({ requiredQuantity: Number(e.target.value) })}
-                />
-                <div className="grid grid-cols-2 gap-3">
-                    <SelectInput
-                        label="Discount Type"
-                        name="productFormDiscountType"
-                        defaultValue={productInput.discountType}
-                        options={{ Percentage: "PERCENTAGE", "Fixed Value": "FIXED_VALUE" }}
-                        onChange={(e) => onChange({ discountType: e.target.value as "PERCENTAGE" | "FIXED_VALUE" })}
-                    />
-                    <GeneralInput
-                        type="number"
-                        label="Discount Value"
-                        name="productFormDiscountValue"
-                        min={0}
-                        value={productInput.unitDiscountValue}
-                        onChange={(e) => onChange({ unitDiscountValue: Number(e.target.value) })}
-                    />
-                </div>
-
-                {selectedProduct && (
-                    <div>
-                        <Text size="description" variant="slate-light" align="center" className="mb-0!">
-                            Shelf Price: {selectedProduct.shelfPrice}{" "}
-                        </Text>
-                        <Text size="description" variant="slate-light" align="center">
-                            Discounted Subtotal:{" "}
-                            {calculateDiscountedSubtotal(
-                                productInput.discountType,
-                                productInput.unitDiscountValue,
-                                productInput.requiredQuantity,
-                                selectedProduct.shelfPrice
-                            )}
-                        </Text>
+                <PopupSection
+                    title="Product Details"
+                    icon={<Inventory2OutlinedIcon aria-hidden className="text-crimson" fontSize="small" />}
+                >
+                    <div className="flex flex-col gap-4">
+                        <SelectInput
+                            label="Product"
+                            name="productFormProduct"
+                            defaultValue={String(productInput.productId)}
+                            options={productOptions}
+                            onChange={(e) => onChange({ productId: Number(e.target.value) })}
+                        />
+                        <GeneralInput
+                            type="number"
+                            label="Quantity"
+                            name="productFormQuantity"
+                            min={1}
+                            value={productInput.requiredQuantity}
+                            onChange={(e) => onChange({ requiredQuantity: Number(e.target.value) })}
+                        />
                     </div>
-                )}
+                </PopupSection>
+
+                <PopupSection
+                    title="Discount"
+                    icon={<LocalOfferOutlinedIcon aria-hidden className="text-crimson" fontSize="small" />}
+                >
+                    <div className="flex flex-col gap-4">
+                        <div className="grid grid-cols-2 gap-3">
+                            <SelectInput
+                                label="Discount Type"
+                                name="productFormDiscountType"
+                                defaultValue={productInput.discountType}
+                                options={{ Percentage: "PERCENTAGE", "Fixed Value": "FIXED_VALUE" }}
+                                onChange={(e) =>
+                                    onChange({ discountType: e.target.value as "PERCENTAGE" | "FIXED_VALUE" })
+                                }
+                            />
+                            <GeneralInput
+                                type="number"
+                                label="Discount Value"
+                                name="productFormDiscountValue"
+                                min={0}
+                                value={productInput.unitDiscountValue}
+                                onChange={(e) => onChange({ unitDiscountValue: Number(e.target.value) })}
+                            />
+                        </div>
+
+                        {selectedProduct && (
+                            <div>
+                                <Text size="description" variant="slate-light" align="center" className="mb-0!">
+                                    Shelf Price: {selectedProduct.shelfPrice}{" "}
+                                </Text>
+                                <Text size="description" variant="slate-light" align="center">
+                                    Discounted Subtotal:{" "}
+                                    {calculateDiscountedSubtotal(
+                                        productInput.discountType,
+                                        productInput.unitDiscountValue,
+                                        productInput.requiredQuantity,
+                                        selectedProduct.shelfPrice
+                                    )}
+                                </Text>
+                            </div>
+                        )}
+                    </div>
+                </PopupSection>
 
                 <div className="flex w-full gap-2 pt-4">
                     <Button type="button" variant="secondary" size="normal" className="flex-1" onClick={onClose}>

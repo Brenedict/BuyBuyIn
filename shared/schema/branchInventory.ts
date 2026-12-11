@@ -16,7 +16,7 @@ export const BranchInventoryQuerySchema = z.object({
     supplierId: queryNumber(z.number().int().positive()),
     status: BranchInventoryStatusSchema.optional(),
     page: queryNumberWithFallback(z.number().int().min(1), 1),
-    limit: queryNumberWithFallback(z.number().int().min(1).max(100), 10),
+    limit: queryNumberWithFallback(z.number().int().min(1).max(1000), 10),
 });
 
 // ----------------------------- FORM SCHEMAS ----------------------------------------------

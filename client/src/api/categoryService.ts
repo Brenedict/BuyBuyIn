@@ -15,7 +15,6 @@ import {
     buildQueryString,
     ensureOk,
     ensureOkOrRedirect,
-    extractQueryToObject,
     handleErrRedirect,
     redirectWithQuery,
     validateForm,
@@ -30,11 +29,10 @@ const parseCategoryId = (id?: string) => {
     return Number.isInteger(categoryId) && categoryId > 0 ? categoryId : null;
 };
 
-// GET: Fetches the category listing (Table paginates client-side)
+// GET: Fetches the full category listing (search/pagination handled client-side)
 export const getCategoryList = async ({ request }: LoaderFunctionArgs): Promise<CategoryListResponse> => {
     try {
-        const { query } = extractQueryToObject(request);
-        const queryString = buildQueryString({ ...query, limit: "100" });
+        const queryString = buildQueryString({ limit: "1000" });
 
         // Main Fetch Request
         const res = await apiJson(`/category${queryString ? `?${queryString}` : ""}`, { method: "GET" });

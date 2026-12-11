@@ -17,7 +17,6 @@ import {
     buildQueryString,
     ensureOk,
     ensureOkOrRedirect,
-    extractQueryToObject,
     handleErrRedirect,
     redirectWithQuery,
     validateForm,
@@ -39,11 +38,10 @@ const parseSupplierId = (id?: string) => {
     return Number.isInteger(supplierId) && supplierId > 0 ? supplierId : null;
 };
 
-// GET: Fetches the supplier listing (Table paginates client-side)
+// GET: Fetches the full supplier listing (search/pagination handled client-side)
 export const getSupplierList = async ({ request }: LoaderFunctionArgs): Promise<SupplierListResponse> => {
     try {
-        const { query } = extractQueryToObject(request);
-        const queryString = buildQueryString({ ...query, limit: "100" });
+        const queryString = buildQueryString({ limit: "1000" });
 
         // Main Fetch Request
         const res = await apiJson(`/supplier${queryString ? `?${queryString}` : ""}`, { method: "GET" });

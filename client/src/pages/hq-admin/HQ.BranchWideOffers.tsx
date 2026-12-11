@@ -165,7 +165,7 @@ function OfferCard({ offer }: { offer: BranchWideOfferEntry }) {
 }
 
 function OffersListSection({ list }: { list: BranchWideOfferListResponse }) {
-    const { values, handleChange } = useFormSearchParams({ search: "" });
+    const { values, handleChange } = useFormSearchParams({ search: "" }, { debounceMs: 300 });
 
     return (
         <div className="flex w-[25%] flex-col gap-4">

@@ -146,19 +146,15 @@ export function BranchManager_BranchWideOffers() {
     const { list, options } = useLoaderData<BranchWideOffersPageData>();
 
     const [searchParams, setSearchParams] = useSearchParams();
-    const { values, handleChange } = useFormSearchParams({ search: "", page: "" });
+    // `page` is a default key with no form field, so a committed search captures page="" and the hook
+    // deletes the page param — a new search always restarts at page 1.
+    const { values, handleChange } = useFormSearchParams({ search: "", page: "" }, { debounceMs: 300 });
 
     const branch = options.branches[0];
     const branchDetails = branch ? `Branch ${formatBranchId(branch.branchId)}` : "No branch assigned";
 
-    const normalizedQuery = values.search.trim().toLowerCase();
-    const filteredOffers = list.items.filter((offer) => {
-        if (!normalizedQuery) return true;
-        const dateRange = `${formatMonthDay(new Date(offer.startDate))} - ${formatMonthDay(new Date(offer.endDate))}`;
-        return (
-            offer.offerName.toLowerCase().includes(normalizedQuery) || dateRange.toLowerCase().includes(normalizedQuery)
-        );
-    });
+    // Search is server-side (offer name/description); list.items is already the filtered page.
+    const hasSearchQuery = values.search.trim() !== "";
 
     const statCards = [
         {
@@ -260,17 +256,15 @@ export function BranchManager_BranchWideOffers() {
 
                     <Card.Body className="px-8 pb-6">
                         <div className="rounded-2xl border border-brown/15 bg-cream/20 p-6">
-                            {filteredOffers.length === 0 ? (
+                            {list.items.length === 0 ? (
                                 <div className="flex items-center justify-center rounded-xl border border-dashed border-brown/20 bg-off-white/60 px-6 py-10">
                                     <Text variant="slate-light" size="normal" weight="medium">
-                                        {normalizedQuery
-                                            ? `No offers match "${values.search}".`
-                                            : "No offers found."}
+                                        {hasSearchQuery ? `No offers match "${values.search}".` : "No offers found."}
                                     </Text>
                                 </div>
                             ) : (
                                 <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
-                                    {filteredOffers.map((offer) => (
+                                    {list.items.map((offer) => (
                                         <OfferCard key={offer.id} offer={offer} />
                                     ))}
                                 </div>

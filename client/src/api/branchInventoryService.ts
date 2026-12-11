@@ -16,7 +16,6 @@ import {
     buildQueryString,
     ensureOk,
     ensureOkOrRedirect,
-    extractQueryToObject,
     handleErrRedirect,
     redirectWithQuery,
     validateForm,
@@ -34,9 +33,9 @@ const parseItemId = (id?: string) => {
 // GET: Fetches the branch inventory
 export const getBranchInventory = async ({ request }: LoaderFunctionArgs): Promise<BranchInventoryListResponse> => {
     try {
-        const { query } = extractQueryToObject(request);
-
-        const queryString = buildQueryString({ ...query, limit: "100" });
+        // Fetch the full branch-scoped list once; the page filters/paginates client-side
+        // (`search`/`status`/`outOfStockSearch`/`stockSearch`/page keys), so forward none of them.
+        const queryString = buildQueryString({ limit: "1000" });
 
         // Main Fetch Request
         const res = await apiJson(`/branch-inventory${queryString ? `?${queryString}` : ""}`, { method: "GET" });

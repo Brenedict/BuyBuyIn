@@ -39,8 +39,16 @@ const fetchBranchWideOffers = async (
 ): Promise<BranchWideOfferListResponse> => {
     try {
         const { query } = extractQueryToObject(request);
+        const { search, page, offerStatus, offerType } = query;
 
-        const queryString = buildQueryString({ ...query, limit });
+        // Forward only the offer query params the server understands (drops e.g. NOTIF/ERROR).
+        const queryString = buildQueryString({
+            ...(search ? { search } : {}),
+            ...(page ? { page } : {}),
+            ...(offerStatus ? { offerStatus } : {}),
+            ...(offerType ? { offerType } : {}),
+            limit,
+        });
 
         // Main Fetch Request
         const res = await apiJson(`/branch-wide-offers${queryString ? `?${queryString}` : ""}`, { method: "GET" });

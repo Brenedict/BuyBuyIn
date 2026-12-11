@@ -1,6 +1,5 @@
 // General Imports
 import type { Request, Response } from "express";
-import apicache from "apicache";
 
 // BuyBuyin Shared Imports
 import { RoleType, type User } from "@buybuyin/shared/prisma/client";
@@ -30,8 +29,6 @@ import { jwtAccessAuth } from "../middlewares/passport.middleware";
 import SubscriptionService from "../service/subscription.service";
 import { HttpError } from "../utils/error.util";
 
-const cachePlans = apicache.middleware("5 minutes");
-
 // Parses a route param into a positive integer, throwing 404 otherwise.
 const parsePlanId = (raw: string | string[] | undefined): number => {
     if (typeof raw !== "string") throw new HttpError(404, "Subscription plan not found");
@@ -47,7 +44,6 @@ export default {
     plansGet: [
         jwtAccessAuth,
         requireAccessLevel("HQADMIN", "minimum"),
-        cachePlans,
         async (_req: Request, res: Response) => {
             return res.json(await SubscriptionService.getPlans());
         },
@@ -57,7 +53,6 @@ export default {
     planGet: [
         jwtAccessAuth,
         requireAccessLevel("SUPERADMIN", "exclusive"),
-        cachePlans,
         async (req: Request, res: Response) => {
             const planId = parsePlanId(req.params.id);
             const plan = await SubscriptionService.getPlanById(planId);

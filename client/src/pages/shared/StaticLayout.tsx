@@ -11,6 +11,7 @@ import { Text } from "../../components/Text";
 
 // Hooks
 import { useOfflineStatus } from "../../hooks/useOfflineStatus";
+import { useRevalidateOnFocus } from "../../hooks/useRevalidateOnFocus";
 
 // Context
 import { useGlobalContext } from "./AccessValidator";
@@ -38,6 +39,7 @@ function StaticLayout() {
     const { user } = useGlobalContext();
     const location = useLocation();
     const role = user?.role;
+    useRevalidateOnFocus();
     const { isOffline } = useOfflineStatus();
     const prevOfflineRef = useRef(isOffline);
     const [showBackOnline, setShowBackOnline] = useState(false);

@@ -35,7 +35,6 @@ import { formatBranchId, formatUserId } from "../../utils/formatId";
 export default function HQAdmin_ManageUsers() {
     const navigate = useNavigatePage();
 
-
     const { branches, managers } = useLoaderData<ManageUsersPageData>();
 
     // Branch States
@@ -127,7 +126,6 @@ export default function HQAdmin_ManageUsers() {
         </Card>
     );
 }
-
 
 function StatCardsSection({
     branches,
@@ -232,7 +230,9 @@ function BranchesSection({
                                     onChange={(e: any) => onLocationChange(e.target.value)}
                                     options={{
                                         "All Locations": "All Locations",
-                                        ...Object.fromEntries(uniqueLocations.map((loc: string) => [loc, loc] as const)),
+                                        ...Object.fromEntries(
+                                            uniqueLocations.map((loc: string) => [loc, loc] as const)
+                                        ),
                                     }}
                                 />
                             </div>
@@ -245,14 +245,24 @@ function BranchesSection({
                                     onChange={(e: any) => onLimitChange(e.target.value)}
                                     options={{
                                         "All Limits": "All Limits",
-                                        ...Object.fromEntries(uniqueLimits.map((limit: number) => [`${limit} Limits`, String(limit)] as const)),
+                                        ...Object.fromEntries(
+                                            uniqueLimits.map(
+                                                (limit: number) => [`${limit} Limits`, String(limit)] as const
+                                            )
+                                        ),
                                     }}
                                 />
                             </div>
                         </>
                     }
                     actions={
-                        <Button variant="main" size="medium" className="whitespace-nowrap" onClick={handleAdd} leftIcon={AddIcon}>
+                        <Button
+                            variant="main"
+                            size="medium"
+                            className="whitespace-nowrap"
+                            onClick={handleAdd}
+                            leftIcon={AddIcon}
+                        >
                             Add Branch
                         </Button>
                     }
@@ -270,6 +280,7 @@ function BranchesSection({
                         textVariant: "crimson",
                         textWeight: "medium",
                     }}
+                    pageKey={"branches_page"}
                     bordered={false}
                     rounded={false}
                     shadow={false}
@@ -338,7 +349,13 @@ function BranchManagersSection({
                         </div>
                     }
                     actions={
-                        <Button variant="main" size="medium" className="whitespace-nowrap" onClick={handleAdd} leftIcon={AddIcon}>
+                        <Button
+                            variant="main"
+                            size="medium"
+                            className="whitespace-nowrap"
+                            onClick={handleAdd}
+                            leftIcon={AddIcon}
+                        >
                             Register Manager
                         </Button>
                     }
@@ -356,6 +373,7 @@ function BranchManagersSection({
                         textVariant: "crimson",
                         textWeight: "medium",
                     }}
+                    pageKey={"managers_page"}
                     bordered={false}
                     rounded={false}
                     shadow={false}

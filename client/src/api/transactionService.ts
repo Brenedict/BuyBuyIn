@@ -6,7 +6,7 @@ import type { PaymentMethodType, TransactionStatusType } from "@buybuyin/shared/
 import type { TransactionSummaryQueryType } from "@buybuyin/shared/schema/transaction";
 
 // API Services
-import { apiJson, buildQueryString, ensureOk, extractQueryToObject, handleErrRedirect } from "./actionService";
+import { apiJson, buildQueryString, ensureOk, handleErrRedirect } from "./actionService";
 
 // Routes & Utils
 import { ROUTES } from "../routes/Routes";
@@ -66,15 +66,12 @@ const parseTransactionId = (id?: string) => {
 const fetchTransactions = async (
     { request }: LoaderFunctionArgs,
     redirectPath: string,
-    limit = "100"
+    limit = "1000"
 ): Promise<TransactionListResponse> => {
     try {
-        const { query } = extractQueryToObject(request);
-
-        // Exclude client-side table pagination param from API query (API also uses `page`).
-        const { page: _clientPage, ...apiQuery } = query as Record<string, string | undefined>;
-        void _clientPage;
-        const queryString = buildQueryString({ ...apiQuery, limit });
+        // Fetch the full branch-scoped list once; the page filters/paginates client-side
+        // (search/cashier/payment/quantity/timeframe/`page`), so forward no client query params.
+        const queryString = buildQueryString({ limit });
 
         // Main Fetch Request
         const res = await apiJson(`/transaction${queryString ? `?${queryString}` : ""}`, { method: "GET" });

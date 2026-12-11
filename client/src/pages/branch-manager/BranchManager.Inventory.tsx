@@ -125,10 +125,13 @@ function renderOutOfStockRow(item: BranchInventoryEntry) {
 export function BranchManager_Inventory() {
     const { items, summary } = useLoaderData<BranchInventoryListResponse>();
     // One query param per table so searching one table does not filter the others.
-    const { values, handleChange } = useFormSearchParams({
-        outOfStockSearch: "",
-        stockSearch: "",
-    });
+    const { values, handleChange } = useFormSearchParams(
+        {
+            outOfStockSearch: "",
+            stockSearch: "",
+        },
+        { debounceMs: 300 }
+    );
 
     const outOfStock = items.filter(
         (item) => item.status === "OUT_OF_STOCK" && matchesItem(item, values.outOfStockSearch)
@@ -314,4 +317,3 @@ export function BranchManager_Inventory() {
 }
 
 export default BranchManager_Inventory;
-

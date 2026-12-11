@@ -10,7 +10,7 @@ export const ProductQuerySchema = z.object({
     categoryId: queryNumber(z.number().int().positive()),
     supplierId: queryNumber(z.number().int().positive()),
     page: queryNumberWithFallback(z.number().int().min(1), 1),
-    limit: queryNumberWithFallback(z.number().int().min(1).max(100), 10),
+    limit: queryNumberWithFallback(z.number().int().min(1).max(1000), 10),
 });
 
 // ----------------------------- FORM SCHEMAS ----------------------------------------------

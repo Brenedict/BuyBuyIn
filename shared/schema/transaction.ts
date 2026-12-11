@@ -10,7 +10,7 @@ export const TransactionQuerySchema = z.object({
     status: z.enum(["PENDING", "VOID", "COMPLETE", "REFUNDED"]).optional(),
     paymentMethod: z.enum(["CASH", "ECASH", "CARD"]).optional(),
     page: z.coerce.number().int().min(1).default(1),
-    limit: z.coerce.number().int().min(1).max(100).default(10),
+    limit: z.coerce.number().int().min(1).max(1000).default(10),
 });
 
 const SummaryDateSchema = z

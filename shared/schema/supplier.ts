@@ -8,7 +8,7 @@ import { queryNumberWithFallback } from "./preprocess";
 export const SupplierQuerySchema = z.object({
     search: z.preprocess((value) => (value === "" || value === null ? undefined : value), z.string().trim().optional()),
     page: queryNumberWithFallback(z.number().int().min(1), 1),
-    limit: queryNumberWithFallback(z.number().int().min(1).max(100), 10),
+    limit: queryNumberWithFallback(z.number().int().min(1).max(1000), 10),
 });
 
 // ----------------------------- FORM SCHEMAS ----------------------------------------------

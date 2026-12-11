@@ -88,8 +88,24 @@ function renderCatalogueRow(product: CatalogueProduct) {
 // Main page
 export function HQ_Catalogue() {
     const { products, summary, suppliers, categories } = useLoaderData<CataloguePageData>();
-    const { values, handleChange } = useFormSearchParams({ search: "" });
+    const { values, handleChange } = useFormSearchParams({ search: "" }, { debounceMs: 300 });
     const navigate = useNavigatePage();
+
+    const search = values.search.trim().toLowerCase();
+    const filteredProducts = !search
+        ? products
+        : products.filter(
+              (product) =>
+                  product.productName.toLowerCase().includes(search) ||
+                  (product.category?.categoryName.toLowerCase().includes(search) ?? false) ||
+                  (product.supplier?.supplierName.toLowerCase().includes(search) ?? false)
+          );
+    const filteredSuppliers = !search
+        ? suppliers
+        : suppliers.filter((supplier) => supplier.supplierName.toLowerCase().includes(search));
+    const filteredCategories = !search
+        ? categories
+        : categories.filter((category) => category.categoryName.toLowerCase().includes(search));
 
     const handleAddSupplier = () => navigate(ROUTES.HQ_ADMIN.supplierAdd, true);
     const handleEditSupplier = (id: string | number) => () => navigate(ROUTES.HQ_ADMIN.supplierEdit(String(id)), true);
@@ -185,7 +201,7 @@ export function HQ_Catalogue() {
                                 <Table.Header text="Supplier" />
                                 <Table.Header text="Actions" />
                             </Table.Row>
-                            {products.map(renderCatalogueRow)}
+                            {filteredProducts.map(renderCatalogueRow)}
                         </Table>
                     </Card.Body>
                 </Card>
@@ -228,7 +244,7 @@ export function HQ_Catalogue() {
                                 <Table.Header text="Address" />
                                 <Table.Header text="Actions" />
                             </Table.Row>
-                            {suppliers.map((supplier) => (
+                            {filteredSuppliers.map((supplier) => (
                                 <Table.Row key={supplier.id}>
                                     <Table.Data text={supplier.supplierName} wrapWords />
                                     <Table.Data text={supplier.contactPerson} wrapWords />
@@ -288,7 +304,7 @@ export function HQ_Catalogue() {
                                 <Table.Header text="Products" />
                                 <Table.Header text="Actions" />
                             </Table.Row>
-                            {categories.map((category) => (
+                            {filteredCategories.map((category) => (
                                 <Table.Row key={category.id}>
                                     <Table.Data text={category.categoryName} wrapWords />
                                     <Table.Data text={(category.productCount ?? 0).toLocaleString()} />

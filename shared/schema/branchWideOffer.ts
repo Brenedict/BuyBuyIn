@@ -17,7 +17,7 @@ export const BranchWideOfferQuerySchema = z.object({
     offerStatus: BranchWideOfferStatusSchema.optional(),
     offerType: BranchWideOfferTypeSchema.optional(),
     page: queryNumberWithFallback(z.number().int().min(1), 1),
-    limit: queryNumberWithFallback(z.number().int().min(1).max(100), 10),
+    limit: queryNumberWithFallback(z.number().int().min(1).max(1000), 10),
 });
 
 // ----------------------------- FORM SCHEMAS ----------------------------------------------

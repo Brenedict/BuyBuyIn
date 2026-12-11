@@ -107,6 +107,7 @@ import { globalPopups } from "./GlobalPopupRoutes";
 
 // Predefined Routes
 import { ROLE_HOME, ROUTES } from "./Routes";
+import { createShouldRevalidate } from "./shouldRevalidate";
 
 // Cashier Pages and Popups (static for offline dev reliability)
 import Cashier_Dashboard from "../pages/cashier/Cashier.Dashboard";
@@ -235,6 +236,7 @@ export const protectedRoutes: RouteObject[] = [
                                 path: ROUTES.BRANCH_MANAGER.dashboard,
                                 element: <BranchManager_Dashboard />,
                                 loader: getBranchManagerDashboard,
+                                shouldRevalidate: createShouldRevalidate(["timeframe"]),
                                 children: [
                                     {
                                         path: "transactions/:id/view",
@@ -250,6 +252,7 @@ export const protectedRoutes: RouteObject[] = [
                                 path: ROUTES.BRANCH_MANAGER.inventory,
                                 element: <BranchManager_Inventory />,
                                 loader: getBranchInventory,
+                                shouldRevalidate: createShouldRevalidate([]),
                                 children: [
                                     {
                                         path: "item/add",
@@ -276,6 +279,7 @@ export const protectedRoutes: RouteObject[] = [
                                 path: ROUTES.BRANCH_MANAGER.manageUsers,
                                 element: <BranchManager_ManageUsers />,
                                 loader: getCashiers,
+                                shouldRevalidate: createShouldRevalidate([]),
                                 children: [
                                     {
                                         path: "cashier/add",
@@ -322,6 +326,7 @@ export const protectedRoutes: RouteObject[] = [
                                 path: ROUTES.BRANCH_MANAGER.branchOffers,
                                 element: <BranchManager_BranchWideOffers />,
                                 loader: getBranchWideOffersPage,
+                                shouldRevalidate: createShouldRevalidate(["search", "page"]),
                                 children: [
                                     {
                                         path: ":id/view",
@@ -336,6 +341,7 @@ export const protectedRoutes: RouteObject[] = [
                                 path: ROUTES.BRANCH_MANAGER.transactions,
                                 element: <BranchManager_Transactions />,
                                 loader: getBranchManagerTransactions,
+                                shouldRevalidate: createShouldRevalidate([]),
                                 children: [
                                     {
                                         path: ":id/view",
@@ -424,12 +430,14 @@ export const protectedRoutes: RouteObject[] = [
                                 path: ROUTES.HQ_ADMIN.dashboard,
                                 element: <HQ_Dashboard />,
                                 loader: getHqAdminDashboard,
+                                shouldRevalidate: createShouldRevalidate(["timeframe"]),
                                 children: [...globalPopups],
                             },
                             {
                                 path: ROUTES.HQ_ADMIN.catalogue,
                                 element: <HQ_Catalogue />,
                                 loader: getCataloguePage,
+                                shouldRevalidate: createShouldRevalidate([]),
                                 children: [
                                     {
                                         path: "product/add",
@@ -490,6 +498,7 @@ export const protectedRoutes: RouteObject[] = [
                                 path: ROUTES.HQ_ADMIN.manageUsers,
                                 element: <HQ_ManageUsers />,
                                 loader: getManageUsersPage,
+                                shouldRevalidate: createShouldRevalidate([]),
                                 children: [
                                     ...globalPopups,
                                     {
@@ -553,6 +562,7 @@ export const protectedRoutes: RouteObject[] = [
                                 path: ROUTES.HQ_ADMIN.subscriptions,
                                 element: <HQ_Subscriptions />,
                                 loader: getHQSubscriptionPage,
+                                shouldRevalidate: createShouldRevalidate([]),
                                 children: [
                                     {
                                         path: "billing",
@@ -588,6 +598,7 @@ export const protectedRoutes: RouteObject[] = [
                                 path: ROUTES.HQ_ADMIN.branchOffers,
                                 element: <HQ_BranchWideOffers />,
                                 loader: getHQBranchWideOffersPage,
+                                shouldRevalidate: createShouldRevalidate(["search"]),
                                 children: [
                                     {
                                         path: "save",
@@ -630,6 +641,7 @@ export const protectedRoutes: RouteObject[] = [
                                 path: ROUTES.SUPER_ADMIN.plans,
                                 element: <SuperAdmin_Plans />,
                                 loader: getPlansPage,
+                                shouldRevalidate: createShouldRevalidate([]),
                                 children: [
                                     {
                                         path: "add",
@@ -655,6 +667,7 @@ export const protectedRoutes: RouteObject[] = [
                                 path: ROUTES.SUPER_ADMIN.businesses,
                                 element: <SuperAdmin_Businesses />,
                                 loader: getBusinesses,
+                                shouldRevalidate: createShouldRevalidate([]),
                                 children: [
                                     {
                                         path: "add",
@@ -680,6 +693,7 @@ export const protectedRoutes: RouteObject[] = [
                                 path: ROUTES.SUPER_ADMIN.subscriptions,
                                 element: <SuperAdmin_Subscriptions />,
                                 loader: getSubscriptionBusinesses,
+                                shouldRevalidate: createShouldRevalidate([]),
                                 children: [
                                     {
                                         path: "add",
@@ -706,6 +720,7 @@ export const protectedRoutes: RouteObject[] = [
                                 path: ROUTES.SUPER_ADMIN.subscriberAccounts,
                                 element: <SuperAdmin_SubscriberAccounts />,
                                 loader: getSubscribers,
+                                shouldRevalidate: createShouldRevalidate([]),
                                 children: [
                                     {
                                         path: "add",

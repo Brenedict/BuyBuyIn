@@ -16,7 +16,6 @@ import {
     buildQueryString,
     ensureOk,
     ensureOkOrRedirect,
-    extractQueryToObject,
     handleErrRedirect,
     redirectWithQuery,
     validateForm,
@@ -36,11 +35,10 @@ const parseProductId = (id?: string) => {
     return Number.isInteger(productId) && productId > 0 ? productId : null;
 };
 
-// GET: Fetches the paginated catalogue listing
+// GET: Fetches the full catalogue listing (search/pagination handled client-side)
 export const getCatalogue = async ({ request }: LoaderFunctionArgs): Promise<CatalogueListResponse> => {
     try {
-        const { query } = extractQueryToObject(request);
-        const queryString = buildQueryString({ ...query, limit: "100" });
+        const queryString = buildQueryString({ limit: "1000" });
 
         // Main Fetch Request
         const res = await apiJson(`/product${queryString ? `?${queryString}` : ""}`, { method: "GET" });

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router";
+import { useOutletContext, useSearchParams } from "react-router";
 
 import { PopUp } from "../../PopUp";
 import { Button } from "../../Button";
@@ -11,6 +11,7 @@ import { ROUTES } from "../../../routes/Routes";
 import { formatMoney } from "../../../utils/moneyUtils";
 import { formatFullDate } from "../../../utils/dateUtils";
 import { getCashierTransactionSummary, type TransactionSummaryResponse } from "../../../api/transactionService";
+import type { CashierTransactionsOutletContext } from "../../../pages/cashier/Cashier.Transactions";
 
 const SUMMARY_BY_LABELS: Record<string, string> = {
     "closing-shift": "Shift by transaction time",
@@ -61,9 +62,7 @@ function SectionTitle({ children }: { children: string }) {
 export function SalesSummaryViewPopup() {
     const navigate = useNavigatePage();
     const [searchParams] = useSearchParams();
-    const [summary, setSummary] = useState<TransactionSummaryResponse | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState("");
+    const outletContext = useOutletContext<CashierTransactionsOutletContext | null>();
 
     const handleClose = () => navigate(ROUTES.CASHIER.transactions, true);
 
@@ -73,30 +72,58 @@ export function SalesSummaryViewPopup() {
             ? requestedSummaryBy
             : "closing-shift";
     const summaryByLabel = SUMMARY_BY_LABELS[summaryBy];
-    const from = searchParams.get("from") ?? undefined;
-    const to = searchParams.get("to") ?? undefined;
+    const from = searchParams.get("from") || undefined;
+    const to = searchParams.get("to") || undefined;
+
+    // Reuse the summary the transactions page already fetched when it was
+    // loaded for exactly these params; otherwise fetch it here (direct URL
+    // entry, page data not loaded yet, or params changed in the meantime).
+    const contextSummary =
+        outletContext?.summary &&
+        outletContext.summaryParams?.summaryBy === summaryBy &&
+        outletContext.summaryParams.from === from &&
+        outletContext.summaryParams.to === to
+            ? outletContext.summary
+            : null;
+
+    // Fetched results are keyed by the params they were loaded for; loading
+    // and error are derived from that key instead of being set synchronously
+    // in the effect.
+    const popupParamsKey = `${summaryBy}|${from ?? ""}|${to ?? ""}`;
+    const [fetchedSummary, setFetchedSummary] = useState<{ key: string; summary: TransactionSummaryResponse } | null>(
+        null
+    );
+    const [fetchError, setFetchError] = useState<{ key: string; message: string } | null>(null);
+    const [settledFetchKey, setSettledFetchKey] = useState<string | null>(null);
+
+    const summary = contextSummary ?? (fetchedSummary?.key === popupParamsKey ? fetchedSummary.summary : null);
+    const error = contextSummary ? "" : fetchError?.key === popupParamsKey ? fetchError.message : "";
+    const isLoading = !contextSummary && settledFetchKey !== popupParamsKey;
 
     useEffect(() => {
+        if (contextSummary) return;
+
         let active = true;
-        setIsLoading(true);
-        setError("");
         getCashierTransactionSummary({ summaryBy, from, to })
             .then((result) => {
-                if (active) setSummary(result);
+                if (active) setFetchedSummary({ key: popupParamsKey, summary: result });
             })
             .catch((loadError) => {
                 if (active) {
-                    setError(loadError instanceof Error ? loadError.message : "Unable to load sales summary.");
+                    setFetchError({
+                        key: popupParamsKey,
+                        message: loadError instanceof Error ? loadError.message : "Unable to load sales summary.",
+                    });
                 }
             })
             .finally(() => {
-                if (active) setIsLoading(false);
+                if (active) setSettledFetchKey(popupParamsKey);
             });
 
         return () => {
             active = false;
         };
-    }, [from, summaryBy, to]);
+    }, [contextSummary, popupParamsKey, summaryBy, from, to]);
 
     const totals = summary?.totals ?? { transactions: 0, totalSales: 0, discounts: 0, netSales: 0 };
     const groups = summary?.groups ?? [];

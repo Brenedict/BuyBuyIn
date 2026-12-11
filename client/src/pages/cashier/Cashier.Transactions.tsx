@@ -9,6 +9,7 @@ import GeneralInput from "../../components/inputs/GeneralInput";
 import SelectInput from "../../components/inputs/SelectInput";
 import { PageHeader } from "../../components/PageHeader";
 import { getCashierTransactionSummary, type TransactionSummaryResponse } from "../../api/transactionService";
+import type { TransactionSummaryQueryType } from "@buybuyin/shared/schema/transaction";
 import { formatMoney } from "../../utils/moneyUtils";
 
 import useNavigatePage from "../../hooks/useNavigatePage";
@@ -17,33 +18,95 @@ import { ROUTES } from "../../routes/Routes";
 
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 
+export type CashierTransactionsSummaryBy = TransactionSummaryQueryType["summaryBy"];
+
+export type CashierTransactionsSummaryParams = {
+    summaryBy: CashierTransactionsSummaryBy;
+    from?: string;
+    to?: string;
+};
+
+const summaryParamsMatch = (
+    a: CashierTransactionsSummaryParams | null,
+    b: CashierTransactionsSummaryParams | null
+): boolean => !!a && !!b && a.summaryBy === b.summaryBy && a.from === b.from && a.to === b.to;
+
+// Passed to the nested "view" popup via <Outlet> so it can reuse the summary
+// this page already fetched instead of requesting the identical summary
+// again. `summaryParams` records the params `summary` was actually loaded
+// for, so the popup only reuses it when its own params match.
+export type CashierTransactionsOutletContext = {
+    summary: TransactionSummaryResponse | null;
+    summaryParams: CashierTransactionsSummaryParams | null;
+};
+
 export function Cashier_Transactions() {
     const [dateFrom, setDateFrom] = useState("");
     const [dateTo, setDateTo] = useState("");
-    const [summaryBy, setSummaryBy] = useState("closing-shift");
+    const [summaryBy, setSummaryBy] = useState<CashierTransactionsSummaryBy>("closing-shift");
     const [summary, setSummary] = useState<TransactionSummaryResponse | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
-    const [summaryError, setSummaryError] = useState("");
+    const [loadedSummaryParams, setLoadedSummaryParams] = useState<CashierTransactionsSummaryParams | null>(null);
+    // Loading/error below are derived from which params the last settled
+    // fetch was for, instead of being set synchronously in the effect.
+    const [settledSummaryParams, setSettledSummaryParams] = useState<CashierTransactionsSummaryParams | null>(null);
+    const [summaryError, setSummaryError] = useState<{
+        params: CashierTransactionsSummaryParams;
+        message: string;
+    } | null>(null);
+    // Date inputs stay controlled by `dateFrom`/`dateTo`; only the refetch is
+    // debounced so picking/typing a date range does not fire on every change.
+    const [debouncedDateFrom, setDebouncedDateFrom] = useState("");
+    const [debouncedDateTo, setDebouncedDateTo] = useState("");
+
+    useEffect(() => {
+        const timer = window.setTimeout(() => {
+            setDebouncedDateFrom(dateFrom);
+            setDebouncedDateTo(dateTo);
+        }, 300);
+
+        return () => window.clearTimeout(timer);
+    }, [dateFrom, dateTo]);
 
     useEffect(() => {
         let active = true;
-        setIsLoading(true);
-        setSummaryError("");
-        getCashierTransactionSummary({ summaryBy, from: dateFrom || undefined, to: dateTo || undefined })
+        const fetchParams: CashierTransactionsSummaryParams = {
+            summaryBy,
+            from: debouncedDateFrom || undefined,
+            to: debouncedDateTo || undefined,
+        };
+        getCashierTransactionSummary(fetchParams)
             .then((result) => {
-                if (active) setSummary(result);
+                if (active) {
+                    setSummary(result);
+                    setLoadedSummaryParams(fetchParams);
+                }
             })
             .catch((error) => {
-                if (active) setSummaryError(error instanceof Error ? error.message : "Unable to load sales summary.");
+                if (active) {
+                    setSummaryError({
+                        params: fetchParams,
+                        message: error instanceof Error ? error.message : "Unable to load sales summary.",
+                    });
+                }
             })
             .finally(() => {
-                if (active) setIsLoading(false);
+                if (active) setSettledSummaryParams(fetchParams);
             });
 
         return () => {
             active = false;
         };
-    }, [dateFrom, dateTo, summaryBy]);
+    }, [debouncedDateFrom, debouncedDateTo, summaryBy]);
+
+    const currentSummaryParams: CashierTransactionsSummaryParams = {
+        summaryBy,
+        from: debouncedDateFrom || undefined,
+        to: debouncedDateTo || undefined,
+    };
+    const isLoading = !summaryParamsMatch(settledSummaryParams, currentSummaryParams);
+    const displayedSummaryError = summaryParamsMatch(summaryError?.params ?? null, currentSummaryParams)
+        ? (summaryError?.message ?? "")
+        : "";
 
     const totals = summary?.totals ?? { totalSales: 0, transactions: 0, discounts: 0, netSales: 0 };
     const currency = (amount: number) => `₱ ${formatMoney(amount)}`;
@@ -62,6 +125,9 @@ export function Cashier_Transactions() {
 
     const navigate = useNavigatePage();
 
+    // VIEW always uses the current input values. If the debounced fetch for
+    // them has not loaded yet, the popup's params won't match
+    // `loadedSummaryParams` and it fetches the summary itself.
     const handleView = () => {
         const query = new URLSearchParams({ summaryBy });
         if (dateFrom) query.set("from", dateFrom);
@@ -69,6 +135,8 @@ export function Cashier_Transactions() {
 
         navigate(`${ROUTES.CASHIER.transactionsView}?${query.toString()}`);
     };
+
+    const outletContext: CashierTransactionsOutletContext = { summary, summaryParams: loadedSummaryParams };
 
     return (
         <Card className="w-full">
@@ -118,7 +186,7 @@ export function Cashier_Transactions() {
                                         disabled={false}
                                         hidden={false}
                                         defaultValue={summaryBy}
-                                        onChange={(e) => setSummaryBy(e.target.value)}
+                                        onChange={(e) => setSummaryBy(e.target.value as CashierTransactionsSummaryBy)}
                                     ></SelectInput>
                                 </div>
                                 <Button
@@ -149,9 +217,9 @@ export function Cashier_Transactions() {
                         </div>
 
                         {isLoading && <Text variant="brown">Loading summary...</Text>}
-                        {summaryError && (
+                        {displayedSummaryError && (
                             <Text variant="crimson" role="alert">
-                                {summaryError}
+                                {displayedSummaryError}
                             </Text>
                         )}
 
@@ -220,7 +288,7 @@ export function Cashier_Transactions() {
                 </Card>
             </Card.Body>
 
-            <Outlet />
+            <Outlet context={outletContext} />
         </Card>
     );
 }

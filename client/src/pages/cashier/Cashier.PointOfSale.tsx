@@ -127,21 +127,24 @@ function SideBar({ isRetail, onToggleRetail }: { isRetail: boolean; onToggleReta
             <Button variant="grey" size="medium" onClick={() => navigate("discount")}>
                 <HotkeyLabel label="DISC" shortcut="3" />
             </Button>
+            <Button variant="grey" size="medium" onClick={() => navigate("overall")}>
+                <HotkeyLabel label="OVDISC" shortcut="4" />
+            </Button>
             <Button variant="grey" size="medium" onClick={() => navigate("checkprice")}>
-                <HotkeyLabel label="CHK PRC" shortcut="4" />
+                <HotkeyLabel label="CHK PRC" shortcut="5" />
             </Button>
             <Button variant={isRetail ? "main" : "secondary"} size="medium" onClick={onToggleRetail}>
-                <HotkeyLabel label={isRetail ? "Retail" : "Wholesale"} shortcut="5" />
+                <HotkeyLabel label={isRetail ? "Retail" : "Wholesale"} shortcut="6" />
             </Button>
             <Button variant="grey" size="medium" onClick={() => navigate("reprint")}>
-                <HotkeyLabel label="REPRINT" shortcut="6" />
+                <HotkeyLabel label="REPRINT" shortcut="7" />
             </Button>
             {/*TODO: Remove this button I think because its redundant*/}
             <Button variant="grey" size="medium" onClick={() => navigate("suspended")}>
-                <HotkeyLabel label="SUSPENDED" shortcut="7" />
+                <HotkeyLabel label="SUSPENDED" shortcut="8" />
             </Button>
             <Button variant="grey" size="medium" onClick={() => navigate("cashout")}>
-                <HotkeyLabel label="CASHOUT" shortcut="8" />
+                <HotkeyLabel label="CASHOUT" shortcut="9" />
             </Button>
         </nav>
     );
@@ -194,7 +197,6 @@ export function Cashier_PointOfSale() {
     }, [offline.isOffline, paymentMethod]);
 
     const getBasePrice = (product: BranchInventoryProduct) => (isRetail ? product.shelfPrice : product.basePrice);
-    const getEffectiveUnitPrice = (product: BranchInventoryProduct) => getBasePrice(product);
 
     const roundMoney = (value: number): number => Math.round(value * 100) / 100;
     const getDiscountedUnitPrice = (price: number, discountType: "PERCENTAGE" | "FIXED_VALUE", value: number): number =>
@@ -240,9 +242,6 @@ export function Cashier_PointOfSale() {
     const itemCount =
         cart.reduce((total, line) => total + line.quantity, 0) +
         bundleLines.reduce((total, line) => total + line.quantity, 0);
-    const subtotal = cart.reduce((total, line) => total + getEffectiveUnitPrice(line.product) * line.quantity, 0);
-    const [seniorDiscountCustomer, setSeniorDiscountCustomer] = useState<SeniorDiscountCustomer | null>(null);
-    const appliedDiscount = seniorDiscountCustomer ? Math.round(subtotal * 0.2 * 100) / 100 : 0;
 
     const isOfferActiveNow = (offer: BranchWideOfferEntry): boolean => {
         if (offer.offerStatus !== "ENABLED") return false;
@@ -264,20 +263,35 @@ export function Cashier_PointOfSale() {
     );
     const selectedOverallOffer = applicableOverallOffers.find((offer) => offer.id === selectedOverallOfferId) ?? null;
 
-    const computeOverallDiscount = (offer: BranchWideOfferEntry | null, baseSubtotal: number): number => {
+    // Overall offers discount each standalone unit individually; bundle lines are excluded.
+    const getStandaloneUnitPrice = (product: BranchInventoryProduct, offer: BranchWideOfferEntry | null): number => {
+        const baseUnitPrice = getBasePrice(product);
+        if (!offer || offer.discountType === null || offer.overallDiscountValue === null) return baseUnitPrice;
+        return getDiscountedUnitPrice(baseUnitPrice, offer.discountType, offer.overallDiscountValue);
+    };
+    const getEffectiveUnitPrice = (product: BranchInventoryProduct) =>
+        getStandaloneUnitPrice(product, selectedOverallOffer);
+
+    const computeOverallDiscount = (offer: BranchWideOfferEntry | null): number => {
         if (!offer || offer.overallDiscountValue === null || offer.discountType === null) return 0;
-        const raw =
-            offer.discountType === "PERCENTAGE"
-                ? (baseSubtotal * offer.overallDiscountValue) / 100
-                : offer.overallDiscountValue;
-        return Math.round(Math.min(Math.max(raw, 0), Math.max(baseSubtotal, 0)) * 100) / 100;
+        const baseSubtotal = cart.reduce((sum, line) => sum + getBasePrice(line.product) * line.quantity, 0);
+        const aggregate = cart.reduce(
+            (sum, line) =>
+                sum + (getBasePrice(line.product) - getStandaloneUnitPrice(line.product, offer)) * line.quantity,
+            0
+        );
+        return roundMoney(Math.min(Math.max(aggregate, 0), Math.max(baseSubtotal, 0)));
     };
 
-    const overallDiscount = computeOverallDiscount(selectedOverallOffer, subtotal);
+    // Standalone subtotal after the per-unit overall discount; senior discount is based on this amount.
+    const subtotal = cart.reduce((total, line) => total + getEffectiveUnitPrice(line.product) * line.quantity, 0);
+    const [seniorDiscountCustomer, setSeniorDiscountCustomer] = useState<SeniorDiscountCustomer | null>(null);
+    const appliedDiscount = seniorDiscountCustomer ? Math.round(subtotal * 0.2 * 100) / 100 : 0;
+    const overallDiscount = computeOverallDiscount(selectedOverallOffer);
     const bundleSubtotal = roundMoney(
         bundleLines.reduce((sum, line) => sum + getBundleUnitPrice(line.offer) * line.quantity, 0)
     );
-    const total = Math.max(0, Math.round((subtotal + bundleSubtotal - overallDiscount - appliedDiscount) * 100) / 100);
+    const total = Math.max(0, Math.round((subtotal + bundleSubtotal - appliedDiscount) * 100) / 100);
     const hasCheckoutItems = cart.length > 0 || bundleLines.length > 0;
     const vatAmount = Math.round(((total * 12) / 112) * 100) / 100;
 
@@ -434,7 +448,7 @@ export function Cashier_PointOfSale() {
             const productItems = cart.map((line) => ({
                 productId: line.product.id,
                 quantity: line.quantity,
-                currentPrice: getEffectiveUnitPrice(line.product),
+                currentPrice: getBasePrice(line.product),
                 isBundle: false,
             }));
             const bundleItems = bundleLines.map((line) => ({
@@ -548,7 +562,7 @@ export function Cashier_PointOfSale() {
                     ...cart.map((line) => ({
                         productId: line.product.id,
                         quantity: line.quantity,
-                        currentPrice: getEffectiveUnitPrice(line.product),
+                        currentPrice: getBasePrice(line.product),
                         isBundle: false,
                     })),
                     ...bundleLines.map((line) => ({
@@ -618,6 +632,7 @@ export function Cashier_PointOfSale() {
             "6": () => navigate("reprint"),
             "7": () => navigate("suspended"),
             "8": () => navigate("cashout"),
+            "9": () => navigate("overall"),
         };
         const bottomActions: Record<string, () => void> = {
             "1": () => setPaymentMethod("CASH"),
@@ -675,7 +690,7 @@ export function Cashier_PointOfSale() {
                 voidCurrentSale,
                 overallOfferOptions: applicableOverallOffers.map((offer) => ({
                     offer,
-                    discountAmount: computeOverallDiscount(offer, subtotal),
+                    discountAmount: computeOverallDiscount(offer),
                 })),
                 selectedOverallOfferId,
                 onSelectOverallOffer: (offerId) => setSelectedOverallOfferId(offerId),
@@ -802,7 +817,11 @@ export function Cashier_PointOfSale() {
                                                 onClick={() => openQuantityPopup(line.product)}
                                             />
                                             <Table.Data
-                                                text="—"
+                                                text={
+                                                    selectedOverallOffer
+                                                        ? formatCurrency(getEffectiveUnitPrice(line.product))
+                                                        : "—"
+                                                }
                                                 className="cursor-pointer"
                                                 onClick={() => openQuantityPopup(line.product)}
                                             />
@@ -835,7 +854,11 @@ export function Cashier_PointOfSale() {
                                                     />
                                                 </div>
                                             </Table.Data>
-                                            <Table.Data text={`Bundle: ${line.offer.offerName}`} />
+                                            <Table.Data>
+                                                <button type="button" className="text-brown">
+                                                    Bundle: {line.offer.offerName}
+                                                </button>
+                                            </Table.Data>
                                             <Table.Data text={formatCurrency(getBundleBaseTotal(line.offer))} />
                                             <Table.Data text={formatCurrency(getBundleUnitPrice(line.offer))} />
                                             <Table.Data

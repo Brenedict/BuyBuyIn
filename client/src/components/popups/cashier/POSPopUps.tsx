@@ -158,22 +158,11 @@ export function AddItemPopUp() {
 }
 export function DiscountPopUp() {
     const navigate = useNavigatePage();
-    const {
-        subtotal,
-        discount,
-        seniorDiscountCustomer,
-        setSeniorDiscountCustomer,
-        overallOfferOptions,
-        selectedOverallOfferId,
-        onSelectOverallOffer,
-    } = usePos();
+    const { subtotal, discount, seniorDiscountCustomer, setSeniorDiscountCustomer } = usePos();
     const [isEnabled, setIsEnabled] = useState(seniorDiscountCustomer !== null);
     const [customerId, setCustomerId] = useState(seniorDiscountCustomer?.id ?? "");
     const [customerName, setCustomerName] = useState(seniorDiscountCustomer?.name ?? "");
     const [error, setError] = useState("");
-
-    const formatCurrency = (amount: number) =>
-        new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(amount);
 
     const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -237,46 +226,6 @@ export function DiscountPopUp() {
                         {new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(discount)}
                     </Text>
                 </div>
-                <div className="flex flex-col gap-2">
-                    <Text variant="brown" weight="bold" size="medium">
-                        Overall Offer
-                    </Text>
-                    <label className="flex items-center gap-2 text-brown" data-no-drag>
-                        <input
-                            type="radio"
-                            name="overall-offer"
-                            checked={selectedOverallOfferId === null}
-                            onChange={() => onSelectOverallOffer(null)}
-                        />
-                        None
-                    </label>
-                    {overallOfferOptions.map(({ offer, discountAmount }) => (
-                        <label key={offer.id} className="flex items-center gap-2 text-brown" data-no-drag>
-                            <input
-                                type="radio"
-                                name="overall-offer"
-                                checked={selectedOverallOfferId === offer.id}
-                                onChange={() => onSelectOverallOffer(offer.id)}
-                            />
-                            <span>
-                                {offer.offerName}
-                                {offer.discountType && offer.overallDiscountValue !== null
-                                    ? ` - ${
-                                          offer.discountType === "PERCENTAGE"
-                                              ? `${offer.overallDiscountValue}% off`
-                                              : `${formatCurrency(offer.overallDiscountValue)} off`
-                                      }`
-                                    : ""}
-                                {` (−${formatCurrency(discountAmount)})`}
-                            </span>
-                        </label>
-                    ))}
-                    {overallOfferOptions.length === 0 && (
-                        <Text size="small" variant="slate-light">
-                            No overall offers available
-                        </Text>
-                    )}
-                </div>
                 {error && (
                     <Text variant="crimson" role="alert">
                         {error}
@@ -291,6 +240,74 @@ export function DiscountPopUp() {
                     </Button>
                 </div>
             </form>
+        </PopUp>
+    );
+}
+
+export function OverallOfferPopUp() {
+    const navigate = useNavigatePage();
+    const { overallOfferOptions, selectedOverallOfferId, onSelectOverallOffer } = usePos();
+    const [draftOverallOfferId, setDraftOverallOfferId] = useState<number | null>(selectedOverallOfferId);
+
+    const formatCurrency = (amount: number) =>
+        new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(amount);
+
+    return (
+        <PopUp title="Overall Offer">
+            <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-2">
+                    <label className="flex items-center gap-2 text-brown" data-no-drag>
+                        <input
+                            type="radio"
+                            name="overall-offer"
+                            checked={draftOverallOfferId === null}
+                            onChange={() => setDraftOverallOfferId(null)}
+                        />
+                        None
+                    </label>
+                    {overallOfferOptions.map(({ offer }) => (
+                        <label key={offer.id} className="flex items-center gap-2 text-brown" data-no-drag>
+                            <input
+                                type="radio"
+                                name="overall-offer"
+                                checked={draftOverallOfferId === offer.id}
+                                onChange={() => setDraftOverallOfferId(offer.id)}
+                            />
+                            <span>
+                                {offer.offerName}
+                                {offer.discountType && offer.overallDiscountValue !== null
+                                    ? ` - ${
+                                          offer.discountType === "PERCENTAGE"
+                                              ? `${offer.overallDiscountValue}% off`
+                                              : `${formatCurrency(offer.overallDiscountValue)} off`
+                                      }`
+                                    : ""}
+                            </span>
+                        </label>
+                    ))}
+                    {overallOfferOptions.length === 0 && (
+                        <Text size="small" variant="slate-light">
+                            No overall offers available
+                        </Text>
+                    )}
+                </div>
+                <div className="flex justify-center gap-4">
+                    <Button
+                        type="button"
+                        variant="main"
+                        size="medium"
+                        onClick={() => {
+                            onSelectOverallOffer(draftOverallOfferId);
+                            navigate();
+                        }}
+                    >
+                        Apply
+                    </Button>
+                    <Button type="button" size="medium" variant="grey" onClick={() => navigate()}>
+                        Cancel
+                    </Button>
+                </div>
+            </div>
         </PopUp>
     );
 }

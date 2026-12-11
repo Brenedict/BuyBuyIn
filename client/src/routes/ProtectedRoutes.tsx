@@ -120,6 +120,7 @@ import {
     CashPaymentPopup,
     DiscountPopUp,
     ECashPaymentPopup,
+    OverallOfferPopUp,
     QtyPopUp,
 } from "../components/popups/cashier/POSPopUps";
 import {
@@ -385,6 +386,7 @@ export const protectedRoutes: RouteObject[] = [
                                     { path: "item", element: <SearchItemPopup /> },
                                     { path: "search", element: <SearchItemPopup /> },
                                     { path: "discount", element: <DiscountPopUp /> },
+                                    { path: "overall", element: <OverallOfferPopUp /> },
                                     { path: "cashout", element: <CashOutPopup /> },
                                     { path: "checkprice", element: <CheckPricePopup /> },
                                     { path: "suspended", element: <ResumeTransactionsPopup /> },

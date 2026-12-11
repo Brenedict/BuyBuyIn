@@ -172,7 +172,7 @@ function OffersListSection({ list }: { list: BranchWideOfferListResponse }) {
             <Form onChange={handleChange}>
                 <SearchInput name="search" placeholder="Search Offers" defaultValue={values.search} />
             </Form>
-            <section className="flex flex-col gap-6 pr-3 *:shrink-0 max-h-[520px] overflow-y-auto">
+            <section className="flex flex-col gap-6 pr-3 *:shrink-0 max-h-screen overflow-y-auto">
                 {list.items.length === 0 ? (
                     <div className="rounded-xl border border-dashed border-brown/20 bg-cream/40 px-4 py-8 text-center">
                         <Text variant="slate-light" size="normal" weight="medium">

@@ -53,6 +53,14 @@ export const DefaultVariant: Story = {
     },
 };
 
+export const PlaceholderVariant: Story = {
+    args: {
+        defaultValue: "",
+        placeholder: "Select an option",
+    },
+    render: renderSelect,
+};
+
 export const ButtonVariant: Story = {
     args: {
         variant: "button",
@@ -81,10 +89,7 @@ export const Comparison: Story = {
             <Card isGlass={false}>
                 <Card.Body className="flex flex-col gap-4">
                     {/* Standard Variant */}
-                    <SelectInput
-                        {...args}
-                        options={{ "Standard 1": "option1", "Standard 2": "option2" }}
-                    />
+                    <SelectInput {...args} options={{ "Standard 1": "option1", "Standard 2": "option2" }} />
 
                     {/* Button Variant */}
                     <SelectInput

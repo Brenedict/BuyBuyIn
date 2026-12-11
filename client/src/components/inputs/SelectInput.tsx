@@ -22,6 +22,7 @@ interface SelectInputProp extends LabelProp, Omit<React.SelectHTMLAttributes<HTM
     name?: string;
     options: Record<string, string>;
     defaultValue: string;
+    placeholder?: string;
     variant?: "default" | "button";
     onChange?: (e: React.ChangeEvent<HTMLSelectElement>) => void;
 }
@@ -39,6 +40,7 @@ interface SelectInputVariantProps {
     isOpen: boolean;
     onToggle: () => void;
     selectedLabel: string;
+    isPlaceholder?: boolean;
     className?: string;
     placement?: DropdownPlacement;
     triggerRef: React.RefObject<HTMLElement | null>;
@@ -52,6 +54,7 @@ export default function SelectInput({
     labelVariant,
     options,
     defaultValue,
+    placeholder,
     variant = "default",
     className,
     onChange,
@@ -72,7 +75,9 @@ export default function SelectInput({
 
     const optionEntries = Object.entries(options);
     const optionCount = optionEntries.length;
-    const selectedLabel = optionEntries.find(([, value]) => value === selectedValue)?.[0] ?? selectedValue;
+    const foundLabel = optionEntries.find(([, value]) => value === selectedValue)?.[0];
+    const selectedLabel = foundLabel ?? placeholder ?? selectedValue;
+    const isPlaceholder = foundLabel === undefined && placeholder !== undefined;
     const isDefaultVariant = variant === "default";
 
     const close = useCallback(() => setIsOpen(false), []);
@@ -179,6 +184,7 @@ export default function SelectInput({
                     isOpen={isOpen}
                     onToggle={handleToggle}
                     selectedLabel={selectedLabel}
+                    isPlaceholder={isPlaceholder}
                     className={className}
                     placement={dropdownPosition.placement}
                     triggerRef={triggerRef}
@@ -188,6 +194,7 @@ export default function SelectInput({
                     isOpen={isOpen}
                     onToggle={handleToggle}
                     selectedLabel={selectedLabel}
+                    isPlaceholder={isPlaceholder}
                     className={className}
                     placement={dropdownPosition.placement}
                     triggerRef={triggerRef}
@@ -214,6 +221,7 @@ function SelectInputDefaultVariant({
     isOpen,
     onToggle,
     selectedLabel,
+    isPlaceholder,
     className,
     placement = "bottom",
     triggerRef,
@@ -240,14 +248,14 @@ function SelectInputDefaultVariant({
                 }
             }}
             className={`
-                flex justify-between items-center px-4 border border-[#cfcabd]
+                flex justify-between items-center px-4 min-h-[48px] border border-[#cfcabd]
                 bg-off-white w-full min-w-48 placeholder-slate-light hover:bg-off-white-border transition-colors duration-150
                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2
                 ${isOpenStyle}
                 ${className ?? ""}
             `}
         >
-            <Text variant="black" size="normal" weight="medium" className="py-3">
+            <Text variant={isPlaceholder ? "slate-light" : "black"} size="normal" weight="medium" className="py-3">
                 {selectedLabel}
             </Text>
 

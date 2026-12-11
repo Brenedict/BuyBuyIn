@@ -55,6 +55,56 @@ const normalizeTransactionItems = (items: TransactionFormCreateType["items"]): P
     });
 };
 
+const getProductQuantities = (items: Array<{ productId: number | null; quantity: number }>) => {
+    const quantities = new Map<number, number>();
+
+    for (const item of items) {
+        if (item.productId === null) continue;
+        quantities.set(item.productId, (quantities.get(item.productId) ?? 0) + item.quantity);
+    }
+
+    return [...quantities.entries()].sort(([productIdA], [productIdB]) => productIdA - productIdB);
+};
+
+const decreaseInventory = async (
+    tx: Prisma.TransactionClient,
+    branchId: number,
+    items: Array<{ productId: number | null; quantity: number }>
+) => {
+    for (const [productId, quantity] of getProductQuantities(items)) {
+        const inventory = await tx.branchInventoryItem.findFirst({
+            where: { branchId, productId },
+            select: { id: true, product: { select: { productName: true } } },
+        });
+
+        if (!inventory) {
+            throw new HttpError(409, "A product in this transaction is not stocked at this branch.");
+        }
+
+        const updated = await tx.branchInventoryItem.updateMany({
+            where: { id: inventory.id, quantity: { gte: quantity } },
+            data: { quantity: { decrement: quantity } },
+        });
+
+        if (updated.count !== 1) {
+            throw new HttpError(409, `Not enough stock for ${inventory.product?.productName ?? "this product"}.`);
+        }
+    }
+};
+
+const increaseInventory = async (
+    tx: Prisma.TransactionClient,
+    branchId: number,
+    items: Array<{ productId: number | null; quantity: number }>
+) => {
+    for (const [productId, quantity] of getProductQuantities(items)) {
+        await tx.branchInventoryItem.updateMany({
+            where: { branchId, productId },
+            data: { quantity: { increment: quantity } },
+        });
+    }
+};
+
 type SyncItemResult = {
     idempotencyKey: string;
     status: "synced" | "duplicate" | "conflict" | "error";
@@ -339,6 +389,8 @@ export default {
                     }
                 }
 
+                await decreaseInventory(tx, branchId, priced.rows);
+
                 const created = await tx.transaction.create({
                     data: {
                         totalPrice: priced.totalPrice,
@@ -407,6 +459,8 @@ export default {
         const priced = await TransactionPricingService.priceItems(normalizedItems, requestor, prisma, new Date(), input.discount ?? 0);
 
         const transaction = await prisma.$transaction(async (tx) => {
+            await decreaseInventory(tx, branchId, priced.rows);
+
             const created = await tx.transaction.create({
                 data: {
                     totalPrice: priced.totalPrice,
@@ -437,6 +491,37 @@ export default {
         }
 
         return transaction;
+    },
+
+    async completePendingPaymentTransaction(transactionId: number): Promise<void> {
+        await prisma.transaction.updateMany({
+            where: { id: transactionId, status: "PENDING" },
+            data: { status: "COMPLETE" },
+        });
+    },
+
+    async voidPendingPaymentTransaction(transactionId: number): Promise<void> {
+        await prisma.$transaction(async (tx) => {
+            const updated = await tx.transaction.updateMany({
+                where: { id: transactionId, status: "PENDING" },
+                data: { status: "VOID" },
+            });
+
+            if (updated.count === 0) return;
+
+            const items = await tx.transactionItem.findMany({
+                where: { transactionId },
+                select: { productId: true, quantity: true },
+            });
+            const transaction = await tx.transaction.findUnique({
+                where: { id: transactionId },
+                select: { branchId: true },
+            });
+
+            if (transaction?.branchId !== null && transaction?.branchId !== undefined) {
+                await increaseInventory(tx, transaction.branchId, items);
+            }
+        });
     },
 
     async updateTransaction(

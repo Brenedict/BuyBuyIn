@@ -666,11 +666,42 @@ describe("Branch wide offer routes", () => {
             expect(res.body).toHaveProperty("error");
         });
 
-        it("forbids cashiers and anonymous requests from reading offers", async () => {
+        it("allows cashiers to read only enabled offers visible to their branch", async () => {
+            const draftOffer = await prisma.branchWideOffer.create({
+                data: buildMockOffer({
+                    offerName: "Draft Branch Offer",
+                    businessId: catalogue.business.id,
+                    isExclusive: false,
+                    offerStatus: "DRAFT",
+                }),
+            });
+            const disabledOffer = await prisma.branchWideOffer.create({
+                data: buildMockOffer({
+                    offerName: "Disabled Branch Offer",
+                    businessId: catalogue.business.id,
+                    isExclusive: false,
+                    offerStatus: "DISABLED",
+                }),
+            });
+
             setCurrentAuthUser(users.cashier);
 
-            await request(app).get("/branch-wide-offers").expect(403);
+            const res = await request(app).get("/branch-wide-offers").expect(200);
 
+            const body = res.body as BranchWideOfferListResponse;
+
+            expect(body.items.every((offer) => offer.offerStatus === "ENABLED")).toBe(true);
+            expect(body.items.map((offer) => offer.offerName)).toEqual(["Branch One Exclusive", "All Branch Sale"]);
+            expect(body.items.map((offer) => offer.id)).not.toContain(draftOffer.id);
+            expect(body.items.map((offer) => offer.id)).not.toContain(disabledOffer.id);
+            expect(body.items.map((offer) => offer.id)).not.toContain(offers.branchTwoExclusive.id);
+
+            await request(app).get(`/branch-wide-offers/${offers.allBranch.id}`).expect(200);
+            await request(app).get(`/branch-wide-offers/${draftOffer.id}`).expect(404);
+            await request(app).get(`/branch-wide-offers/${disabledOffer.id}`).expect(404);
+        });
+
+        it("forbids anonymous requests from reading offers", async () => {
             setCurrentAuthUser(null);
 
             await request(app).get("/branch-wide-offers").expect(401);

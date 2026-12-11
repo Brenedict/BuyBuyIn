@@ -43,6 +43,11 @@ router.post("/cashier-account", controller.cashierAccountPost);
 router.get("/verify-email", controller.verifyEmailRegistrationToken);
 router.post("/complete-account", controller.completeAccountRegistration);
 
+// --------------------- Password Reset for all Roles (public) --------------------------------
+router.post("/forgot-password", controller.forgotPasswordPost);
+router.get("/reset-password/verify", controller.verifyPasswordResetToken);
+router.post("/reset-password", controller.resetPassword);
+
 // --------------------- SINGLE GET / EDIT / DELETE (Business) ----------------------------
 router.get("/businesses/:businessId", controller.businessSingleGet);
 router.patch("/businesses/:businessId", controller.businessPatch);

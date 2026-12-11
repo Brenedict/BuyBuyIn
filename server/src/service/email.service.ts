@@ -5,6 +5,7 @@
  * Description: Sends account related emails with failover support.
  * (1) Sends the account registration / activation confirmation email.
  * (2) Sends the account successfully registered success email.
+ * (3) Sends the password reset email.
  *
  * SMTP failover: Gmail is tried first, then a backup Gmail account
  * (GMAIL_SMTP_BACKUP_*) is used if the primary is unavailable / hits its
@@ -26,6 +27,7 @@ import TemplateUtil from "../utils/htmlTemplate.util";
 export type AssignableRole = Exclude<RoleType, "SUPERADMIN">;
 
 const FALLBACK_REGISTRATION_TOKEN_EXPIRATION = "1d";
+const FALLBACK_PASSWORD_RESET_TOKEN_EXPIRATION = "5m";
 
 type ProviderConfig = {
     name: string;
@@ -135,6 +137,31 @@ export default {
         return sendWithFailover({
             to: email,
             subject: "Account Registered Successfully",
+            html,
+        });
+    },
+
+    async sendPasswordResetEmail(hashedToken: string, fullName: string, email: string) {
+        const baseUrl = process.env.FRONTEND_URL;
+        const smtpExpirationOffset =
+            process.env.SMTP_PASSWORD_RESET_EXPIRATION || FALLBACK_PASSWORD_RESET_TOKEN_EXPIRATION;
+
+        if (!baseUrl) {
+            console.error("[Email] FRONTEND_URL is not configured.");
+            return false;
+        }
+
+        const html = TemplateUtil.formatPasswordResetTemplate(
+            baseUrl,
+            hashedToken,
+            smtpExpirationOffset,
+            fullName,
+            email
+        );
+
+        return sendWithFailover({
+            to: email,
+            subject: "Password Reset Request",
             html,
         });
     },

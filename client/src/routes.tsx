@@ -5,6 +5,7 @@ import type { RouteObject } from "react-router";
 import { authRoutes } from "./routes/AuthRoutes";
 import { protectedRoutes } from "./routes/ProtectedRoutes";
 import { accountVerificationRoutes } from "./routes/RegistrationRoutes";
+import { passwordResetRoutes } from "./routes/PasswordResetRoutes";
 
 import { LoaderWrapper } from "./context/LoadingContext";
 
@@ -18,6 +19,9 @@ const routes: RouteObject[] = [
 
             // Emailed account verification link: /verify-email?token=...
             ...accountVerificationRoutes,
+
+            // Forgot / reset password: /forgot-password and /reset-password?token=...
+            ...passwordResetRoutes,
 
             // Role based URLs: /cashier, /branch-manager, /hq-admin, /super-admin
             ...protectedRoutes,

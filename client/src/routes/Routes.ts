@@ -3,6 +3,8 @@ import type { RoleType } from "@buybuyin/shared/prisma/enums";
 
 export const ROUTES = {
     AUTH: "/auth",
+    FORGOT_PASSWORD: "/forgot-password",
+    RESET_PASSWORD: "/reset-password",
     FORBIDDEN: "/forbidden",
 
     VERIFY_ACCOUNT: "/verify-email",

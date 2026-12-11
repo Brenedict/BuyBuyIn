@@ -134,6 +134,7 @@ export type DeleteContextData = {
 };
 
 // Payload for completing an account's registration (set password) via the emailed verification link.
+// Also reused as the payload for setting a new password via the emailed password reset link.
 export const CompleteAccountRegistrationSchema = zfd.formData(
     z
         .object({
@@ -147,3 +148,12 @@ export const CompleteAccountRegistrationSchema = zfd.formData(
 );
 
 export type CompleteAccountRegistrationSchemaType = z.infer<typeof CompleteAccountRegistrationSchema>;
+
+// Payload for requesting a password reset link via email.
+export const ForgotPasswordSchema = zfd.formData(
+    z.object({
+        email: z.email("Enter a valid email address").trim().min(1, "Email cannot be empty").max(256),
+    })
+);
+
+export type ForgotPasswordSchemaType = z.infer<typeof ForgotPasswordSchema>;

@@ -6,6 +6,7 @@
  * (1) Creates new accounts (temporary password + reset token) per role.
  * (2) Registers the reset token used for account activation.
  * (3) Completes the account registration by storing the final password.
+ * (4) Handles the password reset request / completion flow (shares the reset token column).
  */
 // ==============================================================
 
@@ -41,6 +42,7 @@ const ACCOUNT_STATUS_UPDATE = {
 } as const;
 
 const FALLBACK_REGISTRATION_TOKEN_EXPIRATION = "1d";
+const FALLBACK_PASSWORD_RESET_TOKEN_EXPIRATION = "5m";
 
 export default {
     createNewBusinessEntity(business: BusinessEntityRegistrationSchemaType) {
@@ -135,6 +137,71 @@ export default {
         const updatedUser = {
             password: hashedPassword,
             accountStatus: "ACTIVE",
+            resetToken: null,
+            resetTokenExpiresAt: null,
+        } as User;
+
+        return UserModel.updateUser(userId, updatedUser);
+    },
+
+    // ----------------------------- PASSWORD RESET ---------------------------------
+
+    // Requests a password reset link. The response to the caller is always generic so the
+    // endpoint cannot be used to discover which emails are registered.
+    async requestPasswordReset(email: string) {
+        const user = await UserModel.getByEmail(email);
+
+        // Only active accounts can log in, so only they need a reset link. Unverified accounts
+        // still use the registration / verification link, deactivated ones are blocked by an admin.
+        if (!user || user.accountStatus !== "ACTIVE") return false;
+
+        // Generates hashed token for the password reset URL query (e.g. /reset-password?token=...)
+        const hashedToken = HashUtil.generateRandomHashedToken();
+
+        const emailSent = await EmailService.sendPasswordResetEmail(
+            hashedToken,
+            user.fullName as string,
+            user.email
+        );
+
+        if (!emailSent) {
+            console.error(`[Password Reset] Failed to send reset email to ${user.email}`);
+            return false;
+        }
+
+        await this.registerPasswordResetToken(
+            user.id,
+            hashedToken,
+            process.env.SMTP_PASSWORD_RESET_EXPIRATION || FALLBACK_PASSWORD_RESET_TOKEN_EXPIRATION
+        );
+
+        return true;
+    },
+
+    async registerPasswordResetToken(userId: number, hashedToken: string, expirationOffset: string) {
+        const resetTokenExpires = DateUtil.getExpirationDate(expirationOffset);
+
+        const updatedUser = {
+            resetToken: hashedToken,
+            resetTokenExpiresAt: resetTokenExpires,
+        } as User;
+
+        // NOTE: This is for testing only, to be removed in actuality
+        console.log(
+            "\n\n========================================== THIS IS FOR TESTING PURPOSES ONLY =========================================="
+        );
+        console.log("Password Reset Link: ", `${process.env.FRONTEND_URL}/reset-password?token=${hashedToken}`);
+        console.log(
+            "======================================================================================================================\n\n"
+        );
+
+        return UserModel.updateUser(userId, updatedUser);
+    },
+
+    // Sets the new password and invalidates the reset token so the link cannot be reused.
+    async completePasswordReset(userId: number, hashedPassword: string) {
+        const updatedUser = {
+            password: hashedPassword,
             resetToken: null,
             resetTokenExpiresAt: null,
         } as User;

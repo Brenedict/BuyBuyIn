@@ -216,6 +216,15 @@ export function Login() {
                             <Button type="submit" variant="login" aria-busy={isSubmitting}>
                                 {isSubmitting ? "LOGGING IN..." : "LOG IN"}
                             </Button>
+
+                            <div className="text-center font-sans-flex text-small-description text-slate-dark">
+                                <a
+                                    href="#forgot-password"
+                                    className="underline underline-offset-2 transition-colors hover:text-crimson focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2 rounded-sm"
+                                >
+                                    Forgot Password?
+                                </a>
+                            </div>
                         </div>
                     </Form>
 

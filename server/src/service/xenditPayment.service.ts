@@ -86,10 +86,7 @@ export default {
                 totalPrice: transaction.totalPrice,
             };
         } catch (error) {
-            await prisma.transaction.update({
-                where: { id: transaction.id },
-                data: { status: "VOID" },
-            });
+            await TransactionService.voidPendingPaymentTransaction(transaction.id);
             throw new HttpError(502, error instanceof Error ? error.message : "Unable to create Xendit checkout.");
         }
     },
@@ -136,10 +133,10 @@ export default {
             }
 
             if (transaction.status === "PENDING") {
-                await prisma.transaction.update({ where: { id: transaction.id }, data: { status: "COMPLETE" } });
+                await TransactionService.completePendingPaymentTransaction(transaction.id);
             }
         } else if ((callback.status === "EXPIRED" || callback.status === "FAILED") && transaction.status === "PENDING") {
-            await prisma.transaction.update({ where: { id: transaction.id }, data: { status: "VOID" } });
+            await TransactionService.voidPendingPaymentTransaction(transaction.id);
         }
     },
 };

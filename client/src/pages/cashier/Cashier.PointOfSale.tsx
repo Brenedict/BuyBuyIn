@@ -572,17 +572,17 @@ export function Cashier_PointOfSale() {
                                                     {/*TODO: Change the quantity buttons and add yung basta pwede maedit yung number yeah*/}
                                                     <Button
                                                         size="smallest"
-                                                        leftIcon={Add}
-                                                        aria-label={`Add one ${line.product.productName}`}
-                                                        onClick={() => changeQuantity(line.product.id, 1)}
-                                                    />
-                                                    {line.quantity}
-                                                    <Button
-                                                        size="smallest"
                                                         variant="grey"
                                                         leftIcon={Remove}
                                                         aria-label={`Remove one ${line.product.productName}`}
                                                         onClick={() => changeQuantity(line.product.id, -1)}
+                                                    />
+                                                    {line.quantity}
+                                                    <Button
+                                                        size="smallest"
+                                                        leftIcon={Add}
+                                                        aria-label={`Add one ${line.product.productName}`}
+                                                        onClick={() => changeQuantity(line.product.id, 1)}
                                                     />
                                                 </div>
                                             </Table.Data>

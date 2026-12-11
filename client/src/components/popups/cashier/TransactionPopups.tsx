@@ -10,10 +10,11 @@ import SearchInput from "../../inputs/SearchInput";
 
 // Hooks
 import useNavigatePage from "../../../hooks/useNavigatePage";
-import { usePos } from "../../../context/PosContext";
+import { usePos, type PosBundleTotals } from "../../../context/PosContext";
 import { getPosTransactions, type PosTransactionListItem } from "../../../api/posService";
 
 import type { BranchInventoryProduct } from "@buybuyin/shared/schema/branchInventory";
+import type { BranchWideOfferEntry } from "@buybuyin/shared/schema/branchWideOffer";
 import { formatTransactionId } from "../../../utils/formatId";
 
 export function ResumeTransactionsPopup() {
@@ -218,24 +219,46 @@ export function ReprintTransactionsPopup() {
     );
 }
 
+const offerMatchesSearch = (offer: BranchWideOfferEntry, query: string): boolean => {
+    const normalizedQuery = query.trim().toLowerCase();
+    if (!normalizedQuery) return false;
+    return (
+        offer.offerName.toLowerCase().includes(normalizedQuery) ||
+        offer.products.some((product) => product.productName.toLowerCase().includes(normalizedQuery))
+    );
+};
+
 type ItemsTableProps = {
     items: BranchInventoryProduct[];
     onSelectItem?: (item: BranchInventoryProduct) => void;
+    bundles?: BranchWideOfferEntry[];
+    onSelectBundle?: (offer: BranchWideOfferEntry) => void;
+    isRetail?: boolean;
+    getBundleTotals?: (offer: BranchWideOfferEntry) => PosBundleTotals;
 };
 
 // Table of items with its own pagination footer. Used by the Search and Check Price popups
-function ItemsTable({ items, onSelectItem }: ItemsTableProps) {
+function ItemsTable({ items, onSelectItem, bundles, onSelectBundle, isRetail, getBundleTotals }: ItemsTableProps) {
     // The page of the items that is currently shown
     const [page, setPage] = useState<number>(1);
 
     // Number of items shown per page
     const itemsPerPage = 6;
 
-    // Splits the items into pages
-    const totalPages = Math.max(1, Math.ceil(items.length / itemsPerPage));
-    const pageItems = items.slice((page - 1) * itemsPerPage, page * itemsPerPage);
-    const showingStart = items.length === 0 ? 0 : (page - 1) * itemsPerPage + 1;
-    const showingEnd = Math.min(page * itemsPerPage, items.length);
+    const bundleList = bundles ?? [];
+    const totalRows = items.length + bundleList.length;
+
+    // Splits the rows into pages. Products come first, then bundles as pseudo-products.
+    const totalPages = Math.max(1, Math.ceil(totalRows / itemsPerPage));
+    const currentPage = Math.min(page, totalPages);
+    const pageStart = (currentPage - 1) * itemsPerPage;
+    const pageEnd = pageStart + itemsPerPage;
+    const pageItems = items.slice(pageStart, pageEnd);
+    const bundleStart = Math.max(0, pageStart - items.length);
+    const bundleEnd = Math.min(bundleList.length, pageEnd - items.length);
+    const pageBundles = bundleEnd > bundleStart ? bundleList.slice(bundleStart, bundleEnd) : [];
+    const showingStart = totalRows === 0 ? 0 : pageStart + 1;
+    const showingEnd = Math.min(pageEnd, totalRows);
 
     return (
         <div data-no-drag className="flex flex-col gap-4">
@@ -285,7 +308,8 @@ function ItemsTable({ items, onSelectItem }: ItemsTableProps) {
                         ? (() => {
                               const retailPromo = `₱${item.activeOffer.discountedShelfPrice.toFixed(2)}`;
                               const wholesalePromo = `₱${item.activeOffer.discountedBasePrice.toFixed(2)}`;
-                              const label = retailPromo === wholesalePromo ? retailPromo : `${retailPromo} / ${wholesalePromo}`;
+                              const label =
+                                  retailPromo === wholesalePromo ? retailPromo : `${retailPromo} / ${wholesalePromo}`;
                               const minQty =
                                   item.activeOffer.requiredQuantity > 1
                                       ? ` (min ${item.activeOffer.requiredQuantity})`
@@ -329,11 +353,73 @@ function ItemsTable({ items, onSelectItem }: ItemsTableProps) {
                         </Table.Row>
                     );
                 })}
+                {pageBundles.map((offer) => {
+                    const handleSelectBundle = () => onSelectBundle?.(offer);
+                    const bundleCellClass = onSelectBundle ? "cursor-pointer" : "";
+                    const totals = getBundleTotals?.(offer);
+                    const promoPrice = totals
+                        ? `₱${(isRetail === false ? totals.promoWholesale : totals.promoRetail).toFixed(2)}`
+                        : "—";
+                    const breakdown = offer.products
+                        .map((product) => `${product.productName} × ${product.requiredQuantity}`)
+                        .join(", ");
+
+                    return (
+                        <Table.Row key={`bundle-${offer.id}`} borderedBottom>
+                            <Table.Data
+                                text={`BUNDLE-${String(offer.id).padStart(4, "0")}`}
+                                className={`whitespace-nowrap ${bundleCellClass}`}
+                                onClick={handleSelectBundle}
+                            />
+                            <Table.Data className={bundleCellClass}>
+                                {onSelectBundle ? (
+                                    <button
+                                        type="button"
+                                        className="rounded-sm text-brown underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson"
+                                        aria-label={`Add bundle ${offer.offerName}`}
+                                        onClick={handleSelectBundle}
+                                    >
+                                        <span className="flex flex-col items-start gap-0.5">
+                                            <span>
+                                                {offer.offerName}{" "}
+                                                <span className="rounded border border-brown/30 bg-cream px-1 text-xs">
+                                                    (Bundle)
+                                                </span>
+                                            </span>
+                                            <span className="text-xs normal-case">{breakdown}</span>
+                                        </span>
+                                    </button>
+                                ) : (
+                                    <span className="flex flex-col items-start gap-0.5">
+                                        <span>
+                                            {offer.offerName}{" "}
+                                            <span className="rounded border border-brown/30 bg-cream px-1 text-xs">
+                                                (Bundle)
+                                            </span>
+                                        </span>
+                                        <span className="text-xs normal-case">{breakdown}</span>
+                                    </span>
+                                )}
+                            </Table.Data>
+                            <Table.Data
+                                text={totals ? `₱${totals.totalRetail.toFixed(2)}` : "—"}
+                                className={bundleCellClass}
+                                onClick={handleSelectBundle}
+                            />
+                            <Table.Data
+                                text={totals ? `₱${totals.totalWholesale.toFixed(2)}` : "—"}
+                                className={bundleCellClass}
+                                onClick={handleSelectBundle}
+                            />
+                            <Table.Data text={promoPrice} className={bundleCellClass} onClick={handleSelectBundle} />
+                        </Table.Row>
+                    );
+                })}
             </Table>
 
             <div className="flex items-center justify-between gap-2">
                 <Text size="description" weight="medium" variant="crimson">
-                    {`Showing ${showingStart} to ${showingEnd} of ${items.length} items`}
+                    {`Showing ${showingStart} to ${showingEnd} of ${totalRows} items`}
                 </Text>
 
                 <div className="flex items-center gap-2">
@@ -342,8 +428,8 @@ function ItemsTable({ items, onSelectItem }: ItemsTableProps) {
                         variant="grey"
                         size="smallest"
                         className="rounded-full! px-3! disabled:cursor-not-allowed disabled:opacity-50"
-                        disabled={page === 1}
-                        onClick={() => setPage(page - 1)}
+                        disabled={currentPage === 1}
+                        onClick={() => setPage(currentPage - 1)}
                     >
                         Previous
                     </Button>
@@ -352,7 +438,7 @@ function ItemsTable({ items, onSelectItem }: ItemsTableProps) {
                         <Button
                             key={pageNumber}
                             type="button"
-                            variant={pageNumber === page ? "main" : "transparent"}
+                            variant={pageNumber === currentPage ? "main" : "transparent"}
                             size="smallest"
                             className="rounded-full! px-2.5!"
                             onClick={() => setPage(pageNumber)}
@@ -366,8 +452,8 @@ function ItemsTable({ items, onSelectItem }: ItemsTableProps) {
                         variant="main"
                         size="smallest"
                         className="rounded-full! px-3! disabled:cursor-not-allowed disabled:opacity-50"
-                        disabled={page === totalPages}
-                        onClick={() => setPage(page + 1)}
+                        disabled={currentPage === totalPages}
+                        onClick={() => setPage(currentPage + 1)}
                     >
                         Next
                     </Button>
@@ -379,7 +465,7 @@ function ItemsTable({ items, onSelectItem }: ItemsTableProps) {
 
 export function SearchItemPopup() {
     const navigate = useNavigatePage();
-    const { addProduct, searchInventory } = usePos();
+    const { addProduct, searchInventory, bundleOffers, addBundle, isRetail, getBundleTotals } = usePos();
 
     // What the cashier is currently typing in the search bar
     const [searchInput, setSearchInput] = useState<string>("");
@@ -456,6 +542,13 @@ export function SearchItemPopup() {
                         addProduct(product);
                         navigate();
                     }}
+                    bundles={bundleOffers.filter((offer) => offerMatchesSearch(offer, searchQuery))}
+                    onSelectBundle={(offer) => {
+                        addBundle(offer);
+                        navigate();
+                    }}
+                    isRetail={isRetail}
+                    getBundleTotals={getBundleTotals}
                 />
             </div>
         </PopUp>
@@ -464,13 +557,17 @@ export function SearchItemPopup() {
 
 export function CheckPricePopup() {
     const navigate = useNavigatePage();
-    const { searchInventory } = usePos();
+    const { searchInventory, bundleOffers, isRetail, getBundleTotals } = usePos();
 
     // What the cashier is currently typing in the barcode field
     const [barcodeInput, setBarcodeInput] = useState<string>("");
 
+    // The search that was submitted. The table only changes when ENTER is pressed
+    const [submittedQuery, setSubmittedQuery] = useState<string>("");
+
     // The item whose price is shown in the banner
     const [selectedItem, setSelectedItem] = useState<BranchInventoryProduct | null>(null);
+    const [selectedBundle, setSelectedBundle] = useState<BranchWideOfferEntry | null>(null);
 
     // Message shown under the barcode field when no item matches
     const [barcodeError, setBarcodeError] = useState<string>("");
@@ -486,11 +583,14 @@ export function CheckPricePopup() {
         if (!query) return;
         setIsSearching(true);
         setBarcodeError("");
+        setSubmittedQuery(query);
         try {
             const found = await searchInventory(query);
+            const matchedBundles = bundleOffers.filter((offer) => offerMatchesSearch(offer, query));
             setResults(found);
-            setSelectedItem(found.length === 1 ? found[0] : null);
-            setBarcodeError(found.length ? "" : "Item not found");
+            setSelectedItem(found.length === 1 && matchedBundles.length === 0 ? found[0] : null);
+            setSelectedBundle(matchedBundles.length === 1 && found.length === 0 ? matchedBundles[0] : null);
+            setBarcodeError(found.length || matchedBundles.length ? "" : "Item not found");
         } catch (lookupError) {
             setBarcodeError(lookupError instanceof Error ? lookupError.message : "Unable to look up this item.");
         } finally {
@@ -501,8 +601,18 @@ export function CheckPricePopup() {
     // Clicking a row in the table shows that item's price in the banner
     const handleSelectItem = (item: BranchInventoryProduct) => {
         setSelectedItem(item);
+        setSelectedBundle(null);
         setBarcodeError("");
     };
+
+    const handleSelectBundle = (offer: BranchWideOfferEntry) => {
+        setSelectedBundle(offer);
+        setSelectedItem(null);
+        setBarcodeError("");
+    };
+
+    const selectedBundleTotals = selectedBundle ? getBundleTotals(selectedBundle) : null;
+    const matchedBundles = bundleOffers.filter((offer) => offerMatchesSearch(offer, submittedQuery));
 
     return (
         <PopUp title="Check Price" size="lg">
@@ -513,8 +623,17 @@ export function CheckPricePopup() {
                             PRODUCT NAME
                         </Text>
                         <Text size="normal" weight="bold" variant="off-white">
-                            {selectedItem?.productName ?? "—"}
+                            {selectedBundle
+                                ? `${selectedBundle.offerName} (Bundle)`
+                                : (selectedItem?.productName ?? "—")}
                         </Text>
+                        {selectedBundle && (
+                            <Text size="description" weight="medium" variant="off-white">
+                                {selectedBundle.products
+                                    .map((product) => `${product.productName} × ${product.requiredQuantity}`)
+                                    .join(", ")}
+                            </Text>
+                        )}
                     </div>
 
                     <Text size="larger" weight="extraBold" variant="off-white">
@@ -527,7 +646,11 @@ export function CheckPricePopup() {
                                 RETAIL
                             </Text>
                             <Text size="normal" weight="bold" variant="off-white">
-                                {selectedItem ? `₱${selectedItem.shelfPrice.toFixed(2)}` : "—"}
+                                {selectedBundleTotals
+                                    ? `₱${selectedBundleTotals.totalRetail.toFixed(2)}`
+                                    : selectedItem
+                                      ? `₱${selectedItem.shelfPrice.toFixed(2)}`
+                                      : "—"}
                             </Text>
                         </div>
                         <div className="flex flex-col items-center gap-1">
@@ -535,7 +658,11 @@ export function CheckPricePopup() {
                                 WHOLESALE
                             </Text>
                             <Text size="normal" weight="bold" variant="off-white">
-                                {selectedItem ? `₱${selectedItem.basePrice.toFixed(2)}` : "—"}
+                                {selectedBundleTotals
+                                    ? `₱${selectedBundleTotals.totalWholesale.toFixed(2)}`
+                                    : selectedItem
+                                      ? `₱${selectedItem.basePrice.toFixed(2)}`
+                                      : "—"}
                             </Text>
                         </div>
                         <div className="flex flex-col items-center gap-1">
@@ -543,9 +670,11 @@ export function CheckPricePopup() {
                                 PROMO (R/WS)
                             </Text>
                             <Text size="normal" weight="bold" variant="off-white">
-                                {selectedItem?.activeOffer
-                                    ? `₱${selectedItem.activeOffer.discountedShelfPrice.toFixed(2)} / ₱${selectedItem.activeOffer.discountedBasePrice.toFixed(2)}`
-                                    : "—"}
+                                {selectedBundleTotals
+                                    ? `₱${selectedBundleTotals.promoRetail.toFixed(2)} / ₱${selectedBundleTotals.promoWholesale.toFixed(2)}`
+                                    : selectedItem?.activeOffer
+                                      ? `₱${selectedItem.activeOffer.discountedShelfPrice.toFixed(2)} / ₱${selectedItem.activeOffer.discountedBasePrice.toFixed(2)}`
+                                      : "—"}
                             </Text>
                         </div>
                     </div>
@@ -589,7 +718,14 @@ export function CheckPricePopup() {
                     </Button>
                 </form>
 
-                <ItemsTable items={results} onSelectItem={handleSelectItem} />
+                <ItemsTable
+                    items={results}
+                    onSelectItem={handleSelectItem}
+                    bundles={matchedBundles}
+                    onSelectBundle={handleSelectBundle}
+                    isRetail={isRetail}
+                    getBundleTotals={getBundleTotals}
+                />
             </div>
         </PopUp>
     );

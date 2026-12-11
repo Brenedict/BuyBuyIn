@@ -286,6 +286,7 @@ export async function getLocalBranchWideOffers(): Promise<BranchWideOfferEntry[]
                 {
                     productId: row.product_id,
                     productName: product.product_name,
+                    basePrice: product.base_price,
                     shelfPrice: product.shelf_price,
                     unitDiscountValue: row.unit_discount_value,
                     requiredQuantity: row.required_quantity,

@@ -1,11 +1,10 @@
 // General Imports
 import type { User } from "@buybuyin/shared/prisma/browser";
 import type { Prisma } from "@buybuyin/shared/prisma/client";
-import { OfferType } from "@buybuyin/shared/prisma/enums";
+import { OfferStatusType, OfferType } from "@buybuyin/shared/prisma/enums";
 
 // Models
 import BranchWideOfferModel from "../models/branchWideOffer.model";
-import BranchInventoryModel from "../models/branchInventory.model";
 
 // Prisma config
 import prisma from "../config/prisma.config";
@@ -42,6 +41,8 @@ export type PricedItem = {
 export type PricedItems = {
     rows: PricedItem[];
     productSubtotal: number;
+    /** Standalone product lines only; excludes bundle lines. */
+    bundleSubtotal: number;
     /** Total discount applied (overall offer + manual/senior discount). */
     discount: number;
     /** Overall-offer discount portion (excludes manual/senior discount). */
@@ -76,46 +77,6 @@ const computeDiscountedUnitPrice = (
     return Math.max(0, roundMoney(discounted));
 };
 
-type ActiveOfferRow = Awaited<ReturnType<typeof BranchInventoryModel.getActiveIndividualOffersForProducts>>[number];
-
-const getBestIndividualOfferUnitPrice = (
-    shelfPrice: number,
-    basePrice: number,
-    quantity: number,
-    rows: ActiveOfferRow[]
-): number | null => {
-    let bestUnitPrice: number | null = null;
-    let bestBasePrice: number | null = null;
-    let bestOfferId: number | null = null;
-
-    for (const row of rows) {
-        const branchStatus = row.branchWideOffer.branchWideOfferBranches[0]?.branchOfferStatus ?? "ENABLED";
-        if (branchStatus === "DISABLED") continue;
-        if (quantity < row.requiredQuantity) continue;
-
-        const candidateUnitPrice = computeDiscountedUnitPrice(shelfPrice, row.discountType, row.unitDiscountValue);
-        const candidateBasePrice = computeDiscountedUnitPrice(basePrice, row.discountType, row.unitDiscountValue);
-        const candidateOfferId = row.branchWideOffer.id;
-
-        const isBetter =
-            bestUnitPrice === null ||
-            candidateUnitPrice < bestUnitPrice ||
-            (candidateUnitPrice === bestUnitPrice &&
-                (bestBasePrice === null || candidateBasePrice < bestBasePrice)) ||
-            (candidateUnitPrice === bestUnitPrice &&
-                candidateBasePrice === bestBasePrice &&
-                (bestOfferId === null || candidateOfferId < bestOfferId));
-
-        if (isBetter) {
-            bestUnitPrice = candidateUnitPrice;
-            bestBasePrice = candidateBasePrice;
-            bestOfferId = candidateOfferId;
-        }
-    }
-
-    return bestUnitPrice;
-};
-
 // ----------------------------- PUBLIC FUNCTIONS ------------------------------------------
 
 export const priceItems = async (
@@ -131,13 +92,11 @@ export const priceItems = async (
     const productIds = [
         ...new Set(items.filter((item) => item.productId !== null).map((item) => item.productId as number)),
     ];
-    const offerIds = items
-        .filter((item) => item.branchWideOfferId !== null)
-        .map((item) => item.branchWideOfferId as number);
-
-    if (offerIds.length > 1) {
-        throw new HttpError(400, "Only one branch-wide offer can be applied to a transaction.");
-    }
+    const offerIds = [
+        ...new Set(
+            items.filter((item) => item.branchWideOfferId !== null).map((item) => item.branchWideOfferId as number)
+        ),
+    ];
 
     const products =
         productIds.length > 0
@@ -148,23 +107,10 @@ export const priceItems = async (
             : [];
     const productById = new Map(products.map((product) => [product.id, product]));
 
-    const activeOfferRows =
-        productIds.length > 0
-            ? await BranchInventoryModel.getActiveIndividualOffersForProducts(branchId, productIds, now)
-            : [];
-    const activeOfferRowsByProductId = new Map<number, ActiveOfferRow[]>();
-    for (const row of activeOfferRows) {
-        const existing = activeOfferRowsByProductId.get(row.productId) ?? [];
-        existing.push(row);
-        activeOfferRowsByProductId.set(row.productId, existing);
-    }
-
-    const offerId = offerIds[0];
-    const offer =
-        offerId === undefined
-            ? null
-            : await db.branchWideOffer.findFirst({
-                  where: { id: offerId, ...BranchWideOfferModel.getVisibleWhere(businessId, branchId) },
+    const offers =
+        offerIds.length > 0
+            ? await db.branchWideOffer.findMany({
+                  where: { id: { in: offerIds }, ...BranchWideOfferModel.getVisibleWhere(businessId, branchId) },
                   select: {
                       id: true,
                       offerType: true,
@@ -178,19 +124,78 @@ export const priceItems = async (
                           select: { branchOfferStatus: true },
                           take: 1,
                       },
+                      branchWideOfferProducts: {
+                          select: {
+                              productId: true,
+                              requiredQuantity: true,
+                              unitDiscountValue: true,
+                              discountType: true,
+                              product: { select: { businessId: true, shelfPrice: true } },
+                          },
+                      },
                   },
-              });
+              })
+            : [];
+    const offerById = new Map(offers.map((offer) => [offer.id, offer]));
 
-    if (offerId !== undefined && !offer) {
-        throw new HttpError(404, "Offer not found");
+    for (const offerId of offerIds) {
+        if (!offerById.has(offerId)) {
+            throw new HttpError(404, "Offer not found");
+        }
     }
 
-    if (offer && offer.offerType !== OfferType.OVERALL) {
-        throw new HttpError(400, "Only overall offers can be applied as transaction discounts.");
-    }
+    let overallOffer: (typeof offers)[number] | null = null;
+    const bundleUnitPriceByOfferId = new Map<number, number>();
+    const seenBundleOfferIds = new Set<number>();
 
-    if (offer && offer.branchWideOfferBranches[0]?.branchOfferStatus === "DISABLED") {
-        throw new HttpError(400, "Offer is disabled for this branch");
+    for (const item of items) {
+        if (item.branchWideOfferId === null) continue;
+
+        const offer = offerById.get(item.branchWideOfferId) as (typeof offers)[number];
+
+        if (offer.offerStatus !== OfferStatusType.ENABLED) {
+            throw new HttpError(400, "Offer is not enabled");
+        }
+        if (offer.startDate.getTime() > now.getTime()) {
+            throw new HttpError(400, "Offer has not started yet");
+        }
+        if (offer.endDate.getTime() < now.getTime()) {
+            throw new HttpError(400, "Offer has ended");
+        }
+        if (offer.branchWideOfferBranches[0]?.branchOfferStatus === "DISABLED") {
+            throw new HttpError(400, "Offer is disabled for this branch");
+        }
+
+        if (offer.offerType === OfferType.OVERALL) {
+            if (overallOffer !== null) {
+                throw new HttpError(400, "Only one overall offer can be applied to a transaction.");
+            }
+            overallOffer = offer;
+            continue;
+        }
+
+        if (seenBundleOfferIds.has(offer.id)) {
+            throw new HttpError(400, "Duplicate bundle offer in transaction.");
+        }
+        seenBundleOfferIds.add(offer.id);
+
+        if (offer.branchWideOfferProducts.length === 0) {
+            throw new HttpError(400, "Bundle offer has no products");
+        }
+
+        let bundleUnitPrice = 0;
+        for (const component of offer.branchWideOfferProducts) {
+            if (component.product.businessId !== businessId) {
+                throw new HttpError(400, "Bundle product not found in your business");
+            }
+            const discounted = computeDiscountedUnitPrice(
+                component.product.shelfPrice,
+                component.discountType,
+                component.unitDiscountValue
+            );
+            bundleUnitPrice += discounted * component.requiredQuantity;
+        }
+        bundleUnitPriceByOfferId.set(offer.id, roundMoney(bundleUnitPrice));
     }
 
     for (const item of items) {
@@ -209,15 +214,6 @@ export const priceItems = async (
         }
     }
 
-    const resolveEffectiveProductUnitPrice = (
-        product: { id: number; shelfPrice: number; basePrice: number },
-        quantity: number
-    ): number => {
-        const baseUnitPrice = resolveProductUnitPrice(product);
-        const rows = activeOfferRowsByProductId.get(product.id) ?? [];
-        return getBestIndividualOfferUnitPrice(baseUnitPrice, product.basePrice, quantity, rows) ?? baseUnitPrice;
-    };
-
     const productLines: PricableLine[] = items.flatMap((item) => {
         if (item.productId === null) {
             return [];
@@ -225,28 +221,41 @@ export const priceItems = async (
 
         const product = productById.get(item.productId);
 
-        return product
-            ? [{ currentPrice: resolveEffectiveProductUnitPrice(product, item.quantity), quantity: item.quantity }]
-            : [];
+        return product ? [{ currentPrice: resolveProductUnitPrice(product), quantity: item.quantity }] : [];
     });
     const productSubtotal = roundMoney(sumLineSubtotals(productLines));
-    const overallOfferDiscount = offer ? calculateOverallDiscount(productSubtotal, offer, now) : 0;
-    // Manual/senior discount is client-requested (e.g. PWD/Senior 20%). Never trust the amount
-    // beyond the remaining subtotal after the overall offer discount.
+    const bundleSubtotal = roundMoney(
+        items.reduce((sum, item) => {
+            if (item.branchWideOfferId === null) return sum;
+            const unitPrice = bundleUnitPriceByOfferId.get(item.branchWideOfferId);
+            return unitPrice === undefined ? sum : sum + unitPrice * item.quantity;
+        }, 0)
+    );
+    const overallOfferDiscount = overallOffer ? calculateOverallDiscount(productSubtotal, overallOffer, now) : 0;
     const manual = roundMoney(
         Math.min(Math.max(0, manualDiscount), Math.max(0, roundMoney(productSubtotal - overallOfferDiscount)))
     );
     const discount = roundMoney(overallOfferDiscount + manual);
-    const totalPrice = roundMoney(Math.max(0, productSubtotal - discount));
+    const totalPrice = roundMoney(Math.max(0, productSubtotal + bundleSubtotal - discount));
 
     const rows: PricedItem[] = items.map((item): PricedItem => {
         if (item.branchWideOfferId !== null) {
+            const offer = offerById.get(item.branchWideOfferId);
+            if (offer?.offerType === OfferType.OVERALL) {
+                return {
+                    productId: null,
+                    branchWideOfferId: item.branchWideOfferId,
+                    quantity: 1,
+                    isBundle: true,
+                    currentPrice: discount,
+                };
+            }
             return {
                 productId: null,
                 branchWideOfferId: item.branchWideOfferId,
-                quantity: 1,
+                quantity: item.quantity,
                 isBundle: true,
-                currentPrice: discount,
+                currentPrice: bundleUnitPriceByOfferId.get(item.branchWideOfferId) ?? 0,
             };
         }
 
@@ -266,11 +275,11 @@ export const priceItems = async (
             branchWideOfferId: null,
             quantity: item.quantity,
             isBundle: item.isBundle ?? false,
-            currentPrice: resolveEffectiveProductUnitPrice(product, item.quantity),
+            currentPrice: resolveProductUnitPrice(product),
         };
     });
 
-    return { rows, productSubtotal, discount, overallOfferDiscount, totalPrice };
+    return { rows, productSubtotal, bundleSubtotal, discount, overallOfferDiscount, totalPrice };
 };
 
 export const recalculateTransaction = async (
@@ -301,8 +310,6 @@ export const recalculateTransaction = async (
             db
         );
 
-        // No schema field for manual/senior discount: preserve any existing discount that is not
-        // explained by the currently computed overall-offer discount (capped to remaining subtotal).
         const existingDiscount = transaction?.discount ?? 0;
         const manual = roundMoney(
             Math.min(
@@ -311,7 +318,7 @@ export const recalculateTransaction = async (
             )
         );
         const discount = roundMoney(priced.overallOfferDiscount + manual);
-        const totalPrice = roundMoney(Math.max(0, priced.productSubtotal - discount));
+        const totalPrice = roundMoney(Math.max(0, priced.productSubtotal + priced.bundleSubtotal - discount));
 
         return db.transaction.update({
             where: { id: transactionId },

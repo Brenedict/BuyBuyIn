@@ -186,6 +186,7 @@ export type BranchWideOfferBranchEntry = {
 export type BranchWideOfferProductEntry = {
     productId: number;
     productName: string;
+    basePrice: number;
     shelfPrice: number;
     unitDiscountValue: number;
     requiredQuantity: number;

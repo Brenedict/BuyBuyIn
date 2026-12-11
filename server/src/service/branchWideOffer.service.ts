@@ -140,6 +140,7 @@ const mapEntry = (row: OfferRow, branchId?: number): BranchWideOfferEntry => {
         products: row.branchWideOfferProducts.map((entry) => ({
             productId: entry.productId,
             productName: entry.product.productName,
+            basePrice: entry.product.basePrice,
             shelfPrice: entry.product.shelfPrice,
             unitDiscountValue: entry.unitDiscountValue,
             requiredQuantity: entry.requiredQuantity,

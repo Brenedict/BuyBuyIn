@@ -2,6 +2,7 @@
 import type { TransactionUpdateInput, TransactionWhereInput } from "@buybuyin/shared/prisma/models";
 import type { User } from "@buybuyin/shared/prisma/browser";
 import { Prisma } from "@buybuyin/shared/prisma/client";
+import { OfferType } from "@buybuyin/shared/prisma/enums";
 import type {
     TransactionFormCreateType,
     TransactionFormUpdateType,
@@ -55,29 +56,74 @@ const normalizeTransactionItems = (items: TransactionFormCreateType["items"]): P
     });
 };
 
-const getProductQuantities = (items: Array<{ productId: number | null; quantity: number }>) => {
-    const quantities = new Map<number, number>();
-
-    for (const item of items) {
-        if (item.productId === null) continue;
-        quantities.set(item.productId, (quantities.get(item.productId) ?? 0) + item.quantity);
-    }
-
-    return [...quantities.entries()].sort(([productIdA], [productIdB]) => productIdA - productIdB);
+type ExpandableRow = {
+    productId: number | null;
+    branchWideOfferId?: number | null;
+    quantity: number;
+    isBundle?: boolean;
 };
 
-const decreaseInventory = async (
-    tx: Prisma.TransactionClient,
-    branchId: number,
-    items: Array<{ productId: number | null; quantity: number }>
-) => {
-    for (const [productId, quantity] of getProductQuantities(items)) {
+const expandRowsToProductQuantities = async (db: Prisma.TransactionClient | typeof prisma, rows: ExpandableRow[]) => {
+    const quantities = new Map<number, number>();
+    const bundleProductIds = new Set<number>();
+
+    const bundleOfferIds = [
+        ...new Set(
+            rows.flatMap((row) => (row.productId === null && row.branchWideOfferId ? [row.branchWideOfferId] : []))
+        ),
+    ];
+    const offers =
+        bundleOfferIds.length > 0
+            ? await db.branchWideOffer.findMany({
+                  where: { id: { in: bundleOfferIds } },
+                  select: {
+                      id: true,
+                      offerType: true,
+                      branchWideOfferProducts: {
+                          select: { productId: true, requiredQuantity: true },
+                      },
+                  },
+              })
+            : [];
+    const offerById = new Map(offers.map((offer) => [offer.id, offer]));
+
+    for (const row of rows) {
+        if (row.productId !== null) {
+            quantities.set(row.productId, (quantities.get(row.productId) ?? 0) + row.quantity);
+            continue;
+        }
+
+        if (!row.branchWideOfferId) continue;
+
+        const offer = offerById.get(row.branchWideOfferId);
+        if (!offer || offer.offerType !== OfferType.INDIVIDUAL) continue;
+
+        for (const component of offer.branchWideOfferProducts) {
+            bundleProductIds.add(component.productId);
+            const needed = component.requiredQuantity * row.quantity;
+            quantities.set(component.productId, (quantities.get(component.productId) ?? 0) + needed);
+        }
+    }
+
+    return {
+        productQuantities: [...quantities.entries()].sort(([productIdA], [productIdB]) => productIdA - productIdB),
+        bundleProductIds,
+    };
+};
+
+const decreaseInventory = async (tx: Prisma.TransactionClient, branchId: number, items: ExpandableRow[]) => {
+    const { productQuantities, bundleProductIds } = await expandRowsToProductQuantities(tx, items);
+
+    for (const [productId, quantity] of productQuantities) {
         const inventory = await tx.branchInventoryItem.findFirst({
             where: { branchId, productId },
             select: { id: true, product: { select: { productName: true } } },
         });
 
         if (!inventory) {
+            if (bundleProductIds.has(productId)) {
+                throw new HttpError(400, "Not enough stock for a bundle component in this transaction.");
+            }
             throw new HttpError(409, "A product in this transaction is not stocked at this branch.");
         }
 
@@ -87,17 +133,19 @@ const decreaseInventory = async (
         });
 
         if (updated.count !== 1) {
-            throw new HttpError(409, `Not enough stock for ${inventory.product?.productName ?? "this product"}.`);
+            const productName = inventory.product?.productName ?? "this product";
+            if (bundleProductIds.has(productId)) {
+                throw new HttpError(400, `Not enough stock for ${productName} required by bundle offer.`);
+            }
+            throw new HttpError(409, `Not enough stock for ${productName}.`);
         }
     }
 };
 
-const increaseInventory = async (
-    tx: Prisma.TransactionClient,
-    branchId: number,
-    items: Array<{ productId: number | null; quantity: number }>
-) => {
-    for (const [productId, quantity] of getProductQuantities(items)) {
+const increaseInventory = async (tx: Prisma.TransactionClient, branchId: number, items: ExpandableRow[]) => {
+    const { productQuantities } = await expandRowsToProductQuantities(tx, items);
+
+    for (const [productId, quantity] of productQuantities) {
         await tx.branchInventoryItem.updateMany({
             where: { branchId, productId },
             data: { quantity: { increment: quantity } },
@@ -114,15 +162,6 @@ type SyncItemResult = {
 };
 
 type InventoryRow = { id: number; productId: number | null; quantity: number };
-
-const getSoldQuantityByProduct = (rows: Array<{ productId: number | null; quantity: number }>): Map<number, number> => {
-    const soldByProduct = new Map<number, number>();
-    for (const row of rows) {
-        if (row.productId === null) continue;
-        soldByProduct.set(row.productId, (soldByProduct.get(row.productId) ?? 0) + row.quantity);
-    }
-    return soldByProduct;
-};
 
 const syncSingleTransaction = async (
     requestor: Requestor,
@@ -155,15 +194,26 @@ const syncSingleTransaction = async (
     }
 
     const normalizedItems = normalizeTransactionItems(item.items);
-    const priced = await TransactionPricingService.priceItems(
-        normalizedItems,
-        requestor,
-        prisma,
-        item.dateofTransaction ?? new Date(),
-        item.discount ?? 0
-    );
 
-    const soldByProduct = getSoldQuantityByProduct(priced.rows);
+    let priced: Awaited<ReturnType<typeof TransactionPricingService.priceItems>>;
+    try {
+        priced = await TransactionPricingService.priceItems(
+            normalizedItems,
+            requestor,
+            prisma,
+            item.dateofTransaction ?? new Date(),
+            item.discount ?? 0
+        );
+    } catch (error) {
+        return {
+            idempotencyKey: item.idempotencyKey,
+            status: "error",
+            message: error instanceof Error ? error.message : "Failed to price synced transaction.",
+        };
+    }
+
+    const { productQuantities } = await expandRowsToProductQuantities(prisma, priced.rows);
+    const soldByProduct = new Map(productQuantities);
     const productIds = [...soldByProduct.keys()];
 
     try {
@@ -263,7 +313,8 @@ const syncSingleTransaction = async (
                 idempotencyKey: item.idempotencyKey,
                 status: "conflict",
                 transactionId: result.transactionId,
-                message: "Transaction synced with inventory conflicts; stock was clamped and transaction marked PENDING.",
+                message:
+                    "Transaction synced with inventory conflicts; stock was clamped and transaction marked PENDING.",
                 conflicts: result.conflicts,
             };
         }
@@ -372,7 +423,13 @@ export default {
         }
 
         const normalizedItems = normalizeTransactionItems(input.items);
-        const priced = await TransactionPricingService.priceItems(normalizedItems, requestor, prisma, new Date(), input.discount ?? 0);
+        const priced = await TransactionPricingService.priceItems(
+            normalizedItems,
+            requestor,
+            prisma,
+            new Date(),
+            input.discount ?? 0
+        );
 
         try {
             const transaction = await prisma.$transaction(async (tx) => {
@@ -424,7 +481,11 @@ export default {
 
             return transaction;
         } catch (error) {
-            if (input.idempotencyKey && error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+            if (
+                input.idempotencyKey &&
+                error instanceof Prisma.PrismaClientKnownRequestError &&
+                error.code === "P2002"
+            ) {
                 const duplicate = await TransactionModel.getTransactionByIdempotencyKey(input.idempotencyKey);
                 if (duplicate) {
                     if (duplicate.branch?.id !== branchId) {
@@ -449,14 +510,23 @@ export default {
         return { results };
     },
 
-    async createPendingPaymentTransaction(requestor: Requestor, input: TransactionFormCreateType): Promise<TransactionRow> {
+    async createPendingPaymentTransaction(
+        requestor: Requestor,
+        input: TransactionFormCreateType
+    ): Promise<TransactionRow> {
         if (input.paymentMethod === "CASH") {
             throw new HttpError(400, "Cash payments do not use gateway checkout.");
         }
 
         const branchId = resolveBranchId(requestor);
         const normalizedItems = normalizeTransactionItems(input.items);
-        const priced = await TransactionPricingService.priceItems(normalizedItems, requestor, prisma, new Date(), input.discount ?? 0);
+        const priced = await TransactionPricingService.priceItems(
+            normalizedItems,
+            requestor,
+            prisma,
+            new Date(),
+            input.discount ?? 0
+        );
 
         const transaction = await prisma.$transaction(async (tx) => {
             await decreaseInventory(tx, branchId, priced.rows);
@@ -511,7 +581,7 @@ export default {
 
             const items = await tx.transactionItem.findMany({
                 where: { transactionId },
-                select: { productId: true, quantity: true },
+                select: { productId: true, branchWideOfferId: true, quantity: true, isBundle: true },
             });
             const transaction = await tx.transaction.findUnique({
                 where: { id: transactionId },

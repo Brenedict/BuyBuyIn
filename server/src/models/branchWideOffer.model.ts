@@ -37,7 +37,7 @@ export const OFFER_SELECT = {
             unitDiscountValue: true,
             requiredQuantity: true,
             discountType: true,
-            product: { select: { productName: true, shelfPrice: true } },
+            product: { select: { productName: true, basePrice: true, shelfPrice: true } },
         },
         orderBy: { product: { productName: "asc" } },
     },

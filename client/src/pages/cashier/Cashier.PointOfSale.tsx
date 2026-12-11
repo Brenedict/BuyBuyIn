@@ -24,6 +24,7 @@ import { decrementLocalInventory } from "../../offline/posRepository";
 import { enqueueOfflineTransaction, refreshPendingCount } from "../../offline/sync";
 import {
     PosProvider,
+    type PosBundleLine,
     type PosCartLine,
     type SeniorDiscountCustomer,
     type SuspendedPosSale,
@@ -75,7 +76,8 @@ const readSuspendedSales = (): SuspendedPosSale[] => {
                 candidate.amountDue >= 0 &&
                 validCustomer &&
                 Array.isArray(candidate.cart) &&
-                candidate.cart.length > 0 &&
+                (candidate.cart.length > 0 ||
+                    (Array.isArray(candidate.bundleLines) && candidate.bundleLines.length > 0)) &&
                 candidate.cart.every(
                     (line) =>
                         line && Number.isInteger(line.quantity) && line.quantity > 0 && isStoredProduct(line.product)
@@ -159,6 +161,7 @@ export function Cashier_PointOfSale() {
     const [lastTransactionId, setLastTransactionId] = useState<number | null>(null);
     const [branchOffers, setBranchOffers] = useState<BranchWideOfferEntry[]>([]);
     const [selectedOverallOfferId, setSelectedOverallOfferId] = useState<number | null>(null);
+    const [bundleLines, setBundleLines] = useState<PosBundleLine[]>([]);
 
     useEffect(() => {
         void refreshPendingCount();
@@ -191,19 +194,53 @@ export function Cashier_PointOfSale() {
     }, [offline.isOffline, paymentMethod]);
 
     const getBasePrice = (product: BranchInventoryProduct) => (isRetail ? product.shelfPrice : product.basePrice);
-    const getEffectiveUnitPrice = (product: BranchInventoryProduct, quantity: number) => {
-        const basePrice = getBasePrice(product);
-        const offer = product.activeOffer;
-        if (!offer) return basePrice;
-        if (quantity < offer.requiredQuantity) return basePrice;
-        return isRetail ? offer.discountedShelfPrice : offer.discountedBasePrice;
+    const getEffectiveUnitPrice = (product: BranchInventoryProduct) => getBasePrice(product);
+
+    const roundMoney = (value: number): number => Math.round(value * 100) / 100;
+    const getDiscountedUnitPrice = (price: number, discountType: "PERCENTAGE" | "FIXED_VALUE", value: number): number =>
+        Math.max(0, roundMoney(discountType === "FIXED_VALUE" ? price - value : price * (1 - value / 100)));
+
+    const getBundleTotals = (offer: BranchWideOfferEntry) => ({
+        totalRetail: roundMoney(
+            offer.products.reduce((sum, product) => sum + product.shelfPrice * product.requiredQuantity, 0)
+        ),
+        totalWholesale: roundMoney(
+            offer.products.reduce((sum, product) => sum + product.basePrice * product.requiredQuantity, 0)
+        ),
+        promoRetail: roundMoney(
+            offer.products.reduce(
+                (sum, product) =>
+                    sum +
+                    getDiscountedUnitPrice(product.shelfPrice, product.discountType, product.unitDiscountValue) *
+                        product.requiredQuantity,
+                0
+            )
+        ),
+        promoWholesale: roundMoney(
+            offer.products.reduce(
+                (sum, product) =>
+                    sum +
+                    getDiscountedUnitPrice(product.basePrice, product.discountType, product.unitDiscountValue) *
+                        product.requiredQuantity,
+                0
+            )
+        ),
+    });
+
+    const getBundleUnitPrice = (offer: BranchWideOfferEntry): number => {
+        const totals = getBundleTotals(offer);
+        return isRetail ? totals.promoRetail : totals.promoWholesale;
     };
 
-    const itemCount = cart.reduce((total, line) => total + line.quantity, 0);
-    const subtotal = cart.reduce(
-        (total, line) => total + getEffectiveUnitPrice(line.product, line.quantity) * line.quantity,
-        0
-    );
+    const getBundleBaseTotal = (offer: BranchWideOfferEntry): number => {
+        const totals = getBundleTotals(offer);
+        return isRetail ? totals.totalRetail : totals.totalWholesale;
+    };
+
+    const itemCount =
+        cart.reduce((total, line) => total + line.quantity, 0) +
+        bundleLines.reduce((total, line) => total + line.quantity, 0);
+    const subtotal = cart.reduce((total, line) => total + getEffectiveUnitPrice(line.product) * line.quantity, 0);
     const [seniorDiscountCustomer, setSeniorDiscountCustomer] = useState<SeniorDiscountCustomer | null>(null);
     const appliedDiscount = seniorDiscountCustomer ? Math.round(subtotal * 0.2 * 100) / 100 : 0;
 
@@ -222,6 +259,9 @@ export function Cashier_PointOfSale() {
     const applicableOverallOffers = branchOffers.filter(
         (offer) => offer.offerType === "OVERALL" && isOfferActiveNow(offer)
     );
+    const applicableBundleOffers = branchOffers.filter(
+        (offer) => offer.offerType === "INDIVIDUAL" && isOfferActiveNow(offer)
+    );
     const selectedOverallOffer = applicableOverallOffers.find((offer) => offer.id === selectedOverallOfferId) ?? null;
 
     const computeOverallDiscount = (offer: BranchWideOfferEntry | null, baseSubtotal: number): number => {
@@ -234,7 +274,11 @@ export function Cashier_PointOfSale() {
     };
 
     const overallDiscount = computeOverallDiscount(selectedOverallOffer, subtotal);
-    const total = Math.max(0, Math.round((subtotal - overallDiscount - appliedDiscount) * 100) / 100);
+    const bundleSubtotal = roundMoney(
+        bundleLines.reduce((sum, line) => sum + getBundleUnitPrice(line.offer) * line.quantity, 0)
+    );
+    const total = Math.max(0, Math.round((subtotal + bundleSubtotal - overallDiscount - appliedDiscount) * 100) / 100);
+    const hasCheckoutItems = cart.length > 0 || bundleLines.length > 0;
     const vatAmount = Math.round(((total * 12) / 112) * 100) / 100;
 
     const addProduct = (product: BranchInventoryProduct) => {
@@ -262,6 +306,29 @@ export function Cashier_PointOfSale() {
         setLastTransactionId(null);
     };
 
+    const addBundle = (offer: BranchWideOfferEntry) => {
+        setBundleLines((currentLines) => {
+            const existing = currentLines.find((line) => line.offer.id === offer.id);
+            if (existing) {
+                return currentLines.map((line) =>
+                    line.offer.id === offer.id ? { ...line, quantity: line.quantity + 1 } : line
+                );
+            }
+            return [...currentLines, { offer, quantity: 1 }];
+        });
+        setLastTransactionId(null);
+        setCheckoutError("");
+    };
+
+    const changeBundleQuantity = (offerId: number, amount: number) => {
+        setBundleLines((currentLines) =>
+            currentLines
+                .map((line) => (line.offer.id === offerId ? { ...line, quantity: line.quantity + amount } : line))
+                .filter((line) => line.quantity > 0)
+        );
+        setLastTransactionId(null);
+    };
+
     const setProductQuantity = (product: BranchInventoryProduct, quantity: number) => {
         if (!Number.isInteger(quantity) || quantity < 1) return;
 
@@ -280,10 +347,12 @@ export function Cashier_PointOfSale() {
     };
 
     const suspendCurrentSale = () => {
-        if (!cart.length) return;
+        if (!hasCheckoutItems) return;
         const sale: SuspendedPosSale = {
             id: `S-${Date.now()}`,
             cart: cart.map((line) => ({ ...line })),
+            bundleLines: bundleLines.map((line) => ({ offer: line.offer, quantity: line.quantity })),
+            selectedOverallOfferId,
             seniorDiscountCustomer,
             createdAt: new Date().toISOString(),
             amountDue: total,
@@ -294,6 +363,7 @@ export function Cashier_PointOfSale() {
             setCheckoutError("Suspended sale is temporary because browser storage is unavailable.");
         }
         setCart([]);
+        setBundleLines([]);
         setSeniorDiscountCustomer(null);
         setSelectedOverallOfferId(null);
     };
@@ -303,10 +373,12 @@ export function Cashier_PointOfSale() {
         if (!sale) return;
 
         let nextSuspendedSales: SuspendedPosSale[];
-        if (cart.length) {
+        if (hasCheckoutItems) {
             const currentSale: SuspendedPosSale = {
                 id: `S-${Date.now()}`,
                 cart: cart.map((line) => ({ ...line })),
+                bundleLines: bundleLines.map((line) => ({ offer: line.offer, quantity: line.quantity })),
+                selectedOverallOfferId,
                 seniorDiscountCustomer,
                 createdAt: new Date().toISOString(),
                 amountDue: total,
@@ -322,12 +394,15 @@ export function Cashier_PointOfSale() {
         }
 
         setCart(sale.cart);
+        setBundleLines(sale.bundleLines ?? []);
+        setSelectedOverallOfferId(sale.selectedOverallOfferId ?? null);
         setSeniorDiscountCustomer(sale.seniorDiscountCustomer);
         setLastTransactionId(null);
     };
 
     const voidCurrentSale = () => {
         setCart([]);
+        setBundleLines([]);
         setSeniorDiscountCustomer(null);
         setSelectedOverallOfferId(null);
         setCheckoutError("");
@@ -344,7 +419,7 @@ export function Cashier_PointOfSale() {
     };
 
     const completePayment = async (method: PaymentMethod): Promise<number> => {
-        if (!cart.length || isSubmitting) throw new Error("There are no items to pay for.");
+        if (!hasCheckoutItems || isSubmitting) throw new Error("There are no items to pay for.");
 
         if (offline.isOffline && method !== "CASH") {
             const message = "Only cash payments are available while offline.";
@@ -359,20 +434,29 @@ export function Cashier_PointOfSale() {
             const productItems = cart.map((line) => ({
                 productId: line.product.id,
                 quantity: line.quantity,
-                currentPrice: getEffectiveUnitPrice(line.product, line.quantity),
+                currentPrice: getEffectiveUnitPrice(line.product),
                 isBundle: false,
             }));
-            const transactionItems = selectedOverallOffer
-                ? [
-                      ...productItems,
-                      {
-                          branchWideOfferId: selectedOverallOffer.id,
-                          quantity: 1,
-                          currentPrice: 0,
-                          isBundle: true,
-                      },
-                  ]
-                : productItems;
+            const bundleItems = bundleLines.map((line) => ({
+                branchWideOfferId: line.offer.id,
+                quantity: line.quantity,
+                currentPrice: getBundleUnitPrice(line.offer),
+                isBundle: true,
+            }));
+            const transactionItems = [
+                ...productItems,
+                ...bundleItems,
+                ...(selectedOverallOffer
+                    ? [
+                          {
+                              branchWideOfferId: selectedOverallOffer.id,
+                              quantity: 1,
+                              currentPrice: 0,
+                              isBundle: true,
+                          },
+                      ]
+                    : []),
+            ];
 
             if (offline.isOffline) {
                 const user = InMemoryStore.getUserContext();
@@ -380,7 +464,8 @@ export function Cashier_PointOfSale() {
                 const totalPrice = Math.max(
                     0,
                     Math.round(
-                        (productItems.reduce((sum, item) => sum + item.currentPrice * item.quantity, 0) -
+                        (productItems.reduce((sum, item) => sum + item.currentPrice * item.quantity, 0) +
+                            bundleItems.reduce((sum, item) => sum + item.currentPrice * item.quantity, 0) -
                             overallDiscount -
                             appliedDiscount) *
                             100
@@ -398,13 +483,27 @@ export function Cashier_PointOfSale() {
                     items: transactionItems,
                 });
 
+                const localDecrements = new Map<number, number>();
+                for (const item of productItems) {
+                    localDecrements.set(item.productId, (localDecrements.get(item.productId) ?? 0) + item.quantity);
+                }
+                for (const line of bundleLines) {
+                    for (const component of line.offer.products) {
+                        const needed = component.requiredQuantity * line.quantity;
+                        localDecrements.set(
+                            component.productId,
+                            (localDecrements.get(component.productId) ?? 0) + needed
+                        );
+                    }
+                }
                 await decrementLocalInventory(
-                    productItems.map((item) => ({ productId: item.productId, quantity: item.quantity }))
+                    [...localDecrements.entries()].map(([productId, quantity]) => ({ productId, quantity }))
                 );
 
                 const localReceiptId = Date.now();
                 setLastTransactionId(localReceiptId);
                 setCart([]);
+                setBundleLines([]);
                 setSeniorDiscountCustomer(null);
                 setSelectedOverallOfferId(null);
                 setCheckoutNotice("Offline cash sale saved locally. It will sync when connection returns.");
@@ -418,6 +517,7 @@ export function Cashier_PointOfSale() {
             });
             setLastTransactionId(result.transaction.id);
             setCart([]);
+            setBundleLines([]);
             setSeniorDiscountCustomer(null);
             setSelectedOverallOfferId(null);
             return result.transaction.id;
@@ -430,7 +530,7 @@ export function Cashier_PointOfSale() {
     };
 
     const startGatewayPayment = async (method: Exclude<PaymentMethod, "CASH">) => {
-        if (!cart.length || isSubmitting) throw new Error("There are no items to pay for.");
+        if (!hasCheckoutItems || isSubmitting) throw new Error("There are no items to pay for.");
         if (offline.isOffline) {
             const message = "E-cash/card payments are unavailable while offline. Use cash.";
             setCheckoutError(message);
@@ -448,8 +548,14 @@ export function Cashier_PointOfSale() {
                     ...cart.map((line) => ({
                         productId: line.product.id,
                         quantity: line.quantity,
-                        currentPrice: getEffectiveUnitPrice(line.product, line.quantity),
+                        currentPrice: getEffectiveUnitPrice(line.product),
                         isBundle: false,
+                    })),
+                    ...bundleLines.map((line) => ({
+                        branchWideOfferId: line.offer.id,
+                        quantity: line.quantity,
+                        currentPrice: getBundleUnitPrice(line.offer),
+                        isBundle: true,
                     })),
                     ...(selectedOverallOffer
                         ? [
@@ -472,7 +578,7 @@ export function Cashier_PointOfSale() {
     };
 
     const openPaymentPopup = () => {
-        if (!cart.length || isSubmitting) return;
+        if (!hasCheckoutItems || isSubmitting) return;
         if (offline.isOffline && paymentMethod !== "CASH") {
             setCheckoutError("Only cash payments are available while offline.");
             setPaymentMethod("CASH");
@@ -573,6 +679,12 @@ export function Cashier_PointOfSale() {
                 })),
                 selectedOverallOfferId,
                 onSelectOverallOffer: (offerId) => setSelectedOverallOfferId(offerId),
+                bundleOffers: applicableBundleOffers,
+                bundleLines,
+                addBundle,
+                isRetail,
+                getBundleTotals,
+                getBundleUnitPrice,
             }}
         >
             <div className="flex min-h-[calc(100dvh-8rem)] flex-col">
@@ -690,24 +802,44 @@ export function Cashier_PointOfSale() {
                                                 onClick={() => openQuantityPopup(line.product)}
                                             />
                                             <Table.Data
-                                                text={
-                                                    line.product.activeOffer
-                                                        ? formatCurrency(
-                                                              isRetail
-                                                                  ? line.product.activeOffer.discountedShelfPrice
-                                                                  : line.product.activeOffer.discountedBasePrice
-                                                          )
-                                                        : "—"
-                                                }
+                                                text="—"
                                                 className="cursor-pointer"
                                                 onClick={() => openQuantityPopup(line.product)}
                                             />
                                             <Table.Data
                                                 text={formatCurrency(
-                                                    getEffectiveUnitPrice(line.product, line.quantity) * line.quantity
+                                                    getEffectiveUnitPrice(line.product) * line.quantity
                                                 )}
                                                 className="cursor-pointer"
                                                 onClick={() => openQuantityPopup(line.product)}
+                                            />
+                                        </Table.Row>
+                                    ))}
+                                    {bundleLines.map((line) => (
+                                        <Table.Row key={`bundle-${line.offer.id}`}>
+                                            <Table.Data>
+                                                <div className="flex flex-row items-center justify-center gap-[10%]">
+                                                    <Button
+                                                        size="smallest"
+                                                        variant="grey"
+                                                        leftIcon={Remove}
+                                                        aria-label={`Remove one bundle ${line.offer.offerName}`}
+                                                        onClick={() => changeBundleQuantity(line.offer.id, -1)}
+                                                    />
+                                                    {line.quantity}
+                                                    <Button
+                                                        size="smallest"
+                                                        leftIcon={Add}
+                                                        aria-label={`Add one bundle ${line.offer.offerName}`}
+                                                        onClick={() => changeBundleQuantity(line.offer.id, 1)}
+                                                    />
+                                                </div>
+                                            </Table.Data>
+                                            <Table.Data text={`Bundle: ${line.offer.offerName}`} />
+                                            <Table.Data text={formatCurrency(getBundleBaseTotal(line.offer))} />
+                                            <Table.Data text={formatCurrency(getBundleUnitPrice(line.offer))} />
+                                            <Table.Data
+                                                text={formatCurrency(getBundleUnitPrice(line.offer) * line.quantity)}
                                             />
                                         </Table.Row>
                                     ))}
@@ -790,7 +922,7 @@ export function Cashier_PointOfSale() {
                                                 variant="transparent"
                                                 size="medium"
                                                 onClick={suspendCurrentSale}
-                                                disabled={!cart.length}
+                                                disabled={!hasCheckoutItems}
                                             >
                                                 <HotkeyLabel label="Suspend" shortcut="Shift+4" />
                                             </Button>
@@ -807,7 +939,7 @@ export function Cashier_PointOfSale() {
                                                 variant="transparent"
                                                 size="medium"
                                                 onClick={() => navigate("void")}
-                                                disabled={!cart.length}
+                                                disabled={!hasCheckoutItems}
                                             >
                                                 <HotkeyLabel label="Void" shortcut="Shift+6" />
                                             </Button>
@@ -830,7 +962,7 @@ export function Cashier_PointOfSale() {
                                         variant="main"
                                         size="medium"
                                         onClick={openPaymentPopup}
-                                        disabled={!cart.length || isSubmitting}
+                                        disabled={!hasCheckoutItems || isSubmitting}
                                     >
                                         <HotkeyLabel
                                             label={isSubmitting ? "Processing..." : "Pay"}

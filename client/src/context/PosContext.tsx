@@ -1,7 +1,9 @@
 import { createContext, useContext } from "react";
 import type { BranchInventoryProduct } from "@buybuyin/shared/schema/branchInventory";
+import type { BranchWideOfferEntry } from "@buybuyin/shared/schema/branchWideOffer";
 
 export type PosCartLine = { product: BranchInventoryProduct; quantity: number };
+export type PosOverallOfferOption = { offer: BranchWideOfferEntry; discountAmount: number };
 export type SeniorDiscountCustomer = { id: string; name: string };
 export type SuspendedPosSale = {
     id: string;
@@ -27,6 +29,9 @@ export type PosContextValue = {
     resumeSuspendedSale: (saleId: string) => void;
     voidProduct: (productId: number) => void;
     voidCurrentSale: () => void;
+    overallOfferOptions: PosOverallOfferOption[];
+    selectedOverallOfferId: number | null;
+    onSelectOverallOffer: (offerId: number | null) => void;
 };
 
 const PosContext = createContext<PosContextValue | null>(null);

@@ -158,11 +158,22 @@ export function AddItemPopUp() {
 }
 export function DiscountPopUp() {
     const navigate = useNavigatePage();
-    const { subtotal, discount, seniorDiscountCustomer, setSeniorDiscountCustomer } = usePos();
+    const {
+        subtotal,
+        discount,
+        seniorDiscountCustomer,
+        setSeniorDiscountCustomer,
+        overallOfferOptions,
+        selectedOverallOfferId,
+        onSelectOverallOffer,
+    } = usePos();
     const [isEnabled, setIsEnabled] = useState(seniorDiscountCustomer !== null);
     const [customerId, setCustomerId] = useState(seniorDiscountCustomer?.id ?? "");
     const [customerName, setCustomerName] = useState(seniorDiscountCustomer?.name ?? "");
     const [error, setError] = useState("");
+
+    const formatCurrency = (amount: number) =>
+        new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(amount);
 
     const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -225,6 +236,46 @@ export function DiscountPopUp() {
                         Current discount:{" "}
                         {new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(discount)}
                     </Text>
+                </div>
+                <div className="flex flex-col gap-2">
+                    <Text variant="brown" weight="bold" size="medium">
+                        Overall Offer
+                    </Text>
+                    <label className="flex items-center gap-2 text-brown" data-no-drag>
+                        <input
+                            type="radio"
+                            name="overall-offer"
+                            checked={selectedOverallOfferId === null}
+                            onChange={() => onSelectOverallOffer(null)}
+                        />
+                        None
+                    </label>
+                    {overallOfferOptions.map(({ offer, discountAmount }) => (
+                        <label key={offer.id} className="flex items-center gap-2 text-brown" data-no-drag>
+                            <input
+                                type="radio"
+                                name="overall-offer"
+                                checked={selectedOverallOfferId === offer.id}
+                                onChange={() => onSelectOverallOffer(offer.id)}
+                            />
+                            <span>
+                                {offer.offerName}
+                                {offer.discountType && offer.overallDiscountValue !== null
+                                    ? ` — ${
+                                          offer.discountType === "PERCENTAGE"
+                                              ? `${offer.overallDiscountValue}% off`
+                                              : `${formatCurrency(offer.overallDiscountValue)} off`
+                                      }`
+                                    : ""}
+                                {` (−${formatCurrency(discountAmount)})`}
+                            </span>
+                        </label>
+                    ))}
+                    {overallOfferOptions.length === 0 && (
+                        <Text size="small" variant="slate-light">
+                            No overall offers available
+                        </Text>
+                    )}
                 </div>
                 {error && (
                     <Text variant="crimson" role="alert">

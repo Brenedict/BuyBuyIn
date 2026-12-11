@@ -26,7 +26,7 @@ import BranchWideOfferService from "../service/branchWideOffer.service";
 export default {
     getOffers: [
         jwtAccessAuth,
-        requireAccessLevel(RoleType.BRANCHMANAGER, "minimum"),
+        requireAccessLevel(RoleType.CASHIER, "minimum"),
         validateSchema("query", BranchWideOfferQuerySchema),
         async (req: Request, res: Response) => {
             const query = req.query as unknown as BranchWideOfferQueryType;
@@ -48,7 +48,7 @@ export default {
 
     getOffer: [
         jwtAccessAuth,
-        requireAccessLevel(RoleType.BRANCHMANAGER, "minimum"),
+        requireAccessLevel(RoleType.CASHIER, "minimum"),
         async (req: Request, res: Response) => {
             const offerId = BranchWideOfferService.parseOfferId(req, res);
             if (offerId === null) return;

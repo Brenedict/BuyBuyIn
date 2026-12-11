@@ -1,4 +1,5 @@
 import type { BranchInventoryListResponse, BranchInventoryProduct } from "@buybuyin/shared/schema/branchInventory";
+import type { BranchWideOfferEntry, BranchWideOfferListResponse } from "@buybuyin/shared/schema/branchWideOffer";
 import type { TransactionFormCreateType } from "@buybuyin/shared/schema/transaction";
 import { apiJson } from "./actionService";
 import OfflineStore from "./offlineStore";
@@ -84,9 +85,35 @@ export const searchPosInventory = async (search: string): Promise<BranchInventor
     }
 };
 
-export const createPosTransaction = async (
-    transaction: TransactionFormCreateType
-): Promise<PosTransactionResponse> => {
+export const fetchPosBranchWideOffers = async (): Promise<BranchWideOfferEntry[]> => {
+    const isOffline = OfflineStore.getState().isOffline || (typeof navigator !== "undefined" && !navigator.onLine);
+
+    if (isOffline) {
+        const { getLocalBranchWideOffers } = await import("../offline/posRepository");
+        return getLocalBranchWideOffers();
+    }
+
+    try {
+        const response = await apiJson("/branch-wide-offers?page=1&limit=100", { method: "GET" });
+        if (!response.ok) {
+            throw await readError(response, "Unable to load branch offers.");
+        }
+        const result: BranchWideOfferListResponse = await response.json();
+        return result.items;
+    } catch (error) {
+        if (OfflineStore.getState().isOffline || error instanceof TypeError) {
+            try {
+                const { getLocalBranchWideOffers } = await import("../offline/posRepository");
+                return await getLocalBranchWideOffers();
+            } catch {
+                // fall through to original error
+            }
+        }
+        throw error;
+    }
+};
+
+export const createPosTransaction = async (transaction: TransactionFormCreateType): Promise<PosTransactionResponse> => {
     const response = await apiJson("/transaction", {
         method: "POST",
         body: JSON.stringify(transaction),

@@ -10,7 +10,13 @@ import Table from "../../components/Table";
 import useNavigatePage from "../../hooks/useNavigatePage";
 import { ROUTES } from "../../routes/Routes";
 import type { BranchInventoryProduct } from "@buybuyin/shared/schema/branchInventory";
-import { createPosGatewayPayment, createPosTransaction, searchPosInventory } from "../../api/posService";
+import type { BranchWideOfferEntry } from "@buybuyin/shared/schema/branchWideOffer";
+import {
+    createPosGatewayPayment,
+    createPosTransaction,
+    fetchPosBranchWideOffers,
+    searchPosInventory,
+} from "../../api/posService";
 import InMemoryStore from "../../api/inMemoryStore";
 import { useOfflineStatus } from "../../hooks/useOfflineStatus";
 import { fetchAndImportPosSnapshot } from "../../offline/snapshotImport";
@@ -151,10 +157,26 @@ export function Cashier_PointOfSale() {
     const [checkoutError, setCheckoutError] = useState("");
     const [checkoutNotice, setCheckoutNotice] = useState("");
     const [lastTransactionId, setLastTransactionId] = useState<number | null>(null);
+    const [branchOffers, setBranchOffers] = useState<BranchWideOfferEntry[]>([]);
+    const [selectedOverallOfferId, setSelectedOverallOfferId] = useState<number | null>(null);
 
     useEffect(() => {
         void refreshPendingCount();
     }, []);
+
+    useEffect(() => {
+        let cancelled = false;
+        void fetchPosBranchWideOffers()
+            .then((offers) => {
+                if (!cancelled) setBranchOffers(offers);
+            })
+            .catch(() => {
+                if (!cancelled) setBranchOffers([]);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [offline.isOffline]);
 
     useEffect(() => {
         if (!offline.isOffline) {
@@ -184,7 +206,35 @@ export function Cashier_PointOfSale() {
     );
     const [seniorDiscountCustomer, setSeniorDiscountCustomer] = useState<SeniorDiscountCustomer | null>(null);
     const appliedDiscount = seniorDiscountCustomer ? Math.round(subtotal * 0.2 * 100) / 100 : 0;
-    const total = Math.max(0, subtotal - appliedDiscount);
+
+    const isOfferActiveNow = (offer: BranchWideOfferEntry): boolean => {
+        if (offer.offerStatus !== "ENABLED") return false;
+        if (offer.myBranchStatus === "DISABLED") return false;
+        // Server returns date-only strings (YYYY-MM-DD), so compare calendar dates inclusively.
+        // An instant comparison would exclude an offer for most of its end date.
+        const today = new Date();
+        const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(
+            today.getDate()
+        ).padStart(2, "0")}`;
+        return offer.startDate.slice(0, 10) <= todayString && todayString <= offer.endDate.slice(0, 10);
+    };
+
+    const applicableOverallOffers = branchOffers.filter(
+        (offer) => offer.offerType === "OVERALL" && isOfferActiveNow(offer)
+    );
+    const selectedOverallOffer = applicableOverallOffers.find((offer) => offer.id === selectedOverallOfferId) ?? null;
+
+    const computeOverallDiscount = (offer: BranchWideOfferEntry | null, baseSubtotal: number): number => {
+        if (!offer || offer.overallDiscountValue === null || offer.discountType === null) return 0;
+        const raw =
+            offer.discountType === "PERCENTAGE"
+                ? (baseSubtotal * offer.overallDiscountValue) / 100
+                : offer.overallDiscountValue;
+        return Math.round(Math.min(Math.max(raw, 0), Math.max(baseSubtotal, 0)) * 100) / 100;
+    };
+
+    const overallDiscount = computeOverallDiscount(selectedOverallOffer, subtotal);
+    const total = Math.max(0, Math.round((subtotal - overallDiscount - appliedDiscount) * 100) / 100);
     const vatAmount = Math.round(((total * 12) / 112) * 100) / 100;
 
     const addProduct = (product: BranchInventoryProduct) => {
@@ -245,6 +295,7 @@ export function Cashier_PointOfSale() {
         }
         setCart([]);
         setSeniorDiscountCustomer(null);
+        setSelectedOverallOfferId(null);
     };
 
     const resumeSuspendedSale = (saleId: string) => {
@@ -278,6 +329,7 @@ export function Cashier_PointOfSale() {
     const voidCurrentSale = () => {
         setCart([]);
         setSeniorDiscountCustomer(null);
+        setSelectedOverallOfferId(null);
         setCheckoutError("");
         setLastTransactionId(null);
     };
@@ -304,12 +356,23 @@ export function Cashier_PointOfSale() {
         setCheckoutError("");
         setCheckoutNotice("");
         try {
-            const transactionItems = cart.map((line) => ({
+            const productItems = cart.map((line) => ({
                 productId: line.product.id,
                 quantity: line.quantity,
                 currentPrice: getEffectiveUnitPrice(line.product, line.quantity),
                 isBundle: false,
             }));
+            const transactionItems = selectedOverallOffer
+                ? [
+                      ...productItems,
+                      {
+                          branchWideOfferId: selectedOverallOffer.id,
+                          quantity: 1,
+                          currentPrice: 0,
+                          isBundle: true,
+                      },
+                  ]
+                : productItems;
 
             if (offline.isOffline) {
                 const user = InMemoryStore.getUserContext();
@@ -317,7 +380,8 @@ export function Cashier_PointOfSale() {
                 const totalPrice = Math.max(
                     0,
                     Math.round(
-                        (transactionItems.reduce((sum, item) => sum + item.currentPrice * item.quantity, 0) -
+                        (productItems.reduce((sum, item) => sum + item.currentPrice * item.quantity, 0) -
+                            overallDiscount -
                             appliedDiscount) *
                             100
                     ) / 100
@@ -335,13 +399,14 @@ export function Cashier_PointOfSale() {
                 });
 
                 await decrementLocalInventory(
-                    transactionItems.map((item) => ({ productId: item.productId, quantity: item.quantity }))
+                    productItems.map((item) => ({ productId: item.productId, quantity: item.quantity }))
                 );
 
                 const localReceiptId = Date.now();
                 setLastTransactionId(localReceiptId);
                 setCart([]);
                 setSeniorDiscountCustomer(null);
+                setSelectedOverallOfferId(null);
                 setCheckoutNotice("Offline cash sale saved locally. It will sync when connection returns.");
                 return localReceiptId;
             }
@@ -354,6 +419,7 @@ export function Cashier_PointOfSale() {
             setLastTransactionId(result.transaction.id);
             setCart([]);
             setSeniorDiscountCustomer(null);
+            setSelectedOverallOfferId(null);
             return result.transaction.id;
         } catch (error) {
             setCheckoutError(error instanceof Error ? error.message : "Unable to complete this transaction.");
@@ -378,12 +444,24 @@ export function Cashier_PointOfSale() {
             return await createPosGatewayPayment({
                 paymentMethod: method,
                 discount: appliedDiscount,
-                items: cart.map((line) => ({
-                    productId: line.product.id,
-                    quantity: line.quantity,
-                    currentPrice: getEffectiveUnitPrice(line.product, line.quantity),
-                    isBundle: false,
-                })),
+                items: [
+                    ...cart.map((line) => ({
+                        productId: line.product.id,
+                        quantity: line.quantity,
+                        currentPrice: getEffectiveUnitPrice(line.product, line.quantity),
+                        isBundle: false,
+                    })),
+                    ...(selectedOverallOffer
+                        ? [
+                              {
+                                  branchWideOfferId: selectedOverallOffer.id,
+                                  quantity: 1,
+                                  currentPrice: 0,
+                                  isBundle: true,
+                              },
+                          ]
+                        : []),
+                ],
             });
         } catch (error) {
             setCheckoutError(error instanceof Error ? error.message : "Unable to start this payment.");
@@ -489,6 +567,12 @@ export function Cashier_PointOfSale() {
                 resumeSuspendedSale,
                 voidProduct,
                 voidCurrentSale,
+                overallOfferOptions: applicableOverallOffers.map((offer) => ({
+                    offer,
+                    discountAmount: computeOverallDiscount(offer, subtotal),
+                })),
+                selectedOverallOfferId,
+                onSelectOverallOffer: (offerId) => setSelectedOverallOfferId(offerId),
             }}
         >
             <div className="flex min-h-[calc(100dvh-8rem)] flex-col">
@@ -526,7 +610,10 @@ export function Cashier_PointOfSale() {
                                                 weight="medium"
                                                 size="normal"
                                             >
-                                                Transaction #: {lastTransactionId === null ? "Not saved" : formatTransactionId(lastTransactionId)}
+                                                Transaction #:{" "}
+                                                {lastTransactionId === null
+                                                    ? "Not saved"
+                                                    : formatTransactionId(lastTransactionId)}
                                             </Text>
                                             <Text
                                                 className="min-w-0 [&>p]:wrap-break-word"
@@ -534,7 +621,7 @@ export function Cashier_PointOfSale() {
                                                 weight="medium"
                                                 size="small"
                                             >
-                                                Discount: {formatCurrency(appliedDiscount)}
+                                                Discount: {formatCurrency(overallDiscount + appliedDiscount)}
                                             </Text>
                                             <Text
                                                 className="min-w-0 [&>p]:wrap-break-word"
@@ -654,7 +741,9 @@ export function Cashier_PointOfSale() {
                                                 size="medium"
                                                 onClick={() => {
                                                     if (offline.isOffline) {
-                                                        setCheckoutError("Only cash payments are available while offline.");
+                                                        setCheckoutError(
+                                                            "Only cash payments are available while offline."
+                                                        );
                                                         return;
                                                     }
                                                     setPaymentMethod("ECASH");
@@ -669,7 +758,9 @@ export function Cashier_PointOfSale() {
                                                 size="medium"
                                                 onClick={() => {
                                                     if (offline.isOffline) {
-                                                        setCheckoutError("Only cash payments are available while offline.");
+                                                        setCheckoutError(
+                                                            "Only cash payments are available while offline."
+                                                        );
                                                         return;
                                                     }
                                                     setPaymentMethod("CARD");

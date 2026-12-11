@@ -1,4 +1,9 @@
 import type { BranchInventoryProduct } from "@buybuyin/shared/schema/branchInventory";
+import type {
+    BranchWideOfferEntry,
+    BranchWideOfferStatusType,
+    BranchWideOfferTypeType,
+} from "@buybuyin/shared/schema/branchWideOffer";
 import type { CatalogueCategory, CatalogueSupplier } from "@buybuyin/shared/schema/product";
 import { getDb } from "./db";
 import type { LocalPosInventoryItem } from "./types";
@@ -179,7 +184,11 @@ function toPosProduct(
             discountType: row.discount_type,
             unitDiscountValue: row.unit_discount_value,
             requiredQuantity: row.required_quantity,
-            discountedShelfPrice: computeDiscountedPrice(product.shelf_price, row.discount_type, row.unit_discount_value),
+            discountedShelfPrice: computeDiscountedPrice(
+                product.shelf_price,
+                row.discount_type,
+                row.unit_discount_value
+            ),
             discountedBasePrice: computeDiscountedPrice(product.base_price, row.discount_type, row.unit_discount_value),
         };
         activeOffer = pickBetterActiveOffer(candidate, activeOffer);
@@ -247,7 +256,50 @@ export async function getLocalProductById(productId: number): Promise<BranchInve
     return toPosProduct(product, tables, maps, offerMaps);
 }
 
-export async function decrementLocalInventory(productQuantities: Array<{ productId: number; quantity: number }>): Promise<void> {
+export async function getLocalBranchWideOffers(): Promise<BranchWideOfferEntry[]> {
+    const tables = await readSnapshotTables();
+    const productsById = new Map(tables.products.map((p) => [p.id, p]));
+    const productsByOfferId = new Map<number, OfferProductRow[]>();
+
+    for (const row of tables.branchWideOfferProducts) {
+        const existing = productsByOfferId.get(row.branch_wide_offer_id) ?? [];
+        existing.push(row);
+        productsByOfferId.set(row.branch_wide_offer_id, existing);
+    }
+
+    return tables.branchWideOffers.map((offer) => ({
+        id: offer.id,
+        offerName: offer.offer_name,
+        description: offer.description,
+        startDate: offer.start_date,
+        endDate: offer.end_date,
+        isExclusive: offer.is_exclusive === true || offer.is_exclusive === 1,
+        offerStatus: offer.offer_status as BranchWideOfferStatusType,
+        offerType: offer.offer_type as BranchWideOfferTypeType,
+        discountType: (offer.discount_type ?? null) as BranchWideOfferEntry["discountType"],
+        overallDiscountValue: offer.overall_discount_value,
+        branches: [],
+        products: (productsByOfferId.get(offer.id) ?? []).flatMap((row) => {
+            const product = productsById.get(row.product_id);
+            if (!product) return [];
+            return [
+                {
+                    productId: row.product_id,
+                    productName: product.product_name,
+                    shelfPrice: product.shelf_price,
+                    unitDiscountValue: row.unit_discount_value,
+                    requiredQuantity: row.required_quantity,
+                    discountType: row.discount_type,
+                },
+            ];
+        }),
+        myBranchStatus: offer.branch_offer_status === "DISABLED" ? "DISABLED" : "ENABLED",
+    }));
+}
+
+export async function decrementLocalInventory(
+    productQuantities: Array<{ productId: number; quantity: number }>
+): Promise<void> {
     const db = await getDb();
 
     if (db.kind === "sqlite") {
@@ -284,7 +336,9 @@ export async function hasLocalSnapshot(): Promise<boolean> {
     try {
         const db = await getDb();
         if (db.kind === "sqlite") {
-            const rows = db.selectObjects<{ value: string }>("SELECT value FROM meta WHERE key = 'generatedAt' LIMIT 1");
+            const rows = db.selectObjects<{ value: string }>(
+                "SELECT value FROM meta WHERE key = 'generatedAt' LIMIT 1"
+            );
             return rows.length > 0;
         }
         const meta = await db.get<{ key: string; value: string }>("meta", "generatedAt");

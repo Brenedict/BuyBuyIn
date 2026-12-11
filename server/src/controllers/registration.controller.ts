@@ -35,6 +35,8 @@ import {
     type BranchEntityUpdateSchemaType,
     CompleteAccountRegistrationSchema,
     type CompleteAccountRegistrationSchemaType,
+    ForgotPasswordSchema,
+    type ForgotPasswordSchemaType,
     ManageAccountStatusSchema,
     type ManageAccountStatusSchemaType,
 } from "@buybuyin/shared/schema/registration";
@@ -327,30 +329,17 @@ export default {
         requireValidResetToken,
         async (req: Request, res: Response) => {
             const { email } = req.user as User;
-            const [name, domain] = email.split("@");
-
-            let returnMaskedEmail = "";
+            const returnMaskedEmail = maskEmail(email);
 
             // Fallback check if email still exist
-            if (!name || !domain) {
+            if (!returnMaskedEmail) {
                 return res.status(401).json({ message: "Email is missing from user" });
             }
 
-            // Checks if resetToken already expired
-            else {
-                // Show first char, mask middle chars, show last char of local part if long enough
-                let maskedName = name[0] + "****";
-                if (name.length > 2) {
-                    maskedName = `${name[0]}****${name[name.length - 1]}`;
-                }
-
-                returnMaskedEmail = `${maskedName}@${domain}`;
-
-                return res.status(200).json({
-                    email: returnMaskedEmail,
-                    isTokenExpired: false,
-                });
-            }
+            return res.status(200).json({
+                email: returnMaskedEmail,
+                isTokenExpired: false,
+            });
         },
     ],
 
@@ -371,6 +360,56 @@ export default {
             await EmailService.sendAccountRegisteredSuccessEmail(user.fullName as string, user.email);
 
             return res.status(200).json({ message: "Account verified successfully." });
+        },
+    ],
+
+    // --------------------- Password Reset (all roles) --------------------------------
+    // Sends a password reset link to an existing, active account. Always returns the same
+    // generic response so the endpoint cannot be used to probe which emails are registered.
+    forgotPasswordPost: [
+        validateSchema("body", ForgotPasswordSchema),
+        async (req: Request, res: Response) => {
+            const { email } = req.body as ForgotPasswordSchemaType;
+
+            await RegistrationService.requestPasswordReset(email);
+
+            return res.status(200).json({
+                message: "If an account with that email exists, a password reset link has been sent.",
+            });
+        },
+    ],
+
+    // Validates the emailed password reset token and returns the masked email of the account.
+    verifyPasswordResetToken: [
+        requireValidResetToken,
+        async (req: Request, res: Response) => {
+            const { email } = req.user as User;
+            const returnMaskedEmail = maskEmail(email);
+
+            if (!returnMaskedEmail) {
+                return res.status(401).json({ message: "Email is missing from user" });
+            }
+
+            return res.status(200).json({
+                email: returnMaskedEmail,
+                isTokenExpired: false,
+            });
+        },
+    ],
+
+    // Sets the new password and clears the reset token so the link cannot be reused.
+    resetPassword: [
+        requireValidResetToken,
+        validateSchema("body", CompleteAccountRegistrationSchema),
+        async (req: Request, res: Response) => {
+            const user = req.user as User;
+            const { password } = req.body as CompleteAccountRegistrationSchemaType;
+
+            const hashedPassword = await HashUtil.hashPassword(password);
+
+            await RegistrationService.completePasswordReset(user.id, hashedPassword);
+
+            return res.status(200).json({ message: "Password reset successfully." });
         },
     ],
 
@@ -723,6 +762,21 @@ export default {
             return res.json({ message: "Verification email resent" });
         },
     ],
+};
+
+// Masks the local part of an email (e.g. john.doe@gmail.com -> j****e@gmail.com).
+const maskEmail = (email: string): string | null => {
+    const [name, domain] = email.split("@");
+
+    if (!name || !domain) return null;
+
+    // Show first char, mask middle chars, show last char of local part if long enough
+    let maskedName = name[0] + "****";
+    if (name.length > 2) {
+        maskedName = `${name[0]}****${name[name.length - 1]}`;
+    }
+
+    return `${maskedName}@${domain}`;
 };
 
 const parseEntityId = (raw: string | string[] | undefined, notFoundMessage: string): number => {

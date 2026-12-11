@@ -3,6 +3,7 @@
  * Description: Utility that formats the account related HTML email templates.
  * (1) Formats the account registration / activation confirmation template.
  * (2) Formats the account successfully registered template.
+ * (3) Formats the password reset template.
  */
 // ==============================================================
 
@@ -72,6 +73,27 @@ export default {
     formatAccountRegisteredSuccessTemplate(fullName: string, email: string) {
         const htmlTemplate = readTemplate("account-registered-success.html");
         let populatedHtml = htmlTemplate;
+
+        populatedHtml = populatedHtml.replaceAll("${fullName}", () => fullName);
+        populatedHtml = populatedHtml.replaceAll("${email}", () => email);
+
+        return populatedHtml;
+    },
+
+    formatPasswordResetTemplate(
+        baseUrl: string,
+        hashedToken: string,
+        smtpExpirationOffset: string,
+        fullName: string,
+        email: string
+    ) {
+        const htmlTemplate = readTemplate("password-reset.html");
+
+        const resetLink = `${baseUrl}/reset-password?token=${hashedToken}`;
+        let populatedHtml = htmlTemplate.replaceAll("${resetLink}", () => resetLink);
+
+        const linkDuration = DateUtil.formatResetLinkDurationEmail(smtpExpirationOffset);
+        populatedHtml = populatedHtml.replaceAll("${linkDuration}", () => linkDuration);
 
         populatedHtml = populatedHtml.replaceAll("${fullName}", () => fullName);
         populatedHtml = populatedHtml.replaceAll("${email}", () => email);

@@ -1,6 +1,6 @@
 // General Imports
 import { useEffect, useState } from "react";
-import { Form, useNavigation, useSearchParams } from "react-router";
+import { Form, Link, useNavigation, useSearchParams } from "react-router";
 
 // Material UI Icons
 import WifiOffIcon from "@mui/icons-material/WifiOff";
@@ -15,6 +15,8 @@ import { AppBackground } from "../../components/AppBackground";
 import { Text } from "../../components/Text";
 
 import { useOfflineStatus } from "../../hooks/useOfflineStatus";
+
+import { ROUTES } from "../../routes/Routes";
 
 import introWordmarkSvg from "../../assets/buybuyin-wordmark-intro.svg?raw";
 
@@ -218,12 +220,12 @@ export function Login() {
                             </Button>
 
                             <div className="text-center font-sans-flex text-small-description text-slate-dark">
-                                <a
-                                    href="#forgot-password"
+                                <Link
+                                    to={ROUTES.FORGOT_PASSWORD}
                                     className="underline underline-offset-2 transition-colors hover:text-crimson focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2 rounded-sm"
                                 >
                                     Forgot Password?
-                                </a>
+                                </Link>
                                 <br />
                                 <a
                                     href="#help"

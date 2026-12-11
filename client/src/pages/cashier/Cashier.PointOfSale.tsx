@@ -128,23 +128,23 @@ function SideBar({ isRetail, onToggleRetail }: { isRetail: boolean; onToggleReta
                 <HotkeyLabel label="DISC" shortcut="3" />
             </Button>
             <Button variant="grey" size="medium" onClick={() => navigate("overall")}>
-                <HotkeyLabel label="OVERALL" shortcut="9" />
+                <HotkeyLabel label="OVDISC" shortcut="4" />
             </Button>
             <Button variant="grey" size="medium" onClick={() => navigate("checkprice")}>
-                <HotkeyLabel label="CHK PRC" shortcut="4" />
+                <HotkeyLabel label="CHK PRC" shortcut="5" />
             </Button>
             <Button variant={isRetail ? "main" : "secondary"} size="medium" onClick={onToggleRetail}>
-                <HotkeyLabel label={isRetail ? "Retail" : "Wholesale"} shortcut="5" />
+                <HotkeyLabel label={isRetail ? "Retail" : "Wholesale"} shortcut="6" />
             </Button>
             <Button variant="grey" size="medium" onClick={() => navigate("reprint")}>
-                <HotkeyLabel label="REPRINT" shortcut="6" />
+                <HotkeyLabel label="REPRINT" shortcut="7" />
             </Button>
             {/*TODO: Remove this button I think because its redundant*/}
             <Button variant="grey" size="medium" onClick={() => navigate("suspended")}>
-                <HotkeyLabel label="SUSPENDED" shortcut="7" />
+                <HotkeyLabel label="SUSPENDED" shortcut="8" />
             </Button>
             <Button variant="grey" size="medium" onClick={() => navigate("cashout")}>
-                <HotkeyLabel label="CASHOUT" shortcut="8" />
+                <HotkeyLabel label="CASHOUT" shortcut="9" />
             </Button>
         </nav>
     );
@@ -854,7 +854,11 @@ export function Cashier_PointOfSale() {
                                                     />
                                                 </div>
                                             </Table.Data>
-                                            <Table.Data text={`Bundle: ${line.offer.offerName}`} />
+                                            <Table.Data>
+                                                <button type="button" className="text-brown">
+                                                    Bundle: {line.offer.offerName}
+                                                </button>
+                                            </Table.Data>
                                             <Table.Data text={formatCurrency(getBundleBaseTotal(line.offer))} />
                                             <Table.Data text={formatCurrency(getBundleUnitPrice(line.offer))} />
                                             <Table.Data

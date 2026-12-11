@@ -247,6 +247,7 @@ export function DiscountPopUp() {
 export function OverallOfferPopUp() {
     const navigate = useNavigatePage();
     const { overallOfferOptions, selectedOverallOfferId, onSelectOverallOffer } = usePos();
+    const [draftOverallOfferId, setDraftOverallOfferId] = useState<number | null>(selectedOverallOfferId);
 
     const formatCurrency = (amount: number) =>
         new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(amount);
@@ -259,8 +260,8 @@ export function OverallOfferPopUp() {
                         <input
                             type="radio"
                             name="overall-offer"
-                            checked={selectedOverallOfferId === null}
-                            onChange={() => onSelectOverallOffer(null)}
+                            checked={draftOverallOfferId === null}
+                            onChange={() => setDraftOverallOfferId(null)}
                         />
                         None
                     </label>
@@ -269,13 +270,13 @@ export function OverallOfferPopUp() {
                             <input
                                 type="radio"
                                 name="overall-offer"
-                                checked={selectedOverallOfferId === offer.id}
-                                onChange={() => onSelectOverallOffer(offer.id)}
+                                checked={draftOverallOfferId === offer.id}
+                                onChange={() => setDraftOverallOfferId(offer.id)}
                             />
                             <span>
                                 {offer.offerName}
                                 {offer.discountType && offer.overallDiscountValue !== null
-                                    ? ` — ${
+                                    ? ` - ${
                                           offer.discountType === "PERCENTAGE"
                                               ? `${offer.overallDiscountValue}% off`
                                               : `${formatCurrency(offer.overallDiscountValue)} off`
@@ -290,7 +291,18 @@ export function OverallOfferPopUp() {
                         </Text>
                     )}
                 </div>
-                <div className="flex justify-center">
+                <div className="flex justify-center gap-4">
+                    <Button
+                        type="button"
+                        variant="main"
+                        size="medium"
+                        onClick={() => {
+                            onSelectOverallOffer(draftOverallOfferId);
+                            navigate();
+                        }}
+                    >
+                        Apply
+                    </Button>
                     <Button type="button" size="medium" variant="grey" onClick={() => navigate()}>
                         Cancel
                     </Button>

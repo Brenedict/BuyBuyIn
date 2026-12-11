@@ -18,11 +18,19 @@ registerSW({
     },
 });
 
-void import("./offline/sync")
-    .then(({ refreshPendingCount }) => refreshPendingCount())
-    .catch(() => {
-        // Offline storage may be unavailable; ignore.
-    });
+const deferOfflineSyncBootstrap = () => {
+    void import("./offline/sync")
+        .then(({ refreshPendingCount }) => refreshPendingCount())
+        .catch(() => {
+            // Offline storage may be unavailable; ignore.
+        });
+};
+
+if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+    window.requestIdleCallback(() => deferOfflineSyncBootstrap(), { timeout: 1500 });
+} else {
+    setTimeout(deferOfflineSyncBootstrap, 1500);
+}
 
 OfflineStore.setOffline(typeof navigator !== "undefined" ? !navigator.onLine : false);
 

@@ -95,6 +95,36 @@ export default defineConfig(({ mode }) => {
         optimizeDeps: {
             exclude: ["@sqlite.org/sqlite-wasm"],
         },
+        build: {
+            rollupOptions: {
+                output: {
+                    manualChunks(id) {
+                        if (!id.includes("node_modules")) return;
+
+                        if (id.includes("chart.js") || id.includes("react-chartjs-2")) {
+                            return "vendor-charts";
+                        }
+
+                        if (
+                            id.includes("@mui/") ||
+                            id.includes("@emotion/react") ||
+                            id.includes("@emotion/styled")
+                        ) {
+                            return "vendor-mui";
+                        }
+
+                        if (
+                            id.includes("/node_modules/react/") ||
+                            id.includes("/node_modules/react-dom/") ||
+                            id.includes("/node_modules/react-router") ||
+                            id.includes("/node_modules/scheduler/")
+                        ) {
+                            return "vendor-react";
+                        }
+                    },
+                },
+            },
+        },
         test: {
             environment: "jsdom",
         },

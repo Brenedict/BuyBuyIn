@@ -1,6 +1,6 @@
 // General Imports
-import { useState, type ChangeEvent, type SubmitEvent } from "react";
-import { useSearchParams } from "react-router";
+import { useState, type ChangeEvent, type FormEvent } from "react";
+import { Form, useLoaderData, useSearchParams } from "react-router";
 
 // Components
 import { PopUp } from "../../PopUp";
@@ -15,38 +15,66 @@ import useNavigatePage from "../../../hooks/useNavigatePage";
 // Routes
 import { ROUTES } from "../../../routes/Routes";
 
-// Test Data
-import { HQ_SUBSCRIPTION } from "../../../TESTINGDATA/subscriptionsData";
+// Utils
+import { formatFullDate } from "../../../utils/dateUtils";
 
-const PLAN_OPTIONS = [
-    { value: "Enterprise", label: "Enterprise" },
-    { value: "Pro", label: "Pro" },
-    { value: "Basic", label: "Basic" },
-];
+// Shared
+import { computeSubscriptionCost } from "@buybuyin/shared/subscription/plans";
+import type { HQSubscriptionPageData } from "@buybuyin/shared/schema/subscription";
+
+type PopupLoaderData = HQSubscriptionPageData;
+
+function formatPhp(amount: number): string {
+    return `${amount.toLocaleString("en-PH")} Php`;
+}
 
 export function ManageBillingPopup() {
     const navigate = useNavigatePage();
     const handleClose = () => navigate(ROUTES.HQ_ADMIN.subscriptions, true);
+    const data = useLoaderData() as PopupLoaderData;
+    const subscription = data.subscription;
 
-    const [autoRenewal, setAutoRenewal] = useState(true);
+    const [autoRenew, setAutoRenew] = useState(subscription?.autoRenew ?? true);
 
-    const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        handleClose();
-    };
+    const total = subscription
+        ? computeSubscriptionCost(
+              { baseCost: subscription.baseCost, additionalBranchCost: subscription.additionalBranchCost },
+              subscription.additionalBranches
+          )
+        : 0;
+    const additionalBranchesCost = subscription
+        ? subscription.additionalBranches * subscription.additionalBranchCost
+        : 0;
 
     return (
         <PopUp title="Manage Billings" size="lg" handleCloseProp={handleClose}>
-            <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+            <Form method="post" className="flex flex-col gap-6">
                 <div className="grid grid-cols-2">
                     <section className="flex flex-col gap-8 border-r border-crimson pr-6">
                         <div className="flex flex-col gap-3">
                             <Text size="big" weight="bold" variant="crimson">
                                 Payment Method
                             </Text>
-                            <Text size="description" variant="slate-light">
-                                {HQ_SUBSCRIPTION.paymentMethod}
-                            </Text>
+                            {data.paymentMethod ? (
+                                <div className="flex flex-col gap-1">
+                                    <Text size="description" variant="slate-light">
+                                        {data.paymentMethod.cardHolderName}
+                                    </Text>
+                                    <Text size="description" variant="slate-light">
+                                        •••• •••• •••• {data.paymentMethod.cardLast4}
+                                    </Text>
+                                    <Text size="small" variant="slate-light">
+                                        Expires {data.paymentMethod.expirationDate}
+                                    </Text>
+                                    <Text size="small" variant="slate-light">
+                                        {data.paymentMethod.billingEmail}
+                                    </Text>
+                                </div>
+                            ) : (
+                                <Text size="description" variant="slate-light">
+                                    Not configured
+                                </Text>
+                            )}
                             <Button
                                 type="button"
                                 variant="main"
@@ -54,7 +82,7 @@ export function ManageBillingPopup() {
                                 className="w-fit"
                                 onClick={() => navigate(ROUTES.HQ_ADMIN.subscriptionsNewPaymentMethod, true)}
                             >
-                                Add New Payment Method
+                                {data.paymentMethod ? "Update Payment Method" : "Add New Payment Method"}
                             </Button>
                         </div>
 
@@ -68,7 +96,9 @@ export function ManageBillingPopup() {
                                     Start Date
                                 </Text>
                                 <Text size="description" variant="slate-light">
-                                    January 1, 2024
+                                    {subscription?.dateApplied
+                                        ? formatFullDate(new Date(subscription.dateApplied))
+                                        : "—"}
                                 </Text>
                             </div>
 
@@ -77,7 +107,7 @@ export function ManageBillingPopup() {
                                     Next Renewal Date
                                 </Text>
                                 <Text size="description" variant="slate-light">
-                                    January 1, 2028
+                                    {subscription?.expiresAt ? formatFullDate(new Date(subscription.expiresAt)) : "—"}
                                 </Text>
                             </div>
 
@@ -86,13 +116,15 @@ export function ManageBillingPopup() {
                                     Auto Renewal
                                 </Text>
                                 <ChoiceInput
-                                    id="autoRenewal"
-                                    name="autoRenewal"
-                                    checked={autoRenewal}
-                                    onChange={(e: ChangeEvent<HTMLInputElement>) => setAutoRenewal(e.target.checked)}
+                                    id="autoRenew"
+                                    name="autoRenew"
+                                    value="true"
+                                    checked={autoRenew}
+                                    onChange={(e: ChangeEvent<HTMLInputElement>) => setAutoRenew(e.target.checked)}
                                 >
                                     Enable Auto Renewal
                                 </ChoiceInput>
+                                {!autoRenew && <input type="hidden" name="autoRenew" value="false" />}
                             </div>
                         </div>
                     </section>
@@ -107,7 +139,7 @@ export function ManageBillingPopup() {
                                 Current Plan Price
                             </Text>
                             <Text size="description" variant="slate-light">
-                                8,999 Php
+                                {subscription ? formatPhp(subscription.baseCost) : "—"}
                             </Text>
                         </div>
 
@@ -116,16 +148,9 @@ export function ManageBillingPopup() {
                                 Additional Branches
                             </Text>
                             <Text size="description" variant="slate-light">
-                                999 Php
-                            </Text>
-                        </div>
-
-                        <div className="flex flex-col gap-1">
-                            <Text size="normal" weight="medium" variant="brown">
-                                Tax
-                            </Text>
-                            <Text size="description" variant="slate-light">
-                                1,000 Php
+                                {subscription
+                                    ? `${formatPhp(additionalBranchesCost)} (${subscription.additionalBranches} x ${formatPhp(subscription.additionalBranchCost)})`
+                                    : "—"}
                             </Text>
                         </div>
 
@@ -134,7 +159,7 @@ export function ManageBillingPopup() {
                                 Total
                             </Text>
                             <Text size="description" variant="slate-light">
-                                10,998 Php
+                                {subscription ? formatPhp(total) : "—"}
                             </Text>
                         </div>
 
@@ -158,7 +183,7 @@ export function ManageBillingPopup() {
                         Save details
                     </Button>
                 </div>
-            </form>
+            </Form>
         </PopUp>
     );
 }
@@ -167,41 +192,36 @@ interface PaymentMethodForm {
     cardHolderName: string;
     cardNumber: string;
     expirationDate: string;
-    cvv: string;
     billingEmail: string;
 }
 
 export function NewPaymentMethodPopup() {
     const navigate = useNavigatePage();
     const handleClose = () => navigate(ROUTES.HQ_ADMIN.subscriptionsManageBilling, true);
+    const data = useLoaderData() as PopupLoaderData;
+    const existing = data.paymentMethod;
 
     const [form, setForm] = useState<PaymentMethodForm>({
-        cardHolderName: "",
+        cardHolderName: existing?.cardHolderName ?? "",
         cardNumber: "",
-        expirationDate: "",
-        cvv: "",
-        billingEmail: "",
+        expirationDate: existing?.expirationDate ?? "",
+        billingEmail: existing?.billingEmail ?? "",
     });
-    const [isDefault, setIsDefault] = useState(true);
+    const [isDefault, setIsDefault] = useState(existing?.isDefault ?? true);
 
     const setField = (key: keyof PaymentMethodForm) => (e: ChangeEvent<HTMLInputElement>) =>
         setForm((prev) => ({ ...prev, [key]: e.target.value }));
 
-    const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        handleClose();
-    };
-
     return (
         <PopUp title="New Payment Method" size="md" handleCloseProp={handleClose}>
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <Form method="post" className="flex flex-col gap-4">
                 <GeneralInput
                     id="cardHolderName"
                     name="cardHolderName"
                     type="text"
                     label="Card Holder Name"
                     labelVariant="small"
-                    placeholder="Bennymer Gabfiel Yap"
+                    placeholder="Juan Dela Cruz"
                     className="rounded-lg!"
                     required
                     value={form.cardHolderName}
@@ -213,7 +233,7 @@ export function NewPaymentMethodPopup() {
                     type="text"
                     label="Card Number"
                     labelVariant="small"
-                    placeholder="4532 ••••• •••• 8821"
+                    placeholder="•••• •••• •••• ••••"
                     className="rounded-lg!"
                     required
                     value={form.cardNumber}
@@ -225,23 +245,11 @@ export function NewPaymentMethodPopup() {
                     type="text"
                     label="Expiration Date"
                     labelVariant="small"
-                    placeholder="08/30"
+                    placeholder="MM/YY"
                     className="rounded-lg!"
                     required
                     value={form.expirationDate}
                     onChange={setField("expirationDate")}
-                />
-                <GeneralInput
-                    id="cvv"
-                    name="cvv"
-                    type="text"
-                    label="CVV"
-                    labelVariant="small"
-                    placeholder="•••"
-                    className="rounded-lg!"
-                    required
-                    value={form.cvv}
-                    onChange={setField("cvv")}
                 />
                 <GeneralInput
                     id="billingEmail"
@@ -249,7 +257,7 @@ export function NewPaymentMethodPopup() {
                     type="email"
                     label="Billing Email"
                     labelVariant="small"
-                    placeholder="bennymer@gmail.com"
+                    placeholder="billing@example.com"
                     className="rounded-lg!"
                     required
                     value={form.billingEmail}
@@ -263,11 +271,13 @@ export function NewPaymentMethodPopup() {
                     <ChoiceInput
                         id="isDefault"
                         name="isDefault"
+                        value="true"
                         checked={isDefault}
                         onChange={(e: ChangeEvent<HTMLInputElement>) => setIsDefault(e.target.checked)}
                     >
                         Set as default payment method
                     </ChoiceInput>
+                    {!isDefault && <input type="hidden" name="isDefault" value="false" />}
                 </div>
 
                 <div className="flex w-full justify-end gap-2 pt-4">
@@ -275,7 +285,7 @@ export function NewPaymentMethodPopup() {
                         Save Details
                     </Button>
                 </div>
-            </form>
+            </Form>
         </PopUp>
     );
 }
@@ -283,95 +293,94 @@ export function NewPaymentMethodPopup() {
 export function ChangeSubscriptionPopup() {
     const navigate = useNavigatePage();
     const handleClose = () => navigate(ROUTES.HQ_ADMIN.subscriptionsManageBilling, true);
+    const data = useLoaderData() as PopupLoaderData;
+    const subscription = data.subscription;
+    const plans = data.plans;
 
-    const [selectedPlan, setSelectedPlan] = useState("Enterprise");
-    const [effectiveDate, setEffectiveDate] = useState("applyOnNextRenewal");
+    const currentPlanId = plans.find((plan) => plan.packageType === subscription?.packageType)?.id;
+    const [selectedPlanId, setSelectedPlanId] = useState(String(currentPlanId ?? plans[0]?.id ?? ""));
 
-    const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        handleClose();
-    };
+    const selectedPlan = plans.find((plan) => String(plan.id) === selectedPlanId);
+    const additionalBranches = subscription?.additionalBranches ?? 0;
+
+    const currentCost = subscription
+        ? computeSubscriptionCost(
+              { baseCost: subscription.baseCost, additionalBranchCost: subscription.additionalBranchCost },
+              additionalBranches
+          )
+        : 0;
+    const newCost = selectedPlan
+        ? computeSubscriptionCost(
+              { baseCost: selectedPlan.baseCost, additionalBranchCost: selectedPlan.additionalBranchCost },
+              additionalBranches
+          )
+        : 0;
+    const difference = newCost - currentCost;
+    const differenceLabel =
+        difference === 0
+            ? "No change"
+            : `${difference > 0 ? "+" : "-"}₱${Math.abs(difference).toLocaleString("en-PH")}/period`;
 
     return (
         <PopUp title="Change Subscription" size="md" handleCloseProp={handleClose}>
-            <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+            <Form method="post" className="flex flex-col gap-6">
                 <div className="flex flex-col gap-3">
                     <Text size="normal" weight="medium" variant="crimson">
                         Select a subscription plan for your organization.
                     </Text>
 
-                    {PLAN_OPTIONS.map((option) => (
+                    {plans.map((plan) => (
                         <ChoiceInput
-                            key={option.value}
-                            id={option.value}
-                            name="subscriptionPlan"
+                            key={plan.id}
+                            id={`plan-${plan.id}`}
+                            name="subscriptionId"
                             inputVariant="radio"
-                            value={option.value}
-                            checked={selectedPlan === option.value}
-                            onChange={() => setSelectedPlan(option.value)}
+                            value={String(plan.id)}
+                            checked={selectedPlanId === String(plan.id)}
+                            onChange={() => setSelectedPlanId(String(plan.id))}
                         >
-                            {option.label}
+                            {plan.packageName} ({formatPhp(plan.baseCost)}/{plan.duration} mo)
                         </ChoiceInput>
                     ))}
                 </div>
+
+                <input type="hidden" name="additionalBranches" value={String(additionalBranches)} />
 
                 <div className="flex flex-col gap-3">
                     <Text size="normal" weight="bold" variant="crimson">
                         Billing Impact
                     </Text>
                     <Text size="description" variant="slate-light">
-                        Current Cost: ₱4,999/month
+                        Current Cost: ₱{currentCost.toLocaleString("en-PH")}/period
                     </Text>
                     <Text size="description" variant="slate-light">
-                        New Cost: ₱9,999/month
+                        New Cost: ₱{newCost.toLocaleString("en-PH")}/period
                     </Text>
                     <Text size="description" variant="slate-light">
-                        Difference: +₱5,000/month
+                        Difference: {differenceLabel}
                     </Text>
-                </div>
-
-                <div className="flex flex-col gap-3">
-                    <Text size="normal" weight="bold" variant="crimson">
-                        Effective Date
+                    <Text size="small" variant="slate-light">
+                        Additional branches are kept the same ({additionalBranches}).
                     </Text>
-                    <ChoiceInput
-                        id="applyImmediately"
-                        name="effectiveDate"
-                        value="applyImmediately"
-                        checked={effectiveDate === "applyImmediately"}
-                        onChange={() => setEffectiveDate("applyImmediately")}
-                    >
-                        Apply Immediately
-                    </ChoiceInput>
-                    <ChoiceInput
-                        id="applyOnNextRenewal"
-                        name="effectiveDate"
-                        value="applyOnNextRenewal"
-                        checked={effectiveDate === "applyOnNextRenewal"}
-                        onChange={() => setEffectiveDate("applyOnNextRenewal")}
-                    >
-                        Apply on next renewal date
-                    </ChoiceInput>
                 </div>
 
                 <div className="flex w-full justify-end gap-2 pt-4">
-                    <Button type="submit" variant="main" size="normal">
+                    <Button type="submit" variant="main" size="normal" disabled={!selectedPlanId}>
                         Submit
                     </Button>
                 </div>
-            </form>
+            </Form>
         </PopUp>
     );
 }
 
 interface BranchForm {
-    completeAddress: string;
+    location: string;
+    accountLimit: string;
     branchEmail: string;
-    region: string;
     branchManager: string;
     cityMunicipality: string;
     branchCode: string;
-    zipCode: string;
 }
 
 export function AddBranchPopup() {
@@ -379,63 +388,58 @@ export function AddBranchPopup() {
     const handleClose = () => navigate(ROUTES.HQ_ADMIN.subscriptions, true);
 
     const [form, setForm] = useState<BranchForm>({
-        completeAddress: "",
+        location: "",
+        accountLimit: "10",
         branchEmail: "",
-        region: "",
         branchManager: "",
         cityMunicipality: "",
         branchCode: "",
-        zipCode: "",
     });
 
     const setField = (key: keyof BranchForm) => (e: ChangeEvent<HTMLInputElement>) =>
         setForm((prev) => ({ ...prev, [key]: e.target.value }));
 
-    const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        handleClose();
-    };
-
     const inputProps = {
         labelVariant: "small" as const,
         className: "rounded-lg!",
-        required: true,
     };
 
     return (
         <PopUp title="ADD BRANCH" size="lg" handleCloseProp={handleClose}>
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <Form method="post" className="flex flex-col gap-4">
                 <GeneralInput
                     {...inputProps}
-                    id="completeAddress"
-                    name="completeAddress"
+                    id="location"
+                    name="location"
                     type="text"
-                    label="Complete Address"
+                    label="Complete Address / Branch Location"
                     placeholder="Level 2, Greenbelt 5, Legazpi Street, Ayala Center, Makati City"
-                    value={form.completeAddress}
-                    onChange={setField("completeAddress")}
+                    required
+                    value={form.location}
+                    onChange={setField("location")}
                 />
 
                 <div className="grid grid-cols-2 gap-3">
                     <GeneralInput
                         {...inputProps}
-                        id="branchEmail"
-                        name="branchEmail"
-                        type="email"
-                        label="Branch Email"
-                        placeholder="makati.branch@gmail.com"
-                        value={form.branchEmail}
-                        onChange={setField("branchEmail")}
+                        id="accountLimit"
+                        name="accountLimit"
+                        type="number"
+                        min={1}
+                        label="Account Limit"
+                        placeholder="10"
+                        required
+                        value={form.accountLimit}
+                        onChange={setField("accountLimit")}
                     />
                     <GeneralInput
                         {...inputProps}
-                        id="region"
-                        name="region"
-                        type="text"
-                        label="Region"
-                        placeholder="National Capital Region"
-                        value={form.region}
-                        onChange={setField("region")}
+                        id="branchEmail"
+                        type="email"
+                        label="Branch Email (optional)"
+                        placeholder="makati.branch@gmail.com"
+                        value={form.branchEmail}
+                        onChange={setField("branchEmail")}
                     />
                 </div>
 
@@ -443,9 +447,8 @@ export function AddBranchPopup() {
                     <GeneralInput
                         {...inputProps}
                         id="branchManager"
-                        name="branchManager"
                         type="text"
-                        label="Branch Manager"
+                        label="Branch Manager (optional)"
                         placeholder="Maria Osiana Buenas Dabocol"
                         value={form.branchManager}
                         onChange={setField("branchManager")}
@@ -453,44 +456,34 @@ export function AddBranchPopup() {
                     <GeneralInput
                         {...inputProps}
                         id="cityMunicipality"
-                        name="cityMunicipality"
                         type="text"
-                        label="City/Municipality"
+                        label="City/Municipality (optional)"
                         placeholder="Makati City"
                         value={form.cityMunicipality}
                         onChange={setField("cityMunicipality")}
                     />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                    <GeneralInput
-                        {...inputProps}
-                        id="branchCode"
-                        name="branchCode"
-                        type="text"
-                        label="Branch Code"
-                        placeholder="a1b2c3d4e5f6-7a8b-9c0d-e1f2a3b4c5d6"
-                        value={form.branchCode}
-                        onChange={setField("branchCode")}
-                    />
-                    <GeneralInput
-                        {...inputProps}
-                        id="zipCode"
-                        name="zipCode"
-                        type="text"
-                        label="Zip Code"
-                        placeholder="1228"
-                        value={form.zipCode}
-                        onChange={setField("zipCode")}
-                    />
-                </div>
+                <GeneralInput
+                    {...inputProps}
+                    id="branchCode"
+                    type="text"
+                    label="Branch Code (optional)"
+                    placeholder="Internal reference"
+                    value={form.branchCode}
+                    onChange={setField("branchCode")}
+                />
+
+                <Text size="small" variant="slate-light">
+                    Only branch location and account limit are saved. Other fields are for reference.
+                </Text>
 
                 <div className="flex w-full justify-end gap-2 pt-4">
                     <Button type="submit" variant="main" size="normal">
                         Register
                     </Button>
                 </div>
-            </form>
+            </Form>
         </PopUp>
     );
 }
@@ -508,7 +501,7 @@ export function FilterStatusPopup() {
 
     const [selectedStatus, setSelectedStatus] = useState(searchParams.get("status") ?? "all");
 
-    const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
+    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
         const params = new URLSearchParams(searchParams);
@@ -519,32 +512,34 @@ export function FilterStatusPopup() {
         }
 
         const query = params.toString();
-        navigate(query ? `${ROUTES.HQ_ADMIN.subscriptions}?${query}` : ROUTES.HQ_ADMIN.subscriptions);
+        navigate(query ? `${ROUTES.HQ_ADMIN.subscriptions}?${query}` : ROUTES.HQ_ADMIN.subscriptions, false);
     };
 
     return (
-        <PopUp title="Filter Status" size="md" handleCloseProp={handleClose}>
-            <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-                {STATUS_OPTIONS.map((option) => (
-                    <ChoiceInput
-                        key={option.value}
-                        id={option.value}
-                        name="branchStatus"
-                        inputVariant="radio"
-                        value={option.value}
-                        checked={selectedStatus === option.value}
-                        onChange={() => setSelectedStatus(option.value)}
-                    >
-                        {option.label}
-                    </ChoiceInput>
-                ))}
+        <PopUp title="Filter Status" size="sm" handleCloseProp={handleClose}>
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                <div className="flex flex-col gap-3">
+                    {STATUS_OPTIONS.map((option) => (
+                        <ChoiceInput
+                            key={option.value}
+                            id={`status-${option.value}`}
+                            name="status"
+                            inputVariant="radio"
+                            value={option.value}
+                            checked={selectedStatus === option.value}
+                            onChange={() => setSelectedStatus(option.value)}
+                        >
+                            {option.label}
+                        </ChoiceInput>
+                    ))}
+                </div>
 
                 <div className="flex w-full justify-end gap-2 pt-4">
                     <Button type="button" variant="secondary" size="normal" onClick={handleClose}>
                         Cancel
                     </Button>
                     <Button type="submit" variant="main" size="normal">
-                        Apply Filter
+                        Apply
                     </Button>
                 </div>
             </form>

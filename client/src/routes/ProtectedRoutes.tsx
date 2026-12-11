@@ -84,15 +84,20 @@ import {
 } from "../api/registrationService";
 
 import {
+    changeHQSubscriptionPlan,
+    createBranchFromSubscriptions,
     createPlan,
     deletePlan,
     getBusinessSubscription,
+    getHQSubscriptionPage,
     getPlan,
     getPlansPage,
     getSubscriptionAddPage,
     getSubscriptionBusinesses,
     renewBusiness,
+    saveHQPaymentMethod,
     setBusinessSubscriptionStatus,
+    setHQAutoRenew,
     subscribeBusiness,
     updatePlan,
 } from "../api/subscriptionService";
@@ -530,22 +535,30 @@ export const protectedRoutes: RouteObject[] = [
                             {
                                 path: ROUTES.HQ_ADMIN.subscriptions,
                                 element: <HQ_Subscriptions />,
+                                loader: getHQSubscriptionPage,
                                 children: [
                                     {
                                         path: "billing",
                                         element: <ManageBillingPopup />,
+                                        loader: getHQSubscriptionPage,
+                                        action: setHQAutoRenew,
                                     },
                                     {
                                         path: "billing/payment-method",
                                         element: <NewPaymentMethodPopup />,
+                                        loader: getHQSubscriptionPage,
+                                        action: saveHQPaymentMethod,
                                     },
                                     {
                                         path: "billing/change-subscription",
                                         element: <ChangeSubscriptionPopup />,
+                                        loader: getHQSubscriptionPage,
+                                        action: changeHQSubscriptionPlan,
                                     },
                                     {
                                         path: "branch/add",
                                         element: <AddBranchPopup />,
+                                        action: createBranchFromSubscriptions,
                                     },
                                     {
                                         path: "filter-status",

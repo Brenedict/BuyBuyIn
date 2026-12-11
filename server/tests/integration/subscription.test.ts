@@ -473,4 +473,382 @@ describe("Subscription routes", () => {
             expect(res.body).toEqual({ error: "Business has no subscription to renew" });
         });
     });
+
+    describe("GET /subscription/me", () => {
+        it("returns HQ subscription page data for the logged-in HQ admin's own business", async () => {
+            await prisma.branch.createMany({
+                data: [
+                    { location: "Sta. Mesa, Manila - PUP Main Campus", accountLimit: 20, businessId },
+                    { location: "Pasay - G/F Mall of Asia, Seaside Blvd", accountLimit: 20, businessId },
+                ],
+            });
+            await prisma.businessSubscription.create({
+                data: {
+                    dateApplied: new Date("2027-12-18T00:00:00.000Z"),
+                    additionalBranches: 2,
+                    totalCost: 10997,
+                    hqAdminLimit: 20,
+                    branchManagerLimit: 20,
+                    cashierLimit: 50,
+                    autoRenew: true,
+                    subscriptionId: (await prisma.subscription.findFirstOrThrow({ where: { packageType: "ENTERPRISE" } })).id,
+                    businessId,
+                },
+            });
+            setCurrentAuthUser(hqAdmin);
+
+            const res = await request(app).get("/subscription/me").expect(200);
+
+            expect(res.body.business).toEqual({ id: businessId, name: "Subscriber Corp", location: "Manila" });
+            expect(res.body.subscription).toEqual(
+                expect.objectContaining({
+                    packageType: "ENTERPRISE",
+                    packageName: "Enterprise",
+                    additionalBranches: 2,
+                    autoRenew: true,
+                    isActive: true,
+                })
+            );
+            expect(new Date(res.body.subscription.expiresAt).toISOString()).toBe("2028-01-18T00:00:00.000Z");
+            expect(res.body.branchUsage).toEqual({ usedBranches: 2, allowedBranches: 12 });
+            expect(res.body.plans.map((plan: { packageType: string }) => plan.packageType)).toEqual([
+                "BASIC",
+                "PRO",
+                "ENTERPRISE",
+            ]);
+            expect(res.body.branches).toHaveLength(2);
+            expect(res.body.branches[0]).toEqual(expect.objectContaining({ isActive: true }));
+            expect(res.body.paymentMethod).toBeNull();
+        });
+
+        it("returns subscription null when the business has no subscription", async () => {
+            setCurrentAuthUser(hqAdmin);
+
+            const res = await request(app).get("/subscription/me").expect(200);
+
+            expect(res.body.business.id).toBe(businessId);
+            expect(res.body.subscription).toBeNull();
+            expect(res.body.branchUsage).toEqual({ usedBranches: 0, allowedBranches: 0 });
+            expect(res.body.plans).toHaveLength(3);
+        });
+
+        it("rejects unauthenticated requests", async () => {
+            setCurrentAuthUser(null);
+
+            const res = await request(app).get("/subscription/me").expect(401);
+            expect(res.body).toEqual({ error: "User is unauthorized" });
+        });
+
+        it("forbids cashier and branch manager roles", async () => {
+            setCurrentAuthUser(cashier);
+            await request(app).get("/subscription/me").expect(403);
+
+            const branchManager = await prisma.user.create({
+                data: {
+                    email: "sub.branchmanager@gmail.com",
+                    password: await bcrypt.hash("password123", 10),
+                    firstName: "Branch",
+                    lastName: "Manager",
+                    role: RoleType.BRANCHMANAGER,
+                    businessId,
+                    accountStatus: "ACTIVE",
+                },
+            });
+            setCurrentAuthUser(branchManager);
+
+            const res = await request(app).get("/subscription/me").expect(403);
+            expect(res.body).toEqual({ message: "Forbidden: Insufficient access level" });
+        });
+
+        it("rejects a super admin without a business attachment", async () => {
+            setCurrentAuthUser(superAdmin);
+
+            const res = await request(app).get("/subscription/me").expect(400);
+            expect(res.body).toEqual({ message: "HQ admin is not attached to a business." });
+        });
+    });
+
+    describe("POST /subscription/change-plan", () => {
+        it("lets an HQ admin switch their own business plan", async () => {
+            await prisma.businessSubscription.create({
+                data: {
+                    dateApplied: new Date("2027-12-18T00:00:00.000Z"),
+                    additionalBranches: 1,
+                    totalCost: 9998,
+                    hqAdminLimit: 20,
+                    branchManagerLimit: 20,
+                    cashierLimit: 50,
+                    autoRenew: true,
+                    subscriptionId: (await prisma.subscription.findFirstOrThrow({ where: { packageType: "ENTERPRISE" } })).id,
+                    businessId,
+                },
+            });
+            setCurrentAuthUser(hqAdmin);
+
+            const res = await request(app)
+                .post("/subscription/change-plan")
+                .send({ subscriptionId: proPlanId })
+                .expect(201);
+
+            expect(res.body).toEqual({ message: "Subscription plan updated" });
+
+            const latest = await prisma.businessSubscription.findFirst({
+                where: { businessId },
+                orderBy: { dateApplied: "desc" },
+                include: { subscription: true },
+            });
+            expect(latest?.subscription?.packageType).toBe("PRO");
+            expect(latest?.additionalBranches).toBe(1);
+            expect(latest?.autoRenew).toBe(true);
+            expect(latest?.hqAdminLimit).toBe(50);
+            expect(latest?.cashierLimit).toBe(50);
+        });
+
+        it("rejects invalid plan and missing body", async () => {
+            setCurrentAuthUser(hqAdmin);
+
+            const missing = await request(app).post("/subscription/change-plan").send({}).expect(400);
+            expect(missing.body).toHaveProperty("error");
+
+            const invalid = await request(app)
+                .post("/subscription/change-plan")
+                .send({ subscriptionId: 999999 })
+                .expect(404);
+            expect(invalid.body).toEqual({ error: "Subscription plan not found" });
+        });
+
+        it("rejects switching to a plan that cannot fit the current branches", async () => {
+            await prisma.branch.createMany({
+                data: [
+                    { location: "Branch 1", accountLimit: 10, businessId },
+                    { location: "Branch 2", accountLimit: 10, businessId },
+                ],
+            });
+            setCurrentAuthUser(hqAdmin);
+
+            const res = await request(app)
+                .post("/subscription/change-plan")
+                .send({ subscriptionId: basicPlanId })
+                .expect(400);
+
+            expect(res.body.error).toContain("Selected plan allows 1 branch(es)");
+            expect(res.body.error).toContain("already has 2");
+        });
+
+        it("rejects unauthenticated and forbidden roles", async () => {
+            setCurrentAuthUser(null);
+            await request(app).post("/subscription/change-plan").send({ subscriptionId: proPlanId }).expect(401);
+
+            setCurrentAuthUser(cashier);
+            const res = await request(app)
+                .post("/subscription/change-plan")
+                .send({ subscriptionId: proPlanId })
+                .expect(403);
+            expect(res.body).toEqual({ message: "Forbidden: Insufficient access level" });
+        });
+    });
+
+    describe("PATCH /subscription/me/auto-renew", () => {
+        it("toggles auto-renew off and on for the HQ admin's own business", async () => {
+            await prisma.businessSubscription.create({
+                data: {
+                    dateApplied: new Date("2027-12-18T00:00:00.000Z"),
+                    additionalBranches: 0,
+                    totalCost: 8999,
+                    hqAdminLimit: 20,
+                    branchManagerLimit: 20,
+                    cashierLimit: 50,
+                    autoRenew: true,
+                    subscriptionId: (await prisma.subscription.findFirstOrThrow({ where: { packageType: "ENTERPRISE" } })).id,
+                    businessId,
+                },
+            });
+            setCurrentAuthUser(hqAdmin);
+
+            const offRes = await request(app)
+                .patch("/subscription/me/auto-renew")
+                .send({ autoRenew: "false" })
+                .expect(200);
+            expect(offRes.body).toEqual({ message: "Auto-renew disabled" });
+
+            const meAfterOff = await request(app).get("/subscription/me").expect(200);
+            expect(meAfterOff.body.subscription.autoRenew).toBe(false);
+
+            const onRes = await request(app)
+                .patch("/subscription/me/auto-renew")
+                .send({ autoRenew: "true" })
+                .expect(200);
+            expect(onRes.body).toEqual({ message: "Auto-renew enabled" });
+
+            const latest = await prisma.businessSubscription.findFirst({
+                where: { businessId },
+                orderBy: { dateApplied: "desc" },
+            });
+            expect(latest?.autoRenew).toBe(true);
+        });
+
+        it("rejects invalid body, unauthenticated, and forbidden roles", async () => {
+            await prisma.businessSubscription.create({
+                data: {
+                    dateApplied: new Date("2027-12-18T00:00:00.000Z"),
+                    additionalBranches: 0,
+                    totalCost: 8999,
+                    hqAdminLimit: 20,
+                    branchManagerLimit: 20,
+                    cashierLimit: 50,
+                    autoRenew: true,
+                    subscriptionId: (await prisma.subscription.findFirstOrThrow({ where: { packageType: "ENTERPRISE" } })).id,
+                    businessId,
+                },
+            });
+
+            setCurrentAuthUser(hqAdmin);
+            const bad = await request(app).patch("/subscription/me/auto-renew").send({ autoRenew: "maybe" }).expect(400);
+            expect(bad.body).toHaveProperty("error");
+
+            setCurrentAuthUser(null);
+            await request(app).patch("/subscription/me/auto-renew").send({ autoRenew: "false" }).expect(401);
+
+            setCurrentAuthUser(cashier);
+            const res = await request(app)
+                .patch("/subscription/me/auto-renew")
+                .send({ autoRenew: "false" })
+                .expect(403);
+            expect(res.body).toEqual({ message: "Forbidden: Insufficient access level" });
+        });
+
+        it("returns not found when the business has no subscription", async () => {
+            setCurrentAuthUser(hqAdmin);
+
+            const res = await request(app)
+                .patch("/subscription/me/auto-renew")
+                .send({ autoRenew: "false" })
+                .expect(404);
+            expect(res.body).toEqual({ error: "Business has no subscription" });
+        });
+    });
+
+    describe("Payment method (HQ admin, own business)", () => {
+        it("saves a payment method and returns it from /subscription/me", async () => {
+            setCurrentAuthUser(hqAdmin);
+
+            const res = await request(app)
+                .post("/subscription/me/payment-method")
+                .send({
+                    cardHolderName: "Juan Dela Cruz",
+                    cardNumber: "4111 1111 1111 4242",
+                    expirationDate: "12/28",
+                    billingEmail: "billing@example.com",
+                    isDefault: "true",
+                })
+                .expect(201);
+
+            expect(res.body).toEqual({ message: "Payment method saved" });
+
+            const stored = await prisma.businessPaymentMethod.findUniqueOrThrow({ where: { businessId } });
+            expect(stored.cardHolderName).toBe("Juan Dela Cruz");
+            expect(stored.cardLast4).toBe("4242");
+            expect(stored.expirationDate).toBe("12/28");
+            expect(stored.billingEmail).toBe("billing@example.com");
+            expect(stored.isDefault).toBe(true);
+            expect((stored as Record<string, unknown>).cvv).toBeUndefined();
+            expect((stored as Record<string, unknown>).cardNumber).toBeUndefined();
+
+            const me = await request(app).get("/subscription/me").expect(200);
+            expect(me.body.paymentMethod).toEqual(
+                expect.objectContaining({
+                    cardHolderName: "Juan Dela Cruz",
+                    cardLast4: "4242",
+                    expirationDate: "12/28",
+                    billingEmail: "billing@example.com",
+                    isDefault: true,
+                })
+            );
+
+            const fetched = await request(app).get("/subscription/me/payment-method").expect(200);
+            expect(fetched.body).toEqual(
+                expect.objectContaining({
+                    cardHolderName: "Juan Dela Cruz",
+                    cardLast4: "4242",
+                    expirationDate: "12/28",
+                    billingEmail: "billing@example.com",
+                    isDefault: true,
+                })
+            );
+        });
+
+        it("updates an existing payment method without storing CVV", async () => {
+            await prisma.businessPaymentMethod.create({
+                data: {
+                    cardHolderName: "Old Name",
+                    cardLast4: "1111",
+                    expirationDate: "01/27",
+                    billingEmail: "old@example.com",
+                    isDefault: true,
+                    businessId,
+                },
+            });
+            setCurrentAuthUser(hqAdmin);
+
+            await request(app)
+                .post("/subscription/me/payment-method")
+                .send({
+                    cardHolderName: "New Name",
+                    cardNumber: "5500000000000004",
+                    expirationDate: "05/29",
+                    billingEmail: "new@example.com",
+                    isDefault: "false",
+                    cvv: "123",
+                })
+                .expect(201);
+
+            const rows = await prisma.businessPaymentMethod.findMany({ where: { businessId } });
+            expect(rows).toHaveLength(1);
+            expect(rows[0]).toEqual(
+                expect.objectContaining({
+                    cardHolderName: "New Name",
+                    cardLast4: "0004",
+                    expirationDate: "05/29",
+                    billingEmail: "new@example.com",
+                    isDefault: false,
+                })
+            );
+            expect((rows[0] as Record<string, unknown>).cvv).toBeUndefined();
+        });
+
+        it("rejects invalid payment method data", async () => {
+            setCurrentAuthUser(hqAdmin);
+
+            const res = await request(app)
+                .post("/subscription/me/payment-method")
+                .send({
+                    cardHolderName: "",
+                    cardNumber: "123",
+                    expirationDate: "13/99",
+                    billingEmail: "not-an-email",
+                    isDefault: "true",
+                })
+                .expect(400);
+
+            expect(res.body).toHaveProperty("error");
+            expect(await prisma.businessPaymentMethod.count({ where: { businessId } })).toBe(0);
+        });
+
+        it("rejects unauthenticated and forbidden roles", async () => {
+            const payload = {
+                cardHolderName: "Juan Dela Cruz",
+                cardNumber: "4111111111114242",
+                expirationDate: "12/28",
+                billingEmail: "billing@example.com",
+                isDefault: "true",
+            };
+
+            setCurrentAuthUser(null);
+            await request(app).post("/subscription/me/payment-method").send(payload).expect(401);
+
+            setCurrentAuthUser(cashier);
+            const res = await request(app).post("/subscription/me/payment-method").send(payload).expect(403);
+            expect(res.body).toEqual({ message: "Forbidden: Insufficient access level" });
+        });
+    });
 });

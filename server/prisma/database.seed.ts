@@ -771,6 +771,22 @@ const transactionSeeds: TransactionSeed[] = [
     },
 ];
 
+// HQ subscription scenario (based on client/src/TESTINGDATA/subscriptionsData.ts)
+const hqSubscriptionBranchSeeds: BranchSeed[] = [
+    { key: "sta-mesa", location: "Sta. Mesa, Manila - PUP Main Campus", accountLimit: 20 },
+    { key: "pasay-moa", location: "Pasay - G/F Mall of Asia, Seaside Blvd", accountLimit: 20 },
+    { key: "san-juan-greenhills", location: "San Juan City - 2/F Greenhills Mall, Ortigas Ave, San Juan", accountLimit: 20 },
+    { key: "pasig-estancia", location: "Pasig City - Level 3, Estancia Mall, Capitol Commons, Pasig", accountLimit: 20 },
+    { key: "qc-sm-north", location: "Quezon City - UG/F SM North EDSA, EDSA cor. North Ave, Quezon City", accountLimit: 20 },
+    { key: "makati-glorietta", location: "Makati City - 2/F Glorietta 4, Ayala Center, Makati", accountLimit: 20 },
+    { key: "taguig-market-market", location: "Taguig City - B1/F Market! Market!, McKinley Pkwy, Taguig", accountLimit: 20 },
+    { key: "mandaluyong-megamall", location: "Mandaluyong City - 3/F SM Megamall, Ortigas Center, Mandaluyong", accountLimit: 20 },
+    { key: "caloocan-victory", location: "Caloocan City - 2/F Victory Central Mall, Rizal Ave, Caloocan", accountLimit: 20 },
+    { key: "marikina-riverbanks", location: "Marikina City - Level 2, Riverbanks Center, Marikina", accountLimit: 20 },
+    { key: "paranaque-sm-bf", location: "Paranaque City - 2/F SM City BF Paranaque, Dr. A Santos Ave", accountLimit: 20 },
+    { key: "las-pinas-southmall", location: "Las Pinas City - 2/F SM Southmall, Alabang-Zapote Road, Las Pinas", accountLimit: 20 },
+];
+
 // Seed Runner
 async function main() {
     await prisma.transactionItem.deleteMany();
@@ -786,6 +802,7 @@ async function main() {
     await prisma.user.deleteMany();
     await prisma.branch.deleteMany();
     await prisma.businessSubscription.deleteMany();
+    await prisma.businessPaymentMethod.deleteMany();
     await prisma.business.deleteMany();
     await prisma.subscription.deleteMany();
 
@@ -829,6 +846,76 @@ async function main() {
             cashierLimit: basicPlan.cashierAccountLimit,
             subscriptionId: basicPlan.id,
             businessId: business.id,
+        },
+    });
+
+    await prisma.businessPaymentMethod.create({
+        data: {
+            cardHolderName: "BuyBuyIn Trading Corp.",
+            cardLast4: "4562",
+            expirationDate: "08/30",
+            billingEmail: "billing@buybuyin.com",
+            isDefault: true,
+            businessId: business.id,
+        },
+    });
+
+    // HQ subscription scenario business (Enterprise, monthly, next billing 2028-01-18).
+    const hqSubscriptionBusiness = await prisma.business.create({
+        data: {
+            name: "BuyBuyIn HQ Demo Corp.",
+            location: "Metro Manila",
+        },
+    });
+
+    await prisma.branch.createMany({
+        data: hqSubscriptionBranchSeeds.map((branch) => ({
+            location: branch.location,
+            accountLimit: branch.accountLimit,
+            businessId: hqSubscriptionBusiness.id,
+        })),
+    });
+
+    const enterprisePlan = await prisma.subscription.findFirstOrThrow({ where: { packageType: "ENTERPRISE" } });
+    const hqAdditionalBranches = 2; // 10 included + 2 extra = 12 branches
+    await prisma.businessSubscription.create({
+        data: {
+            // duration is 1 month, so expiresAt = dateApplied + 1 month = 2028-01-18
+            dateApplied: new Date("2027-12-18T00:00:00.000Z"),
+            additionalBranches: hqAdditionalBranches,
+            totalCost: enterprisePlan.baseCost + hqAdditionalBranches * enterprisePlan.additionalBranchCost,
+            hqAdminLimit: enterprisePlan.hqAdminAccountLimit,
+            branchManagerLimit: enterprisePlan.branchManagerAccountLimit,
+            cashierLimit: enterprisePlan.cashierAccountLimit,
+            autoRenew: true,
+            subscriptionId: enterprisePlan.id,
+            businessId: hqSubscriptionBusiness.id,
+        },
+    });
+
+    await prisma.businessPaymentMethod.create({
+        data: {
+            cardHolderName: "BuyBuyIn HQ",
+            cardLast4: "4242",
+            expirationDate: "12/28",
+            billingEmail: "billing@buybuyin.com",
+            isDefault: true,
+            businessId: hqSubscriptionBusiness.id,
+        },
+    });
+
+    const hashedPassword = await HashUtil.hashPassword("password123");
+
+    await prisma.user.create({
+        data: {
+            email: "hq.enterprise@buybuyin.com",
+            password: hashedPassword,
+            firstName: "Harper",
+            lastName: "Quinn",
+            role: "HQADMIN",
+            businessId: hqSubscriptionBusiness.id,
+            branchId: null,
+            accountStatus: "ACTIVE",
         },
     });
 
@@ -879,7 +966,6 @@ async function main() {
     }
 
     // Users
-    const hashedPassword = await HashUtil.hashPassword("password123");
     await prisma.user.createMany({
         data: userSeeds.map((user) => ({
             email: user.email,

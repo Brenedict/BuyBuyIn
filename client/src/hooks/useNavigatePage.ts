@@ -14,7 +14,23 @@ function useNavigatePage() {
 
         // Handle standard string-based route navigation
         if (keepQuery && location.search) {
-            route = `${route}${location.search}`;
+            const qIndex = route.indexOf("?");
+            if (qIndex !== -1) {
+                const routePath = route.slice(0, qIndex);
+                const routeQuery = route.slice(qIndex + 1);
+                const merged = new URLSearchParams(location.search);
+                const routeParams = new URLSearchParams(routeQuery);
+                const routeKeys = new Set<string>();
+                routeParams.forEach((_, key) => routeKeys.add(key));
+                routeKeys.forEach((key) => merged.delete(key));
+                routeParams.forEach((value, key) => {
+                    merged.append(key, value);
+                });
+                const mergedStr = merged.toString();
+                route = mergedStr ? `${routePath}?${mergedStr}` : routePath;
+            } else {
+                route = `${route}${location.search}`;
+            }
         }
 
         navigate(route, { state: { backgroundLocation: location } });

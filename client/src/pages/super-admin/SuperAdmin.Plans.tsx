@@ -102,7 +102,7 @@ function PlanCard({
                         </span>
                     </div>
 
-                    <Text size="small-description" variant="slate-light">
+                    <Text size="small" variant="slate-light">
                         {plan.additionalBranchCost > 0
                             ? `₱${formatPrice(plan.additionalBranchCost)} per additional branch`
                             : "No charge for additional branches"}

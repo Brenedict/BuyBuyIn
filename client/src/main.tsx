@@ -8,15 +8,22 @@ import routes from "./routes";
 import { startNetworkMonitor } from "./utils/network";
 import OfflineStore from "./api/offlineStore";
 
-registerSW({
-    immediate: true,
-    onOfflineReady() {
-        console.info("[pwa] App shell cached for offline use.");
-    },
-    onRegisterError(error) {
-        console.warn("[pwa] Service worker registration failed", error);
-    },
-});
+if (import.meta.env.PROD) {
+    registerSW({
+        immediate: true,
+        onOfflineReady() {
+            console.info("[pwa] App shell cached for offline use.");
+        },
+        onRegisterError(error) {
+            console.warn("[pwa] Service worker registration failed", error);
+        },
+    });
+} else if (import.meta.env.DEV && "serviceWorker" in navigator) {
+    // Clean up stale service workers from a previous prod/preview run on the same origin.
+    void navigator.serviceWorker.getRegistrations().then((registrations) => {
+        void Promise.all(registrations.map((registration) => registration.unregister()));
+    });
+}
 
 const deferOfflineSyncBootstrap = () => {
     void import("./offline/sync")

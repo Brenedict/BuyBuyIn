@@ -127,7 +127,7 @@ function StaticLayout() {
                     >
                         <Text
                             className="welcome-eyebrow"
-                            size="small-description"
+                            size="small"
                             variant="crimson"
                             weight="bold"
                             align="center"

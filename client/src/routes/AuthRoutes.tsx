@@ -1,5 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
-import { lazy, Suspense } from "react";
 import { redirect, type ActionFunctionArgs, type RouteObject } from "react-router";
 
 import { LoginSchema } from "@buybuyin/shared/schema/login";
@@ -17,7 +15,7 @@ import {
     saveOfflineSession,
 } from "../utils/offlineSession";
 
-const Login = lazy(() => import("../pages/shared/Login"));
+import Login from "../pages/shared/Login";
 
 const PROTECTED_ROOT = "/";
 
@@ -174,11 +172,7 @@ export const authRoutes: RouteObject[] = [
     {
         // Login Route: /auth
         path: ROUTES.AUTH,
-        element: (
-            <Suspense fallback={null}>
-                <Login />
-            </Suspense>
-        ),
+        element: <Login />,
         action: loginAction,
         loader: authLoader,
     },

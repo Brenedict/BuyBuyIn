@@ -165,7 +165,7 @@ export function Login() {
                                 style={{ ["--ui-delay" as string]: "160ms" }}
                             >
                                 <WifiOffIcon sx={{ fontSize: 16 }} className="shrink-0 text-crimson" />
-                                <Text size="small-description" weight="semibold" variant="crimson">
+                                <Text size="small" weight="medium" variant="crimson">
                                     You're offline. Some actions may be unavailable.
                                 </Text>
                             </div>

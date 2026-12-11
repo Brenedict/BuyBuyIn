@@ -1,6 +1,4 @@
-/* eslint-disable react-refresh/only-export-components */
 // General Imports
-import { lazy, Suspense, type ReactNode } from "react";
 import { Navigate, type RouteObject } from "react-router";
 
 // BuyBuyIn Shared Imports
@@ -110,210 +108,93 @@ import { globalPopups } from "./GlobalPopupRoutes";
 // Predefined Routes
 import { ROLE_HOME, ROUTES } from "./Routes";
 
-const withSuspense = (node: ReactNode) => <Suspense fallback={null}>{node}</Suspense>;
+// Cashier Pages and Popups (static for offline dev reliability)
+import Cashier_Dashboard from "../pages/cashier/Cashier.Dashboard";
+import Cashier_PointOfSale from "../pages/cashier/Cashier.PointOfSale";
+import Cashier_Transactions from "../pages/cashier/Cashier.Transactions";
+import Cashier_XRead from "../pages/cashier/Cashier.XRead";
 
-// Branch Manager Pages (lazy-loaded)
-const BranchManager_BranchWideOffers = lazy(() => import("../pages/branch-manager/BranchManager.BranchWideOffers"));
-const BranchManager_Dashboard = lazy(() => import("../pages/branch-manager/BranchManager.Dashboard"));
-const BranchManager_Inventory = lazy(() => import("../pages/branch-manager/BranchManager.Inventory"));
-const BranchManager_ManageUsers = lazy(() => import("../pages/branch-manager/BranchManager.ManageUsers"));
-const BranchManager_Transactions = lazy(() => import("../pages/branch-manager/BranchManager.Transactions"));
+import {
+    CardPaymentPopup,
+    CashOutPopup,
+    CashPaymentPopup,
+    DiscountPopUp,
+    ECashPaymentPopup,
+    QtyPopUp,
+} from "../components/popups/cashier/POSPopUps";
+import {
+    CheckPricePopup,
+    ReprintTransactionsPopup,
+    ResumeTransactionsPopup,
+    SearchItemPopup,
+    VoidCurrentSalePopup,
+} from "../components/popups/cashier/TransactionPopups";
+import { SalesSummaryViewPopup } from "../components/popups/cashier/SalesSummaryPopups";
+import { EndShiftPopup, StartShiftPopup } from "../components/popups/cashier/ShiftPopups";
+import { XReadPrintPopup, XReadReportPopup, XReadViewPopup } from "../components/popups/cashier/XReadPopups";
 
-const InventoryItemRestockPopup = lazy(() =>
-    import("../components/popups/branch-manager/InventoryPopups").then((m) => ({
-        default: m.InventoryItemRestockPopup,
-    }))
-);
-const InventoryItemDeletePopup = lazy(() =>
-    import("../components/popups/branch-manager/InventoryPopups").then((m) => ({
-        default: m.InventoryItemDeletePopup,
-    }))
-);
-const InventoryItemAddPopup = lazy(() =>
-    import("../components/popups/branch-manager/InventoryPopups").then((m) => ({ default: m.InventoryItemAddPopup }))
-);
-const BranchManagerTransactionPopup = lazy(() =>
-    import("../components/popups/branch-manager/TransactionPopup").then((m) => ({
-        default: m.BranchManagerTransactionPopup,
-    }))
-);
-const CashierAddEditPopup = lazy(() =>
-    import("../components/popups/branch-manager/CashierAccountsPopups").then((m) => ({
-        default: m.CashierAddEditPopup,
-    }))
-);
-const CashierDeletePopup = lazy(() =>
-    import("../components/popups/branch-manager/CashierAccountsPopups").then((m) => ({
-        default: m.CashierDeletePopup,
-    }))
-);
-const ViewOfferPopup = lazy(() =>
-    import("../components/popups/branch-manager/BranchOffersPopups").then((m) => ({ default: m.ViewOfferPopup }))
-);
+// Branch Manager Pages
+import BranchManager_BranchWideOffers from "../pages/branch-manager/BranchManager.BranchWideOffers";
+import BranchManager_Dashboard from "../pages/branch-manager/BranchManager.Dashboard";
+import BranchManager_Inventory from "../pages/branch-manager/BranchManager.Inventory";
+import BranchManager_ManageUsers from "../pages/branch-manager/BranchManager.ManageUsers";
+import BranchManager_Transactions from "../pages/branch-manager/BranchManager.Transactions";
 
-// Cashier Pages (lazy-loaded)
-const Cashier_Dashboard = lazy(() => import("../pages/cashier/Cashier.Dashboard"));
-const Cashier_PointOfSale = lazy(() => import("../pages/cashier/Cashier.PointOfSale"));
-const Cashier_Transactions = lazy(() => import("../pages/cashier/Cashier.Transactions"));
-const Cashier_XRead = lazy(() => import("../pages/cashier/Cashier.XRead"));
+import {
+    InventoryItemAddPopup,
+    InventoryItemDeletePopup,
+    InventoryItemRestockPopup,
+} from "../components/popups/branch-manager/InventoryPopups";
+import { BranchManagerTransactionPopup } from "../components/popups/branch-manager/TransactionPopup";
+import {
+    CashierAddEditPopup,
+    CashierDeletePopup,
+} from "../components/popups/branch-manager/CashierAccountsPopups";
+import { ViewOfferPopup } from "../components/popups/branch-manager/BranchOffersPopups";
 
-const QtyPopUp = lazy(() => import("../components/popups/cashier/POSPopUps").then((m) => ({ default: m.QtyPopUp })));
-const DiscountPopUp = lazy(() =>
-    import("../components/popups/cashier/POSPopUps").then((m) => ({ default: m.DiscountPopUp }))
-);
-const CashOutPopup = lazy(() =>
-    import("../components/popups/cashier/POSPopUps").then((m) => ({ default: m.CashOutPopup }))
-);
-const CashPaymentPopup = lazy(() =>
-    import("../components/popups/cashier/POSPopUps").then((m) => ({ default: m.CashPaymentPopup }))
-);
-const ECashPaymentPopup = lazy(() =>
-    import("../components/popups/cashier/POSPopUps").then((m) => ({ default: m.ECashPaymentPopup }))
-);
-const CardPaymentPopup = lazy(() =>
-    import("../components/popups/cashier/POSPopUps").then((m) => ({ default: m.CardPaymentPopup }))
-);
-const SearchItemPopup = lazy(() =>
-    import("../components/popups/cashier/TransactionPopups").then((m) => ({ default: m.SearchItemPopup }))
-);
-const CheckPricePopup = lazy(() =>
-    import("../components/popups/cashier/TransactionPopups").then((m) => ({ default: m.CheckPricePopup }))
-);
-const ResumeTransactionsPopup = lazy(() =>
-    import("../components/popups/cashier/TransactionPopups").then((m) => ({ default: m.ResumeTransactionsPopup }))
-);
-const ReprintTransactionsPopup = lazy(() =>
-    import("../components/popups/cashier/TransactionPopups").then((m) => ({ default: m.ReprintTransactionsPopup }))
-);
-const VoidCurrentSalePopup = lazy(() =>
-    import("../components/popups/cashier/TransactionPopups").then((m) => ({ default: m.VoidCurrentSalePopup }))
-);
+// HQ Admin Pages and Popups
+import HQ_BranchWideOffers from "../pages/hq-admin/HQ.BranchWideOffers";
+import HQ_Dashboard from "../pages/hq-admin/HQ.Dashboard";
+import HQ_Catalogue from "../pages/hq-admin/HQ.Catalogue";
+import HQ_ManageUsers from "../pages/hq-admin/HQ.ManageUsers";
+import HQ_Subscriptions from "../pages/hq-admin/HQ.Subscriptions";
 
-const SalesSummaryViewPopup = lazy(() =>
-    import("../components/popups/cashier/SalesSummaryPopups").then((m) => ({ default: m.SalesSummaryViewPopup }))
-);
-const StartShiftPopup = lazy(() =>
-    import("../components/popups/cashier/ShiftPopups").then((m) => ({ default: m.StartShiftPopup }))
-);
-const EndShiftPopup = lazy(() =>
-    import("../components/popups/cashier/ShiftPopups").then((m) => ({ default: m.EndShiftPopup }))
-);
-const XReadPrintPopup = lazy(() =>
-    import("../components/popups/cashier/XReadPopups").then((m) => ({ default: m.XReadPrintPopup }))
-);
-const XReadReportPopup = lazy(() =>
-    import("../components/popups/cashier/XReadPopups").then((m) => ({ default: m.XReadReportPopup }))
-);
-const XReadViewPopup = lazy(() =>
-    import("../components/popups/cashier/XReadPopups").then((m) => ({ default: m.XReadViewPopup }))
-);
+import { BranchOfferDeletePopup } from "../components/popups/hq-admin/BranchOffersPopups";
+import {
+    BranchFormPopup,
+    BranchManagerFormPopup,
+    DeleteBranchPopup,
+    ManagerDeletePopup,
+} from "../components/popups/hq-admin/BranchManagerAccountsPopups";
+import { ProductDeletePopup, ProductFormPopup } from "../components/popups/hq-admin/CataloguePopups";
+import {
+    AddBranchPopup,
+    ChangeSubscriptionPopup,
+    FilterStatusPopup,
+    ManageBillingPopup,
+    NewPaymentMethodPopup,
+} from "../components/popups/hq-admin/SubscriptionsPopups";
+import { SupplierDeletePopup, SupplierFormPopup } from "../components/popups/hq-admin/SupplierPopups";
+import { CategoryDeletePopup, CategoryFormPopup } from "../components/popups/hq-admin/CategoryPopups";
+import { ManageAccountPopup } from "../components/popups/shared/ManageAccountPopup";
+import { ResendVerificationPopup } from "../components/popups/shared/ResendVerificationPopup";
 
-// HQ Admin Pages and Popups (lazy-loaded)
-const HQ_BranchWideOffers = lazy(() => import("../pages/hq-admin/HQ.BranchWideOffers"));
-const HQ_Dashboard = lazy(() => import("../pages/hq-admin/HQ.Dashboard"));
-const HQ_Catalogue = lazy(() => import("../pages/hq-admin/HQ.Catalogue"));
-const HQ_ManageUsers = lazy(() => import("../pages/hq-admin/HQ.ManageUsers"));
-const HQ_Subscriptions = lazy(() => import("../pages/hq-admin/HQ.Subscriptions"));
+// Super Admin Pages and Popups
+import SuperAdmin_Plans from "../pages/super-admin/SuperAdmin.Plans";
+import SuperAdmin_Businesses from "../pages/super-admin/SuperAdmin.Businesses";
+import SuperAdmin_Subscriptions from "../pages/super-admin/SuperAdmin.Subscriptions";
+import SuperAdmin_SubscriberAccounts from "../pages/super-admin/SuperAdmin.SubscriberAccounts";
 
-const BranchOfferDeletePopup = lazy(() =>
-    import("../components/popups/hq-admin/BranchOffersPopups").then((m) => ({ default: m.BranchOfferDeletePopup }))
-);
-const BranchFormPopup = lazy(() =>
-    import("../components/popups/hq-admin/BranchManagerAccountsPopups").then((m) => ({ default: m.BranchFormPopup }))
-);
-const DeleteBranchPopup = lazy(() =>
-    import("../components/popups/hq-admin/BranchManagerAccountsPopups").then((m) => ({
-        default: m.DeleteBranchPopup,
-    }))
-);
-const BranchManagerFormPopup = lazy(() =>
-    import("../components/popups/hq-admin/BranchManagerAccountsPopups").then((m) => ({
-        default: m.BranchManagerFormPopup,
-    }))
-);
-const ManagerDeletePopup = lazy(() =>
-    import("../components/popups/hq-admin/BranchManagerAccountsPopups").then((m) => ({
-        default: m.ManagerDeletePopup,
-    }))
-);
-const ProductFormPopup = lazy(() =>
-    import("../components/popups/hq-admin/CataloguePopups").then((m) => ({ default: m.ProductFormPopup }))
-);
-const ProductDeletePopup = lazy(() =>
-    import("../components/popups/hq-admin/CataloguePopups").then((m) => ({ default: m.ProductDeletePopup }))
-);
-const ManageBillingPopup = lazy(() =>
-    import("../components/popups/hq-admin/SubscriptionsPopups").then((m) => ({ default: m.ManageBillingPopup }))
-);
-const NewPaymentMethodPopup = lazy(() =>
-    import("../components/popups/hq-admin/SubscriptionsPopups").then((m) => ({ default: m.NewPaymentMethodPopup }))
-);
-const ChangeSubscriptionPopup = lazy(() =>
-    import("../components/popups/hq-admin/SubscriptionsPopups").then((m) => ({ default: m.ChangeSubscriptionPopup }))
-);
-const AddBranchPopup = lazy(() =>
-    import("../components/popups/hq-admin/SubscriptionsPopups").then((m) => ({ default: m.AddBranchPopup }))
-);
-const FilterStatusPopup = lazy(() =>
-    import("../components/popups/hq-admin/SubscriptionsPopups").then((m) => ({ default: m.FilterStatusPopup }))
-);
-const SupplierFormPopup = lazy(() =>
-    import("../components/popups/hq-admin/SupplierPopups").then((m) => ({ default: m.SupplierFormPopup }))
-);
-const SupplierDeletePopup = lazy(() =>
-    import("../components/popups/hq-admin/SupplierPopups").then((m) => ({ default: m.SupplierDeletePopup }))
-);
-const CategoryFormPopup = lazy(() =>
-    import("../components/popups/hq-admin/CategoryPopups").then((m) => ({ default: m.CategoryFormPopup }))
-);
-const CategoryDeletePopup = lazy(() =>
-    import("../components/popups/hq-admin/CategoryPopups").then((m) => ({ default: m.CategoryDeletePopup }))
-);
-const ManageAccountPopup = lazy(() =>
-    import("../components/popups/shared/ManageAccountPopup").then((m) => ({ default: m.ManageAccountPopup }))
-);
-const ResendVerificationPopup = lazy(() =>
-    import("../components/popups/shared/ResendVerificationPopup").then((m) => ({
-        default: m.ResendVerificationPopup,
-    }))
-);
-
-// Super Admin Pages and Popups (lazy-loaded)
-const SuperAdmin_Plans = lazy(() => import("../pages/super-admin/SuperAdmin.Plans"));
-const SuperAdmin_Businesses = lazy(() => import("../pages/super-admin/SuperAdmin.Businesses"));
-const SuperAdmin_Subscriptions = lazy(() => import("../pages/super-admin/SuperAdmin.Subscriptions"));
-const SuperAdmin_SubscriberAccounts = lazy(() => import("../pages/super-admin/SuperAdmin.SubscriberAccounts"));
-
-const ManageSubscriptionPopup = lazy(() =>
-    import("../components/popups/super-admin/SubscriptionsPopups").then((m) => ({
-        default: m.ManageSubscriptionPopup,
-    }))
-);
-const SubscriptionFormPopup = lazy(() =>
-    import("../components/popups/super-admin/SubscriptionsPopups").then((m) => ({ default: m.SubscriptionFormPopup }))
-);
-const BusinessFormPopup = lazy(() =>
-    import("../components/popups/super-admin/BusinessesPopups").then((m) => ({ default: m.BusinessFormPopup }))
-);
-const BusinessDeletePopup = lazy(() =>
-    import("../components/popups/super-admin/BusinessesPopups").then((m) => ({ default: m.BusinessDeletePopup }))
-);
-const PlansAddEditPopup = lazy(() =>
-    import("../components/popups/super-admin/PlansPopups").then((m) => ({ default: m.PlansAddEditPopup }))
-);
-const PlansDeletePopup = lazy(() =>
-    import("../components/popups/super-admin/PlansPopups").then((m) => ({ default: m.PlansDeletePopup }))
-);
-const SubscriberAddEditPopup = lazy(() =>
-    import("../components/popups/super-admin/SubscriberAccountsPopups").then((m) => ({
-        default: m.SubscriberAddEditPopup,
-    }))
-);
-const SubscriberDeletePopup = lazy(() =>
-    import("../components/popups/super-admin/SubscriberAccountsPopups").then((m) => ({
-        default: m.SubscriberDeletePopup,
-    }))
-);
+import {
+    ManageSubscriptionPopup,
+    SubscriptionFormPopup,
+} from "../components/popups/super-admin/SubscriptionsPopups";
+import { BusinessDeletePopup, BusinessFormPopup } from "../components/popups/super-admin/BusinessesPopups";
+import { PlansAddEditPopup, PlansDeletePopup } from "../components/popups/super-admin/PlansPopups";
+import {
+    SubscriberAddEditPopup,
+    SubscriberDeletePopup,
+} from "../components/popups/super-admin/SubscriberAccountsPopups";
 
 export const protectedRoutes: RouteObject[] = [
     {
@@ -351,12 +232,12 @@ export const protectedRoutes: RouteObject[] = [
                             },
                             {
                                 path: ROUTES.BRANCH_MANAGER.dashboard,
-                                element: withSuspense(<BranchManager_Dashboard />),
+                                element: <BranchManager_Dashboard />,
                                 loader: getBranchManagerDashboard,
                                 children: [
                                     {
                                         path: "transactions/:id/view",
-                                        element: withSuspense(
+                                        element: (
                                             <BranchManagerTransactionPopup returnTo={ROUTES.BRANCH_MANAGER.dashboard} />
                                         ),
                                         loader: getBranchManagerTransaction,
@@ -366,24 +247,24 @@ export const protectedRoutes: RouteObject[] = [
                             },
                             {
                                 path: ROUTES.BRANCH_MANAGER.inventory,
-                                element: withSuspense(<BranchManager_Inventory />),
+                                element: <BranchManager_Inventory />,
                                 loader: getBranchInventory,
                                 children: [
                                     {
                                         path: "item/add",
-                                        element: withSuspense(<InventoryItemAddPopup />),
+                                        element: <InventoryItemAddPopup />,
                                         loader: getBranchInventoryOptions,
                                         action: createBranchInventoryItem,
                                     },
                                     {
                                         path: "item/:id/restock",
-                                        element: withSuspense(<InventoryItemRestockPopup />),
+                                        element: <InventoryItemRestockPopup />,
                                         loader: getBranchInventoryItem,
                                         action: restockBranchInventoryItem,
                                     },
                                     {
                                         path: "item/:id/delete",
-                                        element: withSuspense(<InventoryItemDeletePopup />),
+                                        element: <InventoryItemDeletePopup />,
                                         loader: getBranchInventoryItem,
                                         action: deleteBranchInventoryItem,
                                     },
@@ -392,44 +273,44 @@ export const protectedRoutes: RouteObject[] = [
                             },
                             {
                                 path: ROUTES.BRANCH_MANAGER.manageUsers,
-                                element: withSuspense(<BranchManager_ManageUsers />),
+                                element: <BranchManager_ManageUsers />,
                                 loader: getCashiers,
                                 children: [
                                     {
                                         path: "cashier/add",
-                                        element: withSuspense(<CashierAddEditPopup mode="add" />),
+                                        element: <CashierAddEditPopup mode="add" />,
                                         loader: getBranches,
                                         action: createCashierAccount,
                                     },
                                     {
                                         path: "cashier/:id/edit",
-                                        element: withSuspense(<CashierAddEditPopup mode="edit" />),
+                                        element: <CashierAddEditPopup mode="edit" />,
                                         loader: getCashierForm,
                                         action: updateCashier,
                                     },
                                     {
                                         path: "cashier/:id/manage",
-                                        element: withSuspense(
+                                        element: 
                                             <ManageAccountPopup
                                                 accountLabel="Cashier"
                                                 returnTo={ROUTES.BRANCH_MANAGER.manageUsers}
                                                 deleteTo={(id) => ROUTES.BRANCH_MANAGER.manageUsersDeleteCashier(id)}
                                             />
-                                        ),
+                                        ,
                                         loader: getCashier,
                                         action: manageAccountStatus,
                                     },
                                     {
                                         path: "cashier/:id/delete",
-                                        element: withSuspense(<CashierDeletePopup />),
+                                        element: <CashierDeletePopup />,
                                         loader: getCashier,
                                         action: deleteCashier,
                                     },
                                     {
                                         path: "cashier/:id/resend",
-                                        element: withSuspense(
+                                        element: 
                                             <ResendVerificationPopup returnTo={ROUTES.BRANCH_MANAGER.manageUsers} />
-                                        ),
+                                        ,
                                         loader: getCashier,
                                         action: resendVerification,
                                     },
@@ -438,12 +319,12 @@ export const protectedRoutes: RouteObject[] = [
                             },
                             {
                                 path: ROUTES.BRANCH_MANAGER.branchOffers,
-                                element: withSuspense(<BranchManager_BranchWideOffers />),
+                                element: <BranchManager_BranchWideOffers />,
                                 loader: getBranchWideOffersPage,
                                 children: [
                                     {
                                         path: ":id/view",
-                                        element: withSuspense(<ViewOfferPopup />),
+                                        element: <ViewOfferPopup />,
                                         loader: getBranchWideOffer,
                                         action: updateBranchWideOfferStatus,
                                     },
@@ -452,12 +333,12 @@ export const protectedRoutes: RouteObject[] = [
                             },
                             {
                                 path: ROUTES.BRANCH_MANAGER.transactions,
-                                element: withSuspense(<BranchManager_Transactions />),
+                                element: <BranchManager_Transactions />,
                                 loader: getBranchManagerTransactions,
                                 children: [
                                     {
                                         path: ":id/view",
-                                        element: withSuspense(
+                                        element: (
                                             <BranchManagerTransactionPopup
                                                 returnTo={ROUTES.BRANCH_MANAGER.transactions}
                                             />
@@ -481,47 +362,47 @@ export const protectedRoutes: RouteObject[] = [
                             },
                             {
                                 path: ROUTES.CASHIER.dashboard,
-                                element: withSuspense(<Cashier_Dashboard />),
+                                element: <Cashier_Dashboard />,
                                 children: [
-                                    { path: "start-shift", element: withSuspense(<StartShiftPopup />) },
+                                    { path: "start-shift", element: <StartShiftPopup /> },
                                     ...globalPopups,
                                 ],
                             },
                             {
                                 path: ROUTES.CASHIER.transactions,
-                                element: withSuspense(<Cashier_Transactions />),
+                                element: <Cashier_Transactions />,
                                 children: [
-                                    { path: "view", element: withSuspense(<SalesSummaryViewPopup />) },
+                                    { path: "view", element: <SalesSummaryViewPopup /> },
                                     ...globalPopups,
                                 ],
                             },
                             {
                                 path: ROUTES.CASHIER.pointOfSale,
-                                element: withSuspense(<Cashier_PointOfSale />),
+                                element: <Cashier_PointOfSale />,
                                 children: [
                                     ...globalPopups,
-                                    { path: "quantity", element: withSuspense(<QtyPopUp />) },
-                                    { path: "item", element: withSuspense(<SearchItemPopup />) },
-                                    { path: "search", element: withSuspense(<SearchItemPopup />) },
-                                    { path: "discount", element: withSuspense(<DiscountPopUp />) },
-                                    { path: "cashout", element: withSuspense(<CashOutPopup />) },
-                                    { path: "checkprice", element: withSuspense(<CheckPricePopup />) },
-                                    { path: "suspended", element: withSuspense(<ResumeTransactionsPopup />) },
-                                    { path: "reprint", element: withSuspense(<ReprintTransactionsPopup />) },
-                                    { path: "void", element: withSuspense(<VoidCurrentSalePopup />) },
-                                    { path: "payment/cash", element: withSuspense(<CashPaymentPopup />) },
-                                    { path: "payment/ecash", element: withSuspense(<ECashPaymentPopup />) },
-                                    { path: "payment/card", element: withSuspense(<CardPaymentPopup />) },
+                                    { path: "quantity", element: <QtyPopUp /> },
+                                    { path: "item", element: <SearchItemPopup /> },
+                                    { path: "search", element: <SearchItemPopup /> },
+                                    { path: "discount", element: <DiscountPopUp /> },
+                                    { path: "cashout", element: <CashOutPopup /> },
+                                    { path: "checkprice", element: <CheckPricePopup /> },
+                                    { path: "suspended", element: <ResumeTransactionsPopup /> },
+                                    { path: "reprint", element: <ReprintTransactionsPopup /> },
+                                    { path: "void", element: <VoidCurrentSalePopup /> },
+                                    { path: "payment/cash", element: <CashPaymentPopup /> },
+                                    { path: "payment/ecash", element: <ECashPaymentPopup /> },
+                                    { path: "payment/card", element: <CardPaymentPopup /> },
                                 ],
                             },
                             {
                                 path: ROUTES.CASHIER.xRead,
-                                element: withSuspense(<Cashier_XRead />),
+                                element: <Cashier_XRead />,
                                 children: [
-                                    { path: "end-shift", element: withSuspense(<EndShiftPopup />) },
-                                    { path: "report", element: withSuspense(<XReadReportPopup />) },
-                                    { path: "print", element: withSuspense(<XReadPrintPopup />) },
-                                    { path: "transactions/:receiptNo/view", element: withSuspense(<XReadViewPopup />) },
+                                    { path: "end-shift", element: <EndShiftPopup /> },
+                                    { path: "report", element: <XReadReportPopup /> },
+                                    { path: "print", element: <XReadPrintPopup /> },
+                                    { path: "transactions/:receiptNo/view", element: <XReadViewPopup /> },
                                     ...globalPopups,
                                 ],
                             },
@@ -539,64 +420,64 @@ export const protectedRoutes: RouteObject[] = [
                             },
                             {
                                 path: ROUTES.HQ_ADMIN.dashboard,
-                                element: withSuspense(<HQ_Dashboard />),
+                                element: <HQ_Dashboard />,
                                 loader: getHqAdminDashboard,
                                 children: [...globalPopups],
                             },
                             {
                                 path: ROUTES.HQ_ADMIN.catalogue,
-                                element: withSuspense(<HQ_Catalogue />),
+                                element: <HQ_Catalogue />,
                                 loader: getCataloguePage,
                                 children: [
                                     {
                                         path: "product/add",
-                                        element: withSuspense(<ProductFormPopup mode="add" />),
+                                        element: <ProductFormPopup mode="add" />,
                                         loader: getProductForm,
                                         action: createProduct,
                                     },
                                     {
                                         path: "product/:id/edit",
-                                        element: withSuspense(<ProductFormPopup mode="edit" />),
+                                        element: <ProductFormPopup mode="edit" />,
                                         loader: getCatalogueProduct,
                                         action: updateProduct,
                                     },
                                     {
                                         path: "product/:id/delete",
-                                        element: withSuspense(<ProductDeletePopup />),
+                                        element: <ProductDeletePopup />,
                                         loader: getProduct,
                                         action: deleteProduct,
                                     },
                                     {
                                         path: "supplier/add",
-                                        element: withSuspense(<SupplierFormPopup mode="add" />),
+                                        element: <SupplierFormPopup mode="add" />,
                                         action: createSupplier,
                                     },
                                     {
                                         path: "supplier/:id/edit",
-                                        element: withSuspense(<SupplierFormPopup mode="edit" />),
+                                        element: <SupplierFormPopup mode="edit" />,
                                         loader: getSupplier,
                                         action: updateSupplier,
                                     },
                                     {
                                         path: "supplier/:id/delete",
-                                        element: withSuspense(<SupplierDeletePopup />),
+                                        element: <SupplierDeletePopup />,
                                         loader: getSupplier,
                                         action: deleteSupplier,
                                     },
                                     {
                                         path: "category/add",
-                                        element: withSuspense(<CategoryFormPopup mode="add" />),
+                                        element: <CategoryFormPopup mode="add" />,
                                         action: createCategory,
                                     },
                                     {
                                         path: "category/:id/edit",
-                                        element: withSuspense(<CategoryFormPopup mode="edit" />),
+                                        element: <CategoryFormPopup mode="edit" />,
                                         loader: getCategory,
                                         action: updateCategory,
                                     },
                                     {
                                         path: "category/:id/delete",
-                                        element: withSuspense(<CategoryDeletePopup />),
+                                        element: <CategoryDeletePopup />,
                                         loader: getCategory,
                                         action: deleteCategory,
                                     },
@@ -605,62 +486,62 @@ export const protectedRoutes: RouteObject[] = [
                             },
                             {
                                 path: ROUTES.HQ_ADMIN.manageUsers,
-                                element: withSuspense(<HQ_ManageUsers />),
+                                element: <HQ_ManageUsers />,
                                 loader: getManageUsersPage,
                                 children: [
                                     ...globalPopups,
                                     {
                                         path: "branch/add",
-                                        element: withSuspense(<BranchFormPopup mode="add" />),
+                                        element: <BranchFormPopup mode="add" />,
                                         action: createBranchEntity,
                                     },
                                     {
                                         path: "branch/edit/:id",
-                                        element: withSuspense(<BranchFormPopup mode="edit" />),
+                                        element: <BranchFormPopup mode="edit" />,
                                         loader: getBranch,
                                         action: updateBranch,
                                     },
                                     {
                                         path: "branch/delete/:id",
-                                        element: withSuspense(<DeleteBranchPopup />),
+                                        element: <DeleteBranchPopup />,
                                         loader: getBranch,
                                         action: deleteBranch,
                                     },
                                     {
                                         path: "manager/add",
-                                        element: withSuspense(<BranchManagerFormPopup mode="add" />),
+                                        element: <BranchManagerFormPopup mode="add" />,
                                         loader: getBranches,
                                         action: createBranchManagerAccount,
                                     },
                                     {
                                         path: "manager/:id/edit",
-                                        element: withSuspense(<BranchManagerFormPopup mode="edit" />),
+                                        element: <BranchManagerFormPopup mode="edit" />,
                                         loader: getManagerForm,
                                         action: updateManager,
                                     },
                                     {
                                         path: "manager/:id/manage",
-                                        element: withSuspense(
+                                        element: 
                                             <ManageAccountPopup
                                                 accountLabel="Branch Manager"
                                                 returnTo={ROUTES.HQ_ADMIN.manageUsers}
                                                 deleteTo={(id) => ROUTES.HQ_ADMIN.manageUsersManagerDelete(id)}
                                             />
-                                        ),
+                                        ,
                                         loader: getManager,
                                         action: manageAccountStatus,
                                     },
                                     {
                                         path: "manager/:id/delete",
-                                        element: withSuspense(<ManagerDeletePopup />),
+                                        element: <ManagerDeletePopup />,
                                         loader: getManagerDeleteContext,
                                         action: deleteManager,
                                     },
                                     {
                                         path: "manager/:id/resend",
-                                        element: withSuspense(
+                                        element: 
                                             <ResendVerificationPopup returnTo={ROUTES.HQ_ADMIN.manageUsers} />
-                                        ),
+                                        ,
                                         loader: getManager,
                                         action: resendVerification,
                                     },
@@ -668,42 +549,42 @@ export const protectedRoutes: RouteObject[] = [
                             },
                             {
                                 path: ROUTES.HQ_ADMIN.subscriptions,
-                                element: withSuspense(<HQ_Subscriptions />),
+                                element: <HQ_Subscriptions />,
                                 loader: getHQSubscriptionPage,
                                 children: [
                                     {
                                         path: "billing",
-                                        element: withSuspense(<ManageBillingPopup />),
+                                        element: <ManageBillingPopup />,
                                         loader: getHQSubscriptionPage,
                                         action: setHQAutoRenew,
                                     },
                                     {
                                         path: "billing/payment-method",
-                                        element: withSuspense(<NewPaymentMethodPopup />),
+                                        element: <NewPaymentMethodPopup />,
                                         loader: getHQSubscriptionPage,
                                         action: saveHQPaymentMethod,
                                     },
                                     {
                                         path: "billing/change-subscription",
-                                        element: withSuspense(<ChangeSubscriptionPopup />),
+                                        element: <ChangeSubscriptionPopup />,
                                         loader: getHQSubscriptionPage,
                                         action: changeHQSubscriptionPlan,
                                     },
                                     {
                                         path: "branch/add",
-                                        element: withSuspense(<AddBranchPopup />),
+                                        element: <AddBranchPopup />,
                                         action: createBranchFromSubscriptions,
                                     },
                                     {
                                         path: "filter-status",
-                                        element: withSuspense(<FilterStatusPopup />),
+                                        element: <FilterStatusPopup />,
                                     },
                                     ...globalPopups,
                                 ],
                             },
                             {
                                 path: ROUTES.HQ_ADMIN.branchOffers,
-                                element: withSuspense(<HQ_BranchWideOffers />),
+                                element: <HQ_BranchWideOffers />,
                                 loader: getHQBranchWideOffersPage,
                                 children: [
                                     {
@@ -712,7 +593,7 @@ export const protectedRoutes: RouteObject[] = [
                                     },
                                     {
                                         path: ":id/delete",
-                                        element: withSuspense(<BranchOfferDeletePopup />),
+                                        element: <BranchOfferDeletePopup />,
                                         loader: getHQBranchWideOffer,
                                         action: deleteHQBranchWideOffer,
                                     },
@@ -721,7 +602,7 @@ export const protectedRoutes: RouteObject[] = [
                             },
                             {
                                 path: ROUTES.HQ_ADMIN.branchOffers + "/:id/edit",
-                                element: withSuspense(<HQ_BranchWideOffers />),
+                                element: <HQ_BranchWideOffers />,
                                 loader: getHQBranchWideOfferEditPage,
                                 children: [
                                     {
@@ -745,23 +626,23 @@ export const protectedRoutes: RouteObject[] = [
                             },
                             {
                                 path: ROUTES.SUPER_ADMIN.plans,
-                                element: withSuspense(<SuperAdmin_Plans />),
+                                element: <SuperAdmin_Plans />,
                                 loader: getPlansPage,
                                 children: [
                                     {
                                         path: "add",
-                                        element: withSuspense(<PlansAddEditPopup mode="add" />),
+                                        element: <PlansAddEditPopup mode="add" />,
                                         action: createPlan,
                                     },
                                     {
                                         path: ":id/edit",
-                                        element: withSuspense(<PlansAddEditPopup mode="edit" />),
+                                        element: <PlansAddEditPopup mode="edit" />,
                                         loader: getPlan,
                                         action: updatePlan,
                                     },
                                     {
                                         path: ":id/delete",
-                                        element: withSuspense(<PlansDeletePopup />),
+                                        element: <PlansDeletePopup />,
                                         loader: getPlan,
                                         action: deletePlan,
                                     },
@@ -770,23 +651,23 @@ export const protectedRoutes: RouteObject[] = [
                             },
                             {
                                 path: ROUTES.SUPER_ADMIN.businesses,
-                                element: withSuspense(<SuperAdmin_Businesses />),
+                                element: <SuperAdmin_Businesses />,
                                 loader: getBusinesses,
                                 children: [
                                     {
                                         path: "add",
-                                        element: withSuspense(<BusinessFormPopup mode="add" />),
+                                        element: <BusinessFormPopup mode="add" />,
                                         action: createBusinessEntity,
                                     },
                                     {
                                         path: ":id/edit",
-                                        element: withSuspense(<BusinessFormPopup mode="edit" />),
+                                        element: <BusinessFormPopup mode="edit" />,
                                         loader: getBusiness,
                                         action: updateBusiness,
                                     },
                                     {
                                         path: ":id/delete",
-                                        element: withSuspense(<BusinessDeletePopup />),
+                                        element: <BusinessDeletePopup />,
                                         loader: getBusiness,
                                         action: deleteBusiness,
                                     },
@@ -795,24 +676,24 @@ export const protectedRoutes: RouteObject[] = [
                             },
                             {
                                 path: ROUTES.SUPER_ADMIN.subscriptions,
-                                element: withSuspense(<SuperAdmin_Subscriptions />),
+                                element: <SuperAdmin_Subscriptions />,
                                 loader: getSubscriptionBusinesses,
                                 children: [
                                     {
                                         path: "add",
-                                        element: withSuspense(<SubscriptionFormPopup mode="add" />),
+                                        element: <SubscriptionFormPopup mode="add" />,
                                         loader: getSubscriptionAddPage,
                                         action: subscribeBusiness,
                                     },
                                     {
                                         path: ":id/edit",
-                                        element: withSuspense(<SubscriptionFormPopup mode="edit" />),
+                                        element: <SubscriptionFormPopup mode="edit" />,
                                         loader: getBusinessSubscription,
                                         action: renewBusiness,
                                     },
                                     {
                                         path: ":id/manage",
-                                        element: withSuspense(<ManageSubscriptionPopup />),
+                                        element: <ManageSubscriptionPopup />,
                                         loader: getBusinessSubscription,
                                         action: setBusinessSubscriptionStatus,
                                     },
@@ -821,44 +702,44 @@ export const protectedRoutes: RouteObject[] = [
                             },
                             {
                                 path: ROUTES.SUPER_ADMIN.subscriberAccounts,
-                                element: withSuspense(<SuperAdmin_SubscriberAccounts />),
+                                element: <SuperAdmin_SubscriberAccounts />,
                                 loader: getSubscribers,
                                 children: [
                                     {
                                         path: "add",
-                                        element: withSuspense(<SubscriberAddEditPopup mode="add" />),
+                                        element: <SubscriberAddEditPopup mode="add" />,
                                         loader: getBusinesses,
                                         action: createUserHqAdmin,
                                     },
                                     {
                                         path: ":id/edit",
-                                        element: withSuspense(<SubscriberAddEditPopup mode="edit" />),
+                                        element: <SubscriberAddEditPopup mode="edit" />,
                                         loader: getSubscriberForm,
                                         action: updateSubscriber,
                                     },
                                     {
                                         path: ":id/manage",
-                                        element: withSuspense(
+                                        element: 
                                             <ManageAccountPopup
                                                 accountLabel="Subscriber"
                                                 returnTo={ROUTES.SUPER_ADMIN.subscriberAccounts}
                                                 deleteTo={(id) => ROUTES.SUPER_ADMIN.subscriberAccountsDelete(id)}
                                             />
-                                        ),
+                                        ,
                                         loader: getSubscriber,
                                         action: manageAccountStatus,
                                     },
                                     {
                                         path: ":id/delete",
-                                        element: withSuspense(<SubscriberDeletePopup />),
+                                        element: <SubscriberDeletePopup />,
                                         loader: getSubscriberDeleteContext,
                                         action: deleteSubscriber,
                                     },
                                     {
                                         path: ":id/resend",
-                                        element: withSuspense(
+                                        element: 
                                             <ResendVerificationPopup returnTo={ROUTES.SUPER_ADMIN.subscriberAccounts} />
-                                        ),
+                                        ,
                                         loader: getSubscriber,
                                         action: resendVerification,
                                     },

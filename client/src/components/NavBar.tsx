@@ -1,5 +1,5 @@
 // General Imports
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router";
 
 // BuyBuyIn Shared Imports
@@ -22,8 +22,6 @@ import XReadIcon from "@mui/icons-material/Receipt";
 import PointOfSaleIcon from "@mui/icons-material/PointOfSale";
 import LogoutIcon from "@mui/icons-material/Logout";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
-import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
-import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import WifiOffIcon from "@mui/icons-material/WifiOff";
 import SyncProblemIcon from "@mui/icons-material/SyncProblem";
@@ -63,11 +61,12 @@ const NavItems: Record<RoleType, NavItem[]> = {
             icon: StorefrontOutlinedIcon,
             path: ROUTES.HQ_ADMIN.manageUsers,
         },
-        {
-            label: "Subscriptions",
-            icon: SubscriptionsIcon,
-            path: ROUTES.HQ_ADMIN.subscriptions,
-        },
+        // TODO: Restore HQ Subscriptions nav item when ready.
+        // {
+        //     label: "Subscriptions",
+        //     icon: SubscriptionsIcon,
+        //     path: ROUTES.HQ_ADMIN.subscriptions,
+        // },
         {
             label: "Branch Wide Offers",
             icon: BranchOfferIcon,
@@ -182,11 +181,7 @@ export function NavBar({ role }: NavBarProps) {
                 <BrandSection />
                 <NavigationSection items={NavItems[role]} />
                 <div className="flex flex-row items-center justify-end gap-3 min-w-0">
-                    <OfflineStatusBadge
-                        isOffline={isOffline}
-                        pendingCount={pendingCount}
-                        lastSyncedAt={lastSyncedAt}
-                    />
+                    <OfflineStatusBadge isOffline={isOffline} pendingCount={pendingCount} lastSyncedAt={lastSyncedAt} />
                     <DateTimeDisplay currentDateTime={currentDateTime} />
                     <div className="h-9 w-px bg-slate-light/40 shrink-0" />
                     <UserProfileMenu roleLabel={RoleLabels[role]} />
@@ -284,7 +279,11 @@ function OfflineStatusBadge({
         return (
             <div
                 className="flex items-center gap-1.5 rounded-full border border-crimson/60 bg-crimson/20 px-2.5 py-1 shrink-0"
-                title={lastSyncedLabel ? `Offline. Last synced: ${lastSyncedLabel}` : "Offline. Some actions may be unavailable."}
+                title={
+                    lastSyncedLabel
+                        ? `Offline. Last synced: ${lastSyncedLabel}`
+                        : "Offline. Some actions may be unavailable."
+                }
                 aria-label="Offline"
             >
                 <WifiOffIcon className="text-off-white! text-base!" />
@@ -332,111 +331,27 @@ function DateTimeDisplay({ currentDateTime }: { currentDateTime: Date }) {
     );
 }
 
-// User Profile and Dropdown
+// User Profile Display
 function UserProfileMenu({ roleLabel }: { roleLabel: string }) {
     const { user } = useGlobalContext();
-    const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
-    const profileDropdownRef = useRef<HTMLDivElement>(null);
 
     const firstName = user?.firstName ?? "";
     const lastName = user?.lastName ?? "";
     const fullName = `${firstName} ${lastName}`.trim() || "User";
     const initials = `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase() || "U";
 
-    useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (profileDropdownRef.current && !profileDropdownRef.current.contains(event.target as Node)) {
-                setProfileDropdownOpen(false);
-            }
-        };
-
-        const handleEscape = (event: KeyboardEvent) => {
-            if (event.key === "Escape") setProfileDropdownOpen(false);
-        };
-
-        document.addEventListener("mousedown", handleClickOutside);
-        document.addEventListener("keydown", handleEscape);
-
-        return () => {
-            document.removeEventListener("mousedown", handleClickOutside);
-            document.removeEventListener("keydown", handleEscape);
-        };
-    }, []);
-
     return (
-        <div ref={profileDropdownRef} className="relative flex flex-row items-center shrink-0">
-            <button
-                type="button"
-                onClick={() => setProfileDropdownOpen((prev) => !prev)}
-                aria-expanded={profileDropdownOpen}
-                aria-haspopup="true"
-                className="flex flex-row items-center gap-2 hover:cursor-pointer rounded-xl p-1 transition-colors duration-150 hover:bg-slate-medium/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream focus-visible:ring-offset-2 focus-visible:ring-offset-slate-dark"
-            >
-                {/* User Initials */}
-                <div className="flex items-center justify-center w-10 h-10 rounded-full bg-crimson text-off-white font-bold text-sm shrink-0">
-                    {initials}
-                </div>
-
-                {/* User Name and Role */}
-                <div className="flex flex-col items-start min-w-0">
-                    <Text variant="off-white" weight="bold" size="small" className="whitespace-nowrap">
-                        {fullName}
-                    </Text>
-                    <Text variant="off-white" weight="regular" size="small" className="whitespace-nowrap">
-                        {roleLabel}
-                    </Text>
-                </div>
-
-                <KeyboardArrowRightIcon
-                    className={`text-off-white! transition-transform duration-200 ${profileDropdownOpen ? "rotate-90" : ""}`}
-                />
-            </button>
-
-            {profileDropdownOpen && (
-                <ProfileDropdown fullName={fullName} email={user?.email ?? ""} roleLabel={roleLabel} />
-            )}
-        </div>
-    );
-}
-
-// Profile Dropdown Content
-function ProfileDropdown({ fullName, email, roleLabel }: { fullName: string; email: string; roleLabel: string }) {
-    return (
-        <div className="absolute right-0 top-full mt-3 w-64 overflow-hidden rounded-xl border border-slate-dark/20 bg-off-white shadow-xl z-1000 ui-animate-scale-in origin-top-right">
-            {/* Profile Details */}
-            <div className="flex flex-col gap-1 p-4 border-b border-slate-dark/15">
-                <Text variant="slate-dark" weight="bold" size="normal">
+        <div className="flex flex-row items-center shrink-0 gap-2 p-1">
+            <div className="flex items-center justify-center w-10 h-10 rounded-full bg-crimson text-off-white font-bold text-sm shrink-0">
+                {initials}
+            </div>
+            <div className="flex flex-col items-start min-w-0">
+                <Text variant="off-white" weight="bold" size="small" className="whitespace-nowrap">
                     {fullName}
                 </Text>
-                <Text variant="slate-dark" weight="regular" size="small">
-                    {email}
-                </Text>
-                <Text variant="brown" weight="medium" size="small">
+                <Text variant="off-white" weight="regular" size="small" className="whitespace-nowrap">
                     {roleLabel}
                 </Text>
-            </div>
-
-            {/* Account Management Options */}
-            <div className="flex flex-col p-2">
-                <button
-                    type="button"
-                    className="flex flex-row items-center gap-3 w-full rounded-lg px-3 py-3 text-slate-dark hover:bg-slate-dark/10 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-inset"
-                >
-                    <ManageAccounts className="text-slate-dark!" />
-                    <Text variant="slate-dark" weight="medium" size="small">
-                        Change Profile
-                    </Text>
-                </button>
-
-                <button
-                    type="button"
-                    className="flex flex-row items-center gap-3 w-full rounded-lg px-3 py-3 text-slate-dark hover:bg-slate-dark/10 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-inset"
-                >
-                    <LockOutlinedIcon className="text-slate-dark!" />
-                    <Text variant="slate-dark" weight="medium" size="small">
-                        Change Password
-                    </Text>
-                </button>
             </div>
         </div>
     );

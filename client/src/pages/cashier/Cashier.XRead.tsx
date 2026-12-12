@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card } from "../../components/Card";
 import { Text } from "../../components/Text";
 import { Button } from "../../components/Button";
@@ -9,8 +9,20 @@ import SelectInput from "../../components/inputs/SelectInput";
 import Table from "../../components/Table";
 import { PageHeader } from "../../components/PageHeader";
 
-//Mock Data
-import { TABLE_XREAD } from "../../TESTINGDATA/xreadData";
+// API Services
+import { getCashierTransactions, type TransactionEntry } from "../../api/transactionService";
+
+// Hooks & Utils
+import { useGlobalContext } from "../shared/AccessValidator";
+import {
+    filterCashierTransactions,
+    formatManilaDate,
+    formatManilaTime,
+    manilaTodayString,
+    paymentMethodLabel,
+} from "../../utils/cashierToday";
+import { formatMoney } from "../../utils/moneyUtils";
+import { formatTransactionId } from "../../utils/formatId";
 
 // Icons
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
@@ -26,11 +38,21 @@ const PAYMENT_METHODS = {
     "E-Cash": "E-Cash",
 };
 
-function toDateInputValue(value: string) {
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return "";
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-}
+export type CashierXReadParams = {
+    from: string;
+    to: string;
+    paymentMethod: string;
+    search: string;
+};
+
+// Passed to the nested popups via <Outlet> so they can reuse the filtered
+// transactions this page already fetched. `params` records the filters the
+// transactions were actually loaded/filtered for, so a popup only reuses
+// them when its own params match.
+export type CashierXReadOutletContext = {
+    transactions: TransactionEntry[];
+    params: CashierXReadParams | null;
+};
 
 function Date_Section({
     from,
@@ -136,7 +158,7 @@ function XREAD_Table({
     transactions,
     onView,
 }: {
-    transactions: typeof TABLE_XREAD;
+    transactions: TransactionEntry[];
     onView: (receiptNo: string) => void;
 }) {
     return (
@@ -166,30 +188,28 @@ function XREAD_Table({
                         <Table.Header text="Date" />
                         <Table.Header text="Time" />
                         <Table.Header text="Receipt No." />
-                        <Table.Header text="Reference No." />
                         <Table.Header text="Payment Method" />
                         <Table.Header text="Amount" />
                         <Table.Header text="Details" />
                     </Table.Row>
                     {transactions.map((entry) => (
-                        <Table.Row key={entry.receiptNo}>
-                            <Table.Data text={entry.date} />
-                            <Table.Data text={entry.time} />
-                            <Table.Data text={entry.receiptNo} />
-                            <Table.Data text={entry.refNo} />
+                        <Table.Row key={entry.id}>
+                            <Table.Data text={formatManilaDate(entry.dateofTransaction)} />
+                            <Table.Data text={formatManilaTime(entry.dateofTransaction)} />
+                            <Table.Data text={formatTransactionId(entry.id)} />
                             <Table.Data>
                                 <div className="flex justify-center">
-                                    <CategoryPill label={entry.paymentMethod} />
+                                    <CategoryPill label={paymentMethodLabel(entry.paymentMethod)} />
                                 </div>
                             </Table.Data>
 
-                            <Table.Data text={"₱ " + entry.amount} />
+                            <Table.Data text={"₱ " + formatMoney(entry.totalPrice)} />
                             <Table.Data>
                                 <Button
                                     type="button"
                                     size="small"
                                     variant="secondary"
-                                    onClick={() => onView(entry.receiptNo)}
+                                    onClick={() => onView(String(entry.id))}
                                 >
                                     VIEW
                                 </Button>
@@ -204,25 +224,59 @@ function XREAD_Table({
 
 export function Cashier_XRead() {
     const navigate = useNavigatePage();
-    const [from, setFrom] = useState("");
-    const [to, setTo] = useState("");
+    const { user } = useGlobalContext();
+    const userId = user?.id;
+    const [from, setFrom] = useState(() => manilaTodayString());
+    const [to, setTo] = useState(() => manilaTodayString());
     const [search, setSearch] = useState("");
     const [paymentMethod, setPaymentMethod] = useState("all");
-    const transactions = TABLE_XREAD.filter((entry) => {
-        const dateValue = toDateInputValue(entry.date);
-        const matchesDate = (!from || (dateValue && dateValue >= from)) && (!to || (dateValue && dateValue <= to));
-        const matchesPayment = paymentMethod === "all" || entry.paymentMethod === paymentMethod;
-        const searchValue = search.trim().toLowerCase();
-        const matchesSearch =
-            !searchValue ||
-            [entry.receiptNo, entry.refNo, entry.paymentMethod].some((value) =>
-                value.toLowerCase().includes(searchValue)
-            );
-        return matchesDate && matchesPayment && matchesSearch;
-    });
+
+    // The full branch-scoped list is fetched once; date/payment/search
+    // filters are applied client-side, so changing them never refetches.
+    // Loading/error are derived from the last settled fetch key.
+    const fetchKey = `${userId ?? ""}`;
+    const [allTransactions, setAllTransactions] = useState<TransactionEntry[]>([]);
+    const [settledFetchKey, setSettledFetchKey] = useState<string | null>(null);
+    const [fetchError, setFetchError] = useState<{ key: string; message: string } | null>(null);
+
+    useEffect(() => {
+        let active = true;
+
+        getCashierTransactions()
+            .then((result) => {
+                if (active) setAllTransactions(result.transactions);
+            })
+            .catch((error) => {
+                if (active) {
+                    setFetchError({
+                        key: fetchKey,
+                        message: error instanceof Error ? error.message : "Unable to load transactions.",
+                    });
+                }
+            })
+            .finally(() => {
+                if (active) setSettledFetchKey(fetchKey);
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [fetchKey]);
+
+    const isLoading = settledFetchKey !== fetchKey;
+    const error = fetchError?.key === fetchKey ? fetchError.message : "";
+
+    const transactions = filterCashierTransactions(allTransactions, { userId, from, to, paymentMethod, search });
+
     const buildQuery = () => {
-        const query = new URLSearchParams({ from, to, paymentMethod });
+        const query = new URLSearchParams({ from, to, paymentMethod, search });
         return query.toString();
+    };
+
+    const currentParams: CashierXReadParams = { from, to, paymentMethod, search };
+    const outletContext: CashierXReadOutletContext = {
+        transactions: isLoading || error ? [] : transactions,
+        params: isLoading || error ? null : currentParams,
     };
 
     return (
@@ -254,13 +308,26 @@ export function Cashier_XRead() {
                     onView={() => navigate(`${ROUTES.CASHIER.xReadReport}?${buildQuery()}`)}
                     onPrint={() => navigate(`${ROUTES.CASHIER.xReadPrint}?${buildQuery()}`)}
                 />
-                <XREAD_Table
-                    transactions={transactions}
-                    onView={(receiptNo) => navigate(ROUTES.CASHIER.xReadTransactionView(receiptNo))}
-                />
+                {isLoading && <Text variant="brown">Loading transactions...</Text>}
+                {error && (
+                    <Text variant="crimson" role="alert">
+                        {error}
+                    </Text>
+                )}
+                {!isLoading && !error && transactions.length === 0 && (
+                    <Text variant="brown" align="center">
+                        No completed transactions found for the selected filters.
+                    </Text>
+                )}
+                {!isLoading && !error && transactions.length > 0 && (
+                    <XREAD_Table
+                        transactions={transactions}
+                        onView={(receiptNo) => navigate(ROUTES.CASHIER.xReadTransactionView(receiptNo))}
+                    />
+                )}
             </Card.Body>
 
-            <Outlet />
+            <Outlet context={outletContext} />
         </Card>
     );
 }

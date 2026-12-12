@@ -91,6 +91,17 @@ export const getBranchInventoryOptions = async ({
     }
 };
 
+// GET: Fetches low-stock branch inventory (cashier-accessible; used by the cashier dashboard)
+export const getCashierLowStockInventory = async (): Promise<BranchInventoryListResponse> => {
+    const queryString = buildQueryString({ status: "low-stock", page: "1", limit: "100" });
+
+    const res = await apiJson(`/branch-inventory${queryString ? `?${queryString}` : ""}`, { method: "GET" });
+
+    await ensureOk(res, "Failed to retrieve low-stock inventory");
+
+    return res.json();
+};
+
 // POST: Adds a product to the branch inventory
 export const createBranchInventoryItem = async ({ request }: ActionFunctionArgs) => {
     try {

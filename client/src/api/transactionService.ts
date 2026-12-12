@@ -110,6 +110,38 @@ const fetchTransaction = async (
     }
 };
 
+// ----------------------------- CASHIER EXPORTS ------------------------------------
+
+// GET: Fetches the branch-scoped transaction list (cashier pages filter client-side)
+export const getCashierTransactions = async (): Promise<TransactionListResponse> => {
+    const queryString = buildQueryString({ limit: "1000" });
+
+    const response = await apiJson(`/transaction${queryString ? `?${queryString}` : ""}`, { method: "GET" });
+
+    await ensureOk(response, "Failed to retrieve transactions");
+
+    return response.json();
+};
+
+// GET: Fetches a single branch-scoped transaction (null when not found)
+export const getCashierTransaction = async (id: number | string): Promise<TransactionEntry | null> => {
+    const transactionId = parseTransactionId(String(id));
+
+    if (transactionId === null) {
+        return null;
+    }
+
+    const response = await apiJson(`/transaction/${transactionId}`, { method: "GET" });
+
+    if (response.status === 404) {
+        return null;
+    }
+
+    await ensureOk(response, "Failed to retrieve transaction");
+
+    return response.json();
+};
+
 // ----------------------------- BRANCH MANAGER EXPORTS ------------------------------------
 
 // GET: Fetches the branch manager's branch transactions
